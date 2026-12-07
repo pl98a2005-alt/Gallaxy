@@ -1,0 +1,1315 @@
+(() => {
+'use strict';
+
+const $ = id => document.getElementById(id);
+const canvas = $('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const rand = (a, b) => a + Math.random() * (b - a);
+
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toast._tm);
+  toast._tm = setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+// ===== SAVE SYSTEM =====
+const DEFAULT_SAVE = {
+  coins: 120,
+  gems: 2,
+  bestScore: 0,
+  bestWave: 1,
+  totalKills: 0,
+  totalParries: 0,
+  totalGames: 0,
+  char: 'vanguard',
+  weapon: 'blaster',
+  ownedWeapons: ['blaster'],
+  unlockedAbilities: ['bomb', 'shield', 'slow', 'bolt'],
+  upgrades: { hp: 0, dmg: 0, spd: 0, parry: 0 },
+  achievements: {},
+  settings: { music: 45, sfx: 75, vibe: 45 }
+};
+
+const Save = {
+  data: structuredClone ? structuredClone(DEFAULT_SAVE) : JSON.parse(JSON.stringify(DEFAULT_SAVE)),
+  load() {
+    try {
+      const raw = localStorage.getItem('nebula_vanguard_save_v1');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        this.data = {
+          ...DEFAULT_SAVE,
+          ...parsed,
+          upgrades: { ...DEFAULT_SAVE.upgrades, ...(parsed.upgrades || {}) },
+          achievements: { ...(parsed.achievements || {}) },
+          settings: { ...DEFAULT_SAVE.settings, ...(parsed.settings || {}) }
+        };
+      }
+    } catch (_) {}
+  },
+  save() {
+    try { localStorage.setItem('nebula_vanguard_save_v1', JSON.stringify(this.data)); } catch (_) {}
+  },
+  reset() {
+    localStorage.removeItem('nebula_vanguard_save_v1');
+    location.reload();
+  }
+};
+Save.load();
+
+// ===== OFFLINE WEB AUDIO SYNTH =====
+const Sound = {
+  ctx: null, musicTimer: null, step: 0,
+  ensure() {
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) this.ctx = new AC();
+    }
+    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+  },
+  play(freq, dur, type = 'triangle', gainPeak = 0.08, slideTo = null, channel = 'sfx') {
+    if (!this.ctx || this.ctx.state !== 'running') return;
+    const vol = channel === 'music' ? Save.data.settings.music / 100 * 0.25 : Save.data.settings.sfx / 100 * 0.45;
+    if (vol <= 0.005) return;
+    try {
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(30, slideTo), now + dur);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(gainPeak * vol, now + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(g);
+      g.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.02);
+    } catch (_) {}
+  },
+  slash() { this.play(520, 0.09, 'sawtooth', 0.14, 160); },
+  shoot() { this.play(880, 0.07, 'square', 0.1, 320); },
+  parry() { this.play(1120, 0.16, 'sine', 0.22, 1680); },
+  hit() { this.play(170, 0.12, 'sawtooth', 0.18, 65); },
+  explode() { this.play(110, 0.28, 'sawtooth', 0.22, 36); },
+  pickup() { this.play(740, 0.1, 'triangle', 0.14, 1180); },
+  startMusic() {
+    this.stopMusic();
+    const notes = [146.83, 174.61, 196.00, 220.00, 261.63, 220.00, 196.00, 164.81];
+    this.musicTimer = setInterval(() => {
+      if (!State.running || State.paused) return;
+      const n = notes[this.step % notes.length];
+      this.play(n, 0.24, 'sine', 0.08, null, 'music');
+      this.step++;
+    }, 340);
+  },
+  stopMusic() {
+    if (this.musicTimer) { clearInterval(this.musicTimer); this.musicTimer = null; }
+  }
+};
+
+// ===== CATALOGS =====
+const CHARS = [
+  { id: 'vanguard', name: 'طليعة النبض', icon: '🚀', color: '#22f6ff', accent: '#c084fc', hp: 110, spd: 340, dmg: 24, desc: 'متوازن مع صد مرن وسرعة ثابتة' },
+  { id: 'striker', name: 'صياد الشفق', icon: '⚡', color: '#ff5cf4', accent: '#fde047', hp: 90, spd: 400, dmg: 28, desc: 'اندفاع خاطف وهجوم مرتفع' },
+  { id: 'warden', name: 'حارس المدار', icon: '🛡️', color: '#4ade80', accent: '#22f6ff', hp: 150, spd: 300, dmg: 22, desc: 'درع عالٍ وقدرة تحمل كبيرة' }
+];
+
+const WEAPONS = [
+  { id: 'blaster', name: 'نبض الفجر', icon: '🔫', price: 0, gems: 0, rate: 0.24, count: 1, spread: 0, speed: 680, desc: 'طلقة طاقة دقيقة وسريعة' },
+  { id: 'shotgun', name: 'مشتت النجوم', icon: '💥', price: 300, gems: 1, rate: 0.42, count: 3, spread: 0.16, speed: 620, desc: '3 طلقات متفرعة بمدى قريب ومتوسط' },
+  { id: 'laser', name: 'شعاع الفوتون', icon: '🔴', price: 550, gems: 2, rate: 0.15, count: 1, spread: 0, speed: 920, desc: 'إطلاق متلاحق عالي السرعة' }
+];
+
+const ABILITY_META = [
+  { id: 'bomb', name: 'قنبلة نبضية', icon: '💣', price: 0, cd: 8, desc: 'تضر وتدفع كل الأعداء القريبين' },
+  { id: 'shield', name: 'درع طاقة', icon: '🛡️', price: 250, cd: 12, desc: 'حماية مؤقتة لـ 4.5 ثانية' },
+  { id: 'slow', name: 'إبطاء الزمن', icon: '⏱️', price: 350, cd: 10, desc: 'يبطئ الأعداء والمقذوفات لـ 3 ثوانٍ' },
+  { id: 'bolt', name: 'صاعقة سلسلة', icon: '⚡', price: 450, cd: 6, desc: 'تضرب حتى 5 أعداء بصواعق متتابعة' }
+];
+
+const UPGRADES_META = [
+  { id: 'hp', name: 'درع الهيكل', icon: '❤', price: 150, max: 6, desc: '+20 صحة قصوى' },
+  { id: 'dmg', name: 'مضاعف النواة', icon: '⚔️', price: 180, max: 6, desc: '+6 ضرر أساسي' },
+  { id: 'spd', name: 'محرك الدفع', icon: '💨', price: 160, max: 6, desc: '+25 سرعة حركة' },
+  { id: 'parry', name: 'مكثف الصد', icon: '✨', price: 200, max: 5, desc: '+25% ضرر ارتداد الصد' }
+];
+
+const ACHIEVEMENTS = [
+  { id: 'k10', name: 'أول اشتباك', desc: 'اهزم 10 أعداء', fn: d => d.totalKills >= 10 },
+  { id: 'k50', name: 'كاسح المدار', desc: 'اهزم 50 عدواً', fn: d => d.totalKills >= 50 },
+  { id: 'p5', name: 'سيد الارتداد', desc: 'نفّذ 5 عمليات صد', fn: d => d.totalParries >= 5 },
+  { id: 'w5', name: 'صامد الموجات', desc: 'صل إلى الموجة 5', fn: d => d.bestWave >= 5 },
+  { id: 's2000', name: 'نجم الطليعة', desc: 'اجمع 2000 نقطة', fn: d => d.bestScore >= 2000 }
+];
+
+const DRAFT_CARDS = [
+  { name: 'شفرة واسعة', icon: '🗡️', desc: '+30% مدى هجوم قريب', apply: p => { p.slashRadius *= 1.3; } },
+  { name: 'طاقة متفجرة', icon: '🔥', desc: '+25% ضرر أسلحة', apply: p => { p.dmgMult += 0.25; } },
+  { name: 'خفة مدار', icon: '🪶', desc: '+15% سرعة واندفاع أسرع', apply: p => { p.spd *= 1.15; p.dashCdMax = Math.max(0.45, p.dashCdMax * 0.8); } },
+  { name: 'ترميم فوري', icon: '💚', desc: 'استعادة 40 صحة + 15 طاقة', apply: p => { p.hp = Math.min(p.maxHp, p.hp + 40); p.energy = Math.min(100, p.energy + 15); } }
+];
+
+// ===== ENGINE STATE =====
+const State = {
+  running: false,
+  paused: false,
+  width: 360,
+  height: 640,
+  dpr: Math.min(window.devicePixelRatio || 1, 2),
+  worldW: 1900,
+  worldH: 1100,
+  time: 0,
+  hitstop: 0,
+  slowTimer: 0,
+  shake: 0,
+  camX: 0,
+  camY: 0,
+  wave: 1,
+  waveKills: 0,
+  waveTarget: 6,
+  score: 0,
+  runCoins: 0,
+  runGems: 0,
+  kills: 0,
+  xp: 0,
+  xpNeed: 60,
+  level: 1,
+  combo: 1,
+  comboTimer: 0,
+  spawnTimer: 0,
+  player: null,
+  platforms: [],
+  enemies: [],
+  projectiles: [],
+  particles: [],
+  pickups: [],
+  popups: [],
+  cd: { bomb: 0, shield: 0, slow: 0, bolt: 0 },
+  shieldTimer: 0,
+  input: { left: false, right: false, jump: false, joyX: 0, joyY: 0 },
+  stars: []
+};
+
+function initStars() {
+  State.stars = [0, 1, 2].map(layer => Array.from({ length: 34 }, (_, i) => ({
+    x: ((i * 173 + layer * 89) % 1000) / 1000,
+    y: ((i * 251 + layer * 61) % 1000) / 1000,
+    r: 1 + layer * 0.85,
+    sp: 0.15 + layer * 0.22,
+    a: 0.3 + layer * 0.22
+  })));
+}
+initStars();
+
+function resizeCanvas() {
+  const rect = canvas.parentElement.getBoundingClientRect();
+  State.width = Math.max(1, Math.floor(rect.width));
+  State.height = Math.max(1, Math.floor(rect.height));
+  State.dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.floor(State.width * State.dpr);
+  canvas.height = Math.floor(State.height * State.dpr);
+  ctx.setTransform(State.dpr, 0, 0, State.dpr, 0, 0);
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+function buildPlatforms() {
+  const groundY = State.worldH - 70;
+  State.platforms = [
+    { x: 0, y: groundY, w: State.worldW, h: 70, main: true },
+    { x: 260, y: groundY - 140, w: 260, h: 18, main: false },
+    { x: 680, y: groundY - 250, w: 290, h: 18, main: false },
+    { x: 1120, y: groundY - 150, w: 270, h: 18, main: false },
+    { x: 1480, y: groundY - 270, w: 260, h: 18, main: false }
+  ];
+}
+
+function createPlayer() {
+  const ch = CHARS.find(c => c.id === Save.data.char) || CHARS[0];
+  const u = Save.data.upgrades;
+  const maxHp = ch.hp + u.hp * 20;
+  return {
+    x: State.worldW * 0.35,
+    y: State.worldH - 120,
+    vx: 0,
+    vy: 0,
+    r: 18,
+    facing: 1,
+    onGround: false,
+    jumpsLeft: 2,
+    coyoteTimer: 0,
+    jumpBuffer: 0,
+    maxHp,
+    hp: maxHp,
+    energy: 100,
+    baseDmg: ch.dmg + u.dmg * 6,
+    dmgMult: 1,
+    spd: ch.spd + u.spd * 25,
+    slashCd: 0,
+    shootCd: 0,
+    dashCd: 0,
+    dashCdMax: 1.0,
+    dashTimer: 0,
+    parryWindow: 0,
+    invuln: 0,
+    slashRadius: 72,
+    slashArc: null,
+    color: ch.color,
+    accent: ch.accent,
+    icon: ch.icon
+  };
+}
+
+function addPopup(x, y, text, color = '#38f8ff') {
+  State.popups.push({ x, y, text, color, life: 0.75 });
+}
+
+function spawnParticles(x, y, color, count = 10, speed = 220) {
+  for (let i = 0; i < count; i++) {
+    const a = rand(0, Math.PI * 2);
+    const sp = rand(40, speed);
+    State.particles.push({
+      x, y,
+      vx: Math.cos(a) * sp,
+      vy: Math.sin(a) * sp,
+      size: rand(2.5, 6),
+      color,
+      life: rand(0.25, 0.55),
+      maxLife: 0.55
+    });
+  }
+}
+
+function triggerDashOrParry() {
+  const p = State.player;
+  if (!p || !State.running || State.paused) return;
+  if (p.dashCd > 0) return;
+
+  // صد مقذوفات قريبة فوراً إذا وُجدت
+  let parriedAny = false;
+  for (const pr of State.projectiles) {
+    if (pr.fromEnemy && Math.hypot(pr.x - p.x, pr.y - p.y) <= 95) {
+      pr.fromEnemy = false;
+      pr.color = '#4ade80';
+      pr.vx = -pr.vx * 1.45;
+      pr.vy = -pr.vy * 1.45;
+      pr.dmg = p.baseDmg * (1.8 + Save.data.upgrades.parry * 0.25);
+      pr.life = 2.0;
+      parriedAny = true;
+    }
+  }
+
+  if (parriedAny) {
+    Save.data.totalParries++;
+    State.score += 120 * State.combo;
+    p.energy = Math.min(100, p.energy + 25);
+    State.hitstop = 0.045;
+    State.shake = 10;
+    Sound.parry();
+    addPopup(p.x, p.y - 28, 'PARRY!', '#4ade80');
+    spawnParticles(p.x, p.y, '#4ade80', 14, 280);
+  }
+
+  p.dashTimer = 0.16;
+  p.invuln = Math.max(p.invuln, 0.24);
+  p.parryWindow = 0.22;
+  p.dashCd = p.dashCdMax;
+  p.vx = p.facing * (p.spd * 2.55);
+  p.vy = -80;
+  Sound.play(640, 0.08, 'sine', 0.12, 920);
+  spawnParticles(p.x, p.y, p.color, 8, 160);
+}
+
+function triggerAttack() {
+  const p = State.player;
+  if (!p || !State.running || State.paused) return;
+
+  // ضربة قريبة سريعة + طلقة طاقة حسب السلاح
+  if (p.slashCd <= 0) {
+    p.slashCd = 0.26;
+    p.slashArc = { x: p.x, y: p.y, dir: p.facing, r: p.slashRadius, life: 0.14 };
+    Sound.slash();
+    const meleeDmg = p.baseDmg * p.dmgMult * (State.combo >= 6 ? 1.35 : 1);
+    for (const e of State.enemies) {
+      const dx = e.x - p.x;
+      const dy = e.y - p.y;
+      if (Math.hypot(dx, dy) <= p.slashRadius + e.r && dx * p.facing >= -18) {
+        damageEnemy(e, meleeDmg, p.facing * 240);
+        p.energy = Math.min(100, p.energy + 8);
+      }
+    }
+  }
+
+  const w = WEAPONS.find(item => item.id === Save.data.weapon) || WEAPONS[0];
+  if (p.shootCd <= 0) {
+    p.shootCd = w.rate;
+    Sound.shoot();
+    const baseAngle = p.facing > 0 ? 0 : Math.PI;
+    for (let i = 0; i < w.count; i++) {
+      const offset = w.count === 1 ? 0 : (i - (w.count - 1) / 2) * w.spread;
+      const ang = baseAngle + offset;
+      State.projectiles.push({
+        x: p.x + p.facing * 22,
+        y: p.y - 2,
+        vx: Math.cos(ang) * w.speed,
+        vy: Math.sin(ang) * w.speed,
+        r: 5.5,
+        dmg: p.baseDmg * 0.75 * p.dmgMult,
+        fromEnemy: false,
+        color: p.color,
+        life: 1.3
+      });
+    }
+  }
+}
+
+function triggerJump() {
+  const p = State.player;
+  if (!p || !State.running || State.paused) return;
+  p.jumpBuffer = 0.14;
+}
+
+function useAbility(id) {
+  const p = State.player;
+  if (!p || !State.running || State.paused) return;
+  if (!Save.data.unlockedAbilities.includes(id) || State.cd[id] > 0) return;
+
+  if (id === 'bomb') {
+    State.cd.bomb = 8;
+    State.shake = 16;
+    State.hitstop = 0.04;
+    Sound.explode();
+    spawnParticles(p.x, p.y, '#fde047', 26, 360);
+    for (const e of [...State.enemies]) {
+      if (Math.hypot(e.x - p.x, e.y - p.y) <= 240) {
+        damageEnemy(e, p.baseDmg * 2.2, (e.x >= p.x ? 1 : -1) * 320);
+      }
+    }
+  } else if (id === 'shield') {
+    State.cd.shield = 12;
+    State.shieldTimer = 4.5;
+    p.invuln = Math.max(p.invuln, 1.0);
+    Sound.parry();
+    toast('🛡️ درع الطاقة نشط');
+  } else if (id === 'slow') {
+    State.cd.slow = 10;
+    State.slowTimer = 3.0;
+    Sound.play(320, 0.25, 'sine', 0.14, 150);
+    toast('⏱️ تباطؤ الزمن مفعل');
+  } else if (id === 'bolt') {
+    State.cd.bolt = 6;
+    Sound.play(1320, 0.14, 'square', 0.14, 520);
+    const near = [...State.enemies]
+      .sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))
+      .slice(0, 5);
+    for (const e of near) {
+      damageEnemy(e, p.baseDmg * 1.7, 0);
+      spawnParticles(e.x, e.y, '#38f8ff', 10, 220);
+    }
+  }
+}
+
+function spawnEnemy() {
+  const p = State.player;
+  if (!p) return;
+  const side = Math.random() < 0.5 ? -1 : 1;
+  const x = clamp(p.x + side * rand(320, 620), 60, State.worldW - 60);
+  const y = State.worldH - 120;
+  const roll = Math.random();
+  const isBossWave = State.wave % 4 === 0 && State.enemies.filter(e => e.kind === 'boss').length === 0 && State.waveKills === 0;
+
+  let kind = 'rusher';
+  if (isBossWave) kind = 'boss';
+  else if (roll > 0.65) kind = 'shooter';
+  else if (roll > 0.35) kind = 'jumper';
+
+  const scale = 1 + (State.wave - 1) * 0.22;
+  const cfg = kind === 'boss'
+    ? { hp: 260 * scale, r: 34, spd: 155, color: '#ff2a55', dmg: 22 }
+    : kind === 'shooter'
+    ? { hp: 48 * scale, r: 17, spd: 120, color: '#e879f9', dmg: 14 }
+    : kind === 'jumper'
+    ? { hp: 55 * scale, r: 17, spd: 210, color: '#fb923c', dmg: 16 }
+    : { hp: 42 * scale, r: 16, spd: 230 * Math.min(1.5, 1 + State.wave * 0.04), color: '#f43f5e', dmg: 13 };
+
+  State.enemies.push({
+    kind,
+    x, y,
+    vx: 0, vy: 0,
+    r: cfg.r,
+    hp: cfg.hp,
+    maxHp: cfg.hp,
+    spd: cfg.spd,
+    dmg: cfg.dmg,
+    color: cfg.color,
+    state: 'chase',
+    stateTimer: 0,
+    hitFlash: 0
+  });
+}
+
+function damageEnemy(e, amount, knockX) {
+  e.hp -= amount;
+  e.hitFlash = 0.09;
+  e.vx += knockX;
+  addPopup(e.x, e.y - e.r - 6, Math.round(amount), '#fde047');
+  spawnParticles(e.x, e.y, e.color, 6, 170);
+
+  if (e.hp <= 0) {
+    const idx = State.enemies.indexOf(e);
+    if (idx !== -1) State.enemies.splice(idx, 1);
+    State.kills++;
+    State.waveKills++;
+    State.combo = Math.min(12, State.combo + 1);
+    State.comboTimer = 3.2;
+    const pts = (e.kind === 'boss' ? 450 : 90) * State.combo;
+    State.score += pts;
+    State.runCoins += e.kind === 'boss' ? 35 : 8;
+    if (e.kind === 'boss' || Math.random() < 0.08) State.runGems++;
+    State.xp += e.kind === 'boss' ? 45 : 14;
+    Sound.explode();
+    spawnParticles(e.x, e.y, e.color, e.kind === 'boss' ? 32 : 14, 290);
+
+    if (Math.random() < 0.35) {
+      State.pickups.push({
+        x: e.x, y: e.y - 10,
+        vy: -190,
+        kind: Math.random() < 0.55 ? 'coin' : 'heal',
+        life: 10
+      });
+    }
+
+    if (State.xp >= State.xpNeed) {
+      State.xp -= State.xpNeed;
+      State.level++;
+      State.xpNeed = Math.round(State.xpNeed * 1.35);
+      openLevelup();
+    }
+
+    if (State.waveKills >= State.waveTarget) {
+      State.wave++;
+      State.waveKills = 0;
+      State.waveTarget = 6 + State.wave * 3;
+      State.runCoins += 25;
+      toast(`🌊 الموجة ${State.wave}`);
+    }
+  }
+}
+
+function damagePlayer(dmg) {
+  const p = State.player;
+  if (!p || p.invuln > 0 || State.shieldTimer > 0) return;
+  p.hp = Math.max(0, p.hp - dmg);
+  p.invuln = 0.75;
+  State.combo = 1;
+  State.shake = 12;
+  State.hitstop = 0.035;
+  Sound.hit();
+  spawnParticles(p.x, p.y, '#ff4d6d', 12, 220);
+  if (navigator.vibrate && Save.data.settings.vibe > 0) {
+    try { navigator.vibrate(Math.round(Save.data.settings.vibe * 0.4)); } catch (_) {}
+  }
+  if (p.hp <= 0) finishRun();
+}
+
+function stepSimulation(dt) {
+  const p = State.player;
+  if (!p) return;
+
+  State.time += dt;
+  if (State.comboTimer > 0) {
+    State.comboTimer -= dt;
+    if (State.comboTimer <= 0) State.combo = 1;
+  }
+
+  for (const k of Object.keys(State.cd)) {
+    if (State.cd[k] > 0) State.cd[k] = Math.max(0, State.cd[k] - dt);
+  }
+  if (State.shieldTimer > 0) State.shieldTimer = Math.max(0, State.shieldTimer - dt);
+  if (State.slowTimer > 0) State.slowTimer = Math.max(0, State.slowTimer - dt);
+
+  p.slashCd = Math.max(0, p.slashCd - dt);
+  p.shootCd = Math.max(0, p.shootCd - dt);
+  p.dashCd = Math.max(0, p.dashCd - dt);
+  p.invuln = Math.max(0, p.invuln - dt);
+  p.parryWindow = Math.max(0, p.parryWindow - dt);
+  if (p.slashArc) {
+    p.slashArc.life -= dt;
+    p.slashArc.x = p.x;
+    p.slashArc.y = p.y;
+    if (p.slashArc.life <= 0) p.slashArc = null;
+  }
+
+  // حركة اللاعب
+  let moveX = State.input.joyX;
+  if (State.input.left) moveX -= 1;
+  if (State.input.right) moveX += 1;
+  moveX = clamp(moveX, -1, 1);
+
+  if (p.dashTimer > 0) {
+    p.dashTimer = Math.max(0, p.dashTimer - dt);
+  } else {
+    if (Math.abs(moveX) > 0.1) {
+      p.facing = moveX > 0 ? 1 : -1;
+      p.vx = lerp(p.vx, moveX * p.spd, Math.min(1, dt * 16));
+    } else {
+      p.vx = lerp(p.vx, 0, Math.min(1, dt * 14));
+    }
+    p.vy += 1750 * dt;
+  }
+
+  p.coyoteTimer = p.onGround ? 0.1 : Math.max(0, p.coyoteTimer - dt);
+  p.jumpBuffer = (State.input.jump || p.jumpBuffer > 0) ? Math.max(p.jumpBuffer, State.input.jump ? 0.14 : 0) - dt : 0;
+  if (p.jumpBuffer > 0 && (p.onGround || p.coyoteTimer > 0 || p.jumpsLeft > 0)) {
+    p.vy = -660;
+    p.onGround = false;
+    p.coyoteTimer = 0;
+    p.jumpsLeft = Math.max(0, p.jumpsLeft - 1);
+    p.jumpBuffer = 0;
+    Sound.play(380, 0.08, 'sine', 0.1, 620);
+  }
+
+  p.x = clamp(p.x + p.vx * dt, p.r + 12, State.worldW - p.r - 12);
+  const prevY = p.y;
+  p.y += p.vy * dt;
+  p.onGround = false;
+
+  for (const pl of State.platforms) {
+    const withinX = p.x + p.r * 0.6 > pl.x && p.x - p.r * 0.6 < pl.x + pl.w;
+    if (withinX && p.vy >= 0 && prevY + p.r <= pl.y + 10 && p.y + p.r >= pl.y) {
+      p.y = pl.y - p.r;
+      p.vy = 0;
+      p.onGround = true;
+      p.jumpsLeft = 2;
+    }
+  }
+
+  // توليد الأعداء
+  const enemyDt = State.slowTimer > 0 ? dt * 0.42 : dt;
+  State.spawnTimer -= enemyDt;
+  if (State.spawnTimer <= 0 && State.enemies.length < 7 + Math.min(8, State.wave)) {
+    spawnEnemy();
+    State.spawnTimer = Math.max(0.65, 1.8 - State.wave * 0.08);
+  }
+
+  // تحديث الأعداء مع إنذار مسبق للهجوم
+  for (const e of State.enemies) {
+    e.hitFlash = Math.max(0, e.hitFlash - dt);
+    e.stateTimer += enemyDt;
+    const dx = p.x - e.x;
+    const distX = Math.abs(dx);
+
+    if (e.state === 'chase') {
+      const dir = dx >= 0 ? 1 : -1;
+      e.vx = lerp(e.vx, dir * e.spd, Math.min(1, enemyDt * 8));
+      if (e.kind === 'jumper' && e.stateTimer > 1.3 && distX < 360) {
+        e.vy = -580;
+        e.stateTimer = 0;
+      }
+      if ((e.kind === 'shooter' && distX < 460 && e.stateTimer > 1.5) ||
+          ((e.kind === 'rusher' || e.kind === 'boss') && distX < 250 && e.stateTimer > 1.4)) {
+        e.state = 'windup';
+        e.stateTimer = 0;
+      }
+    } else if (e.state === 'windup') {
+      e.vx = lerp(e.vx, 0, Math.min(1, enemyDt * 14));
+      if (e.stateTimer >= 0.42) {
+        e.state = 'attack';
+        e.stateTimer = 0;
+        if (e.kind === 'shooter') {
+          const ang = Math.atan2(p.y - e.y, p.x - e.x);
+          State.projectiles.push({
+            x: e.x, y: e.y,
+            vx: Math.cos(ang) * 330,
+            vy: Math.sin(ang) * 330,
+            r: 6,
+            dmg: e.dmg,
+            fromEnemy: true,
+            color: '#f472b6',
+            life: 2.6
+          });
+        } else {
+          const dir = dx >= 0 ? 1 : -1;
+          e.vx = dir * (e.spd * 2.4);
+        }
+      }
+    } else if (e.state === 'attack') {
+      if (e.stateTimer >= 0.28) {
+        e.state = 'chase';
+        e.stateTimer = 0;
+      }
+    }
+
+    e.vy += 1650 * enemyDt;
+    e.x = clamp(e.x + e.vx * enemyDt, e.r + 12, State.worldW - e.r - 12);
+    e.y = Math.min(State.worldH - 70 - e.r, e.y + e.vy * enemyDt);
+    if (e.y >= State.worldH - 70 - e.r) e.vy = 0;
+
+    if (Math.hypot(e.x - p.x, e.y - p.y) < e.r + p.r) {
+      damagePlayer(e.dmg);
+    }
+  }
+
+  // المقذوفات
+  State.projectiles = State.projectiles.filter(pr => {
+    const m = pr.fromEnemy && State.slowTimer > 0 ? 0.42 : 1;
+    pr.x += pr.vx * dt * m;
+    pr.y += pr.vy * dt * m;
+    pr.life -= dt;
+    if (pr.life <= 0) return false;
+
+    if (pr.fromEnemy) {
+      if (Math.hypot(pr.x - p.x, pr.y - p.y) < pr.r + p.r) {
+        damagePlayer(pr.dmg);
+        return false;
+      }
+    } else {
+      for (const e of [...State.enemies]) {
+        if (Math.hypot(pr.x - e.x, pr.y - e.y) < pr.r + e.r) {
+          damageEnemy(e, pr.dmg, (pr.vx >= 0 ? 1 : -1) * 140);
+          return false;
+        }
+      }
+    }
+    return true;
+  });
+
+  // الجسيمات والالتقاطات والنصوص
+  State.particles = State.particles.filter(pt => {
+    pt.x += pt.vx * dt;
+    pt.y += pt.vy * dt;
+    pt.vy += 320 * dt;
+    pt.life -= dt;
+    return pt.life > 0;
+  });
+
+  State.pickups = State.pickups.filter(pk => {
+    pk.vy += 900 * dt;
+    pk.y = Math.min(State.worldH - 82, pk.y + pk.vy * dt);
+    pk.life -= dt;
+    if (Math.hypot(pk.x - p.x, pk.y - p.y) < p.r + 16) {
+      if (pk.kind === 'coin') { State.runCoins += 10; addPopup(p.x, p.y - 24, '+10 🪙', '#fde047'); }
+      else { p.hp = Math.min(p.maxHp, p.hp + 25); addPopup(p.x, p.y - 24, '+25 ❤', '#4ade80'); }
+      Sound.pickup();
+      return false;
+    }
+    return pk.life > 0;
+  });
+
+  State.popups = State.popups.filter(pop => {
+    pop.y -= 36 * dt;
+    pop.life -= dt;
+    return pop.life > 0;
+  });
+
+  // الكاميرا والاهتزاز
+  const targetCamX = clamp(p.x - State.width * 0.45, 0, Math.max(0, State.worldW - State.width));
+  const targetCamY = clamp(p.y - State.height * 0.58, 0, Math.max(0, State.worldH - State.height));
+  State.camX = lerp(State.camX, targetCamX, Math.min(1, dt * 8));
+  State.camY = lerp(State.camY, targetCamY, Math.min(1, dt * 8));
+  State.shake = Math.max(0, State.shake - dt * 35);
+
+  // تحديث HUD
+  $('hpVal').textContent = Math.ceil(p.hp);
+  $('maxHpVal').textContent = p.maxHp;
+  $('energyVal').textContent = Math.round(p.energy);
+  $('hpBar').style.width = `${(p.hp / p.maxHp) * 100}%`;
+  $('xpBar').style.width = `${(State.xp / State.xpNeed) * 100}%`;
+  $('waveVal').textContent = State.wave;
+  $('lvVal').textContent = State.level;
+  $('comboVal').textContent = `x${State.combo}`;
+  $('scoreVal').textContent = State.score;
+  $('coinVal').textContent = Save.data.coins + State.runCoins;
+  $('gemVal').textContent = Save.data.gems + State.runGems;
+
+  for (const ab of ABILITY_META) {
+    const btn = $('ab' + ab.id[0].toUpperCase() + ab.id.slice(1));
+    if (!btn) continue;
+    const cdEl = btn.querySelector('.cd');
+    cdEl.style.transform = `scaleY(${clamp(State.cd[ab.id] / ab.cd, 0, 1)})`;
+  }
+}
+
+function drawVanguard(p) {
+  ctx.save();
+  ctx.translate(p.x, p.y);
+  if (p.invuln > 0 && Math.floor(State.time * 24) % 2 === 0) ctx.globalAlpha = 0.45;
+  ctx.scale(p.facing, 1);
+
+  // شعلة الدفع
+  const flame = p.dashTimer > 0 ? 34 : 13 + Math.sin(State.time * 24) * 4;
+  ctx.fillStyle = p.dashTimer > 0 ? '#fde047' : p.accent;
+  ctx.beginPath();
+  ctx.moveTo(-14, 0);
+  ctx.lineTo(-14 - flame, 5);
+  ctx.lineTo(-14, 10);
+  ctx.closePath();
+  ctx.fill();
+
+  // جناح خلفي
+  ctx.fillStyle = p.accent;
+  ctx.beginPath();
+  ctx.moveTo(-6, -4);
+  ctx.lineTo(-20, -16);
+  ctx.lineTo(-2, 4);
+  ctx.closePath();
+  ctx.fill();
+
+  // درع الجسم
+  ctx.fillStyle = '#111c38';
+  ctx.strokeStyle = p.color;
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.roundRect(-13, -6, 26, 22, 6);
+  ctx.fill();
+  ctx.stroke();
+
+  // الخوذة والفيزور
+  ctx.fillStyle = '#e2f8ff';
+  ctx.beginPath();
+  ctx.arc(1, -16, 11, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#071226';
+  ctx.fillRect(3, -19, 9, 6);
+  ctx.fillStyle = p.color;
+  ctx.fillRect(5, -17, 6, 2.5);
+
+  ctx.restore();
+
+  if (State.shieldTimer > 0) {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(56,248,255,0.75)';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r + 10, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+function drawEnemy(e) {
+  ctx.save();
+  ctx.translate(e.x, e.y);
+
+  if (e.state === 'windup') {
+    ctx.strokeStyle = '#fde047';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(0, 0, e.r + 9 + Math.sin(State.time * 35) * 2, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  ctx.fillStyle = e.hitFlash > 0 ? '#ffffff' : e.color;
+  ctx.beginPath();
+  ctx.arc(0, 0, e.r, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#090d1e';
+  ctx.beginPath();
+  ctx.arc(-e.r * 0.3, -2, e.r * 0.22, 0, Math.PI * 2);
+  ctx.arc(e.r * 0.3, -2, e.r * 0.22, 0, Math.PI * 2);
+  ctx.fill();
+
+  // شريط صحة مصغر
+  const bw = e.r * 1.8;
+  ctx.fillStyle = 'rgba(0,0,0,0.6)';
+  ctx.fillRect(-bw / 2, -e.r - 12, bw, 4);
+  ctx.fillStyle = '#ff4d6d';
+  ctx.fillRect(-bw / 2, -e.r - 12, bw * clamp(e.hp / e.maxHp, 0, 1), 4);
+  ctx.restore();
+}
+
+function renderFrame() {
+  const bg = ctx.createLinearGradient(0, 0, 0, State.height);
+  bg.addColorStop(0, '#050819');
+  bg.addColorStop(0.6, '#0d1533');
+  bg.addColorStop(1, '#060916');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, State.width, State.height);
+
+  // طبقات نجوم Parallax
+  for (const layer of State.stars) {
+    for (const s of layer) {
+      const sx = (((s.x * State.width * 1.6 - State.camX * s.sp) % State.width) + State.width) % State.width;
+      const sy = (((s.y * State.height * 1.4 - State.camY * s.sp) % State.height) + State.height) % State.height;
+      ctx.fillStyle = `rgba(185,235,255,${s.a})`;
+      ctx.beginPath();
+      ctx.arc(sx, sy, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  ctx.save();
+  const shX = State.shake > 0 ? rand(-State.shake, State.shake) : 0;
+  const shY = State.shake > 0 ? rand(-State.shake, State.shake) : 0;
+  ctx.translate(-State.camX + shX, -State.camY + shY);
+
+  // المنصات
+  for (const pl of State.platforms) {
+    ctx.fillStyle = pl.main ? '#132042' : '#1b2c59';
+    ctx.fillRect(pl.x, pl.y, pl.w, pl.h);
+    ctx.fillStyle = '#38f8ff';
+    ctx.fillRect(pl.x, pl.y, pl.w, 3);
+  }
+
+  // الالتقاطات
+  for (const pk of State.pickups) {
+    ctx.fillStyle = pk.kind === 'coin' ? '#fde047' : '#4ade80';
+    ctx.beginPath();
+    ctx.arc(pk.x, pk.y, 9, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // الأعداء
+  for (const e of State.enemies) drawEnemy(e);
+
+  // اللاعب وقوس الهجوم القريب
+  if (State.player) {
+    drawVanguard(State.player);
+    const arc = State.player.slashArc;
+    if (arc) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(56,248,255,0.85)';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      const base = arc.dir > 0 ? -0.75 : Math.PI - 0.75;
+      ctx.arc(arc.x, arc.y, arc.r, base, base + 1.5);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  // المقذوفات
+  for (const pr of State.projectiles) {
+    ctx.fillStyle = pr.color;
+    ctx.beginPath();
+    ctx.arc(pr.x, pr.y, pr.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // الجسيمات
+  for (const pt of State.particles) {
+    ctx.globalAlpha = clamp(pt.life / pt.maxLife, 0, 1);
+    ctx.fillStyle = pt.color;
+    ctx.fillRect(pt.x - pt.size / 2, pt.y - pt.size / 2, pt.size, pt.size);
+  }
+  ctx.globalAlpha = 1;
+
+  // أرقام الضرر والحالة
+  ctx.font = 'bold 13px sans-serif';
+  ctx.textAlign = 'center';
+  for (const pop of State.popups) {
+    ctx.globalAlpha = clamp(pop.life / 0.75, 0, 1);
+    ctx.fillStyle = pop.color;
+    ctx.fillText(pop.text, pop.x, pop.y);
+  }
+  ctx.globalAlpha = 1;
+
+  ctx.restore();
+}
+
+// ===== MAIN LOOP =====
+let lastTime = performance.now();
+let fpsAcc = 0, fpsFrames = 0;
+
+function tick(now) {
+  const rawDt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+  lastTime = now;
+
+  if (State.running && !State.paused) {
+    if (State.hitstop > 0) {
+      State.hitstop = Math.max(0, State.hitstop - rawDt);
+    } else {
+      stepSimulation(rawDt);
+    }
+  }
+
+  renderFrame();
+
+  fpsAcc += rawDt;
+  fpsFrames++;
+  if (fpsAcc >= 0.5) {
+    $('fpsTag').textContent = `${Math.round(fpsFrames / fpsAcc)} FPS`;
+    fpsAcc = 0;
+    fpsFrames = 0;
+  }
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+// ===== SCREENS & UI =====
+function showOverlay(id) {
+  document.querySelectorAll('.overlay').forEach(s => s.classList.add('hidden'));
+  if (id) $(id).classList.remove('hidden');
+}
+
+function refreshMenu() {
+  $('menuCoins').textContent = Save.data.coins;
+  $('menuGems').textContent = Save.data.gems;
+  $('menuBest').textContent = Save.data.bestScore;
+}
+
+function evaluateAchievements() {
+  for (const a of ACHIEVEMENTS) {
+    if (!Save.data.achievements[a.id] && a.fn(Save.data)) {
+      Save.data.achievements[a.id] = true;
+      Save.data.coins += 120;
+      toast(`🏅 إنجاز: ${a.name} (+120 🪙)`);
+    }
+  }
+  Save.save();
+}
+
+function startRun() {
+  Sound.ensure();
+  buildPlatforms();
+  State.player = createPlayer();
+  State.enemies = [];
+  State.projectiles = [];
+  State.particles = [];
+  State.pickups = [];
+  State.popups = [];
+  State.wave = 1;
+  State.waveKills = 0;
+  State.waveTarget = 6;
+  State.score = 0;
+  State.runCoins = 0;
+  State.runGems = 0;
+  State.kills = 0;
+  State.xp = 0;
+  State.xpNeed = 60;
+  State.level = 1;
+  State.combo = 1;
+  State.comboTimer = 0;
+  State.spawnTimer = 0.4;
+  State.slowTimer = 0;
+  State.shieldTimer = 0;
+  State.cd = { bomb: 0, shield: 0, slow: 0, bolt: 0 };
+  State.running = true;
+  State.paused = false;
+  Save.data.totalGames++;
+  Save.save();
+
+  showOverlay(null);
+  $('hud').classList.remove('hidden');
+  $('pauseBtn').classList.remove('hidden');
+  $('abilitiesBar').classList.remove('hidden');
+  $('touchControls').classList.remove('hidden');
+  Sound.startMusic();
+}
+
+function finishRun() {
+  State.running = false;
+  State.paused = false;
+  Sound.stopMusic();
+  Save.data.coins += State.runCoins;
+  Save.data.gems += State.runGems;
+  Save.data.bestScore = Math.max(Save.data.bestScore, State.score);
+  Save.data.bestWave = Math.max(Save.data.bestWave, State.wave);
+  Save.data.totalKills += State.kills;
+  evaluateAchievements();
+  Save.save();
+
+  $('hud').classList.add('hidden');
+  $('pauseBtn').classList.add('hidden');
+  $('abilitiesBar').classList.add('hidden');
+  $('touchControls').classList.add('hidden');
+  $('ovScore').textContent = State.score;
+  $('ovWave').textContent = State.wave;
+  $('ovKills').textContent = State.kills;
+  $('ovGain').textContent = `🪙 +${State.runCoins} • 💎 +${State.runGems}`;
+  showOverlay('screenOver');
+}
+
+function openLevelup() {
+  State.paused = true;
+  const grid = $('levelupGrid');
+  grid.innerHTML = '';
+  const picks = [...DRAFT_CARDS].sort(() => Math.random() - 0.5).slice(0, 3);
+  for (const c of picks) {
+    const div = document.createElement('div');
+    div.className = 'card';
+    div.innerHTML = `<div class="ic">${c.icon}</div><div class="nm">${c.name}</div><div class="ds">${c.desc}</div>`;
+    div.onclick = () => {
+      if (State.player) c.apply(State.player);
+      State.paused = false;
+      showOverlay(null);
+      toast(`✨ ${c.name}`);
+    };
+    grid.appendChild(div);
+  }
+  showOverlay('screenLevelup');
+}
+
+let currentShopTab = 'upgrades';
+function renderShop() {
+  $('shopCoins').textContent = Save.data.coins;
+  $('shopGems').textContent = Save.data.gems;
+  const grid = $('shopGrid');
+  grid.innerHTML = '';
+
+  if (currentShopTab === 'upgrades') {
+    for (const u of UPGRADES_META) {
+      const lvl = Save.data.upgrades[u.id] || 0;
+      const maxed = lvl >= u.max;
+      const cost = u.price * (lvl + 1);
+      const div = document.createElement('div');
+      div.className = 'card' + (maxed ? ' owned' : '');
+      div.innerHTML = `<div class="ic">${u.icon}</div><div class="nm">${u.name} (${lvl}/${u.max})</div><div class="ds">${u.desc}</div><div class="pr">${maxed ? 'مكتمل' : `🪙 ${cost}`}</div>`;
+      div.onclick = () => {
+        if (maxed) return;
+        if (Save.data.coins < cost) { toast('🪙 عملات غير كافية'); return; }
+        Save.data.coins -= cost;
+        Save.data.upgrades[u.id] = lvl + 1;
+        Save.save();
+        Sound.pickup();
+        renderShop();
+      };
+      grid.appendChild(div);
+    }
+  } else if (currentShopTab === 'weapons') {
+    for (const w of WEAPONS) {
+      const owned = Save.data.ownedWeapons.includes(w.id);
+      const eq = Save.data.weapon === w.id;
+      const div = document.createElement('div');
+      div.className = 'card' + (owned ? ' owned' : '') + (eq ? ' equipped' : '');
+      div.innerHTML = `<div class="ic">${w.icon}</div><div class="nm">${w.name}</div><div class="ds">${w.desc}</div><div class="pr">${eq ? 'مجهّز' : owned ? 'تجهيز' : `🪙 ${w.price} • 💎 ${w.gems}`}</div>`;
+      div.onclick = () => {
+        if (owned) {
+          Save.data.weapon = w.id;
+          Save.save();
+          renderShop();
+          return;
+        }
+        if (Save.data.coins < w.price || Save.data.gems < w.gems) { toast('رصيد غير كافٍ'); return; }
+        Save.data.coins -= w.price;
+        Save.data.gems -= w.gems;
+        Save.data.ownedWeapons.push(w.id);
+        Save.data.weapon = w.id;
+        Save.save();
+        Sound.pickup();
+        renderShop();
+      };
+      grid.appendChild(div);
+    }
+  } else {
+    for (const ab of ABILITY_META) {
+      const has = Save.data.unlockedAbilities.includes(ab.id);
+      const div = document.createElement('div');
+      div.className = 'card' + (has ? ' owned' : '');
+      div.innerHTML = `<div class="ic">${ab.icon}</div><div class="nm">${ab.name}</div><div class="ds">${ab.desc}</div><div class="pr">${has ? 'مفتوحة' : `🪙 ${ab.price}`}</div>`;
+      div.onclick = () => {
+        if (has) return;
+        if (Save.data.coins < ab.price) { toast('🪙 عملات غير كافية'); return; }
+        Save.data.coins -= ab.price;
+        Save.data.unlockedAbilities.push(ab.id);
+        Save.save();
+        Sound.pickup();
+        renderShop();
+      };
+      grid.appendChild(div);
+    }
+  }
+}
+
+function renderChars() {
+  const grid = $('charsGrid');
+  grid.innerHTML = '';
+  for (const c of CHARS) {
+    const sel = Save.data.char === c.id;
+    const div = document.createElement('div');
+    div.className = 'card' + (sel ? ' equipped' : '');
+    div.innerHTML = `<div class="ic">${c.icon}</div><div class="nm">${c.name}</div><div class="ds">${c.desc}</div><div class="pr">${sel ? 'مختارة' : 'اختيار'}</div>`;
+    div.onclick = () => {
+      Save.data.char = c.id;
+      Save.save();
+      toast(`🚀 تم اختيار ${c.name}`);
+      renderChars();
+    };
+    grid.appendChild(div);
+  }
+}
+
+function renderAchiev() {
+  const grid = $('achievGrid');
+  grid.innerHTML = '';
+  for (const a of ACHIEVEMENTS) {
+    const done = !!Save.data.achievements[a.id];
+    const div = document.createElement('div');
+    div.className = 'card' + (done ? ' owned' : '');
+    div.innerHTML = `<div class="ic">${done ? '🏆' : '🔒'}</div><div class="nm">${a.name}</div><div class="ds">${a.desc}</div><div class="pr">${done ? 'مفتوح' : 'مغلق'}</div>`;
+    grid.appendChild(div);
+  }
+}
+
+function renderStats() {
+  const d = Save.data;
+  const rows = [
+    ['أعلى نتيجة', d.bestScore],
+    ['أعلى موجة', d.bestWave],
+    ['إجمالي القتلات', d.totalKills],
+    ['إجمالي الصد', d.totalParries],
+    ['عدد الجولات', d.totalGames],
+    ['العملات الحالية', d.coins],
+    ['الجواهر الحالية', d.gems]
+  ];
+  $('statsBox').innerHTML = rows.map(([k, v]) => `<div class="stat-item"><span>${k}</span><strong>${v}</strong></div>`).join('');
+}
+
+// ===== CONTROLS WIRING =====
+$('btnStartPlay').onclick = startRun;
+$('btnOpenShop').onclick = () => { renderShop(); showOverlay('screenShop'); };
+$('btnOpenChars').onclick = () => { renderChars(); showOverlay('screenChars'); };
+$('btnOpenAchiev').onclick = () => { evaluateAchievements(); renderAchiev(); showOverlay('screenAchiev'); };
+$('btnOpenStats').onclick = () => { renderStats(); showOverlay('screenStats'); };
+$('btnOpenSettings').onclick = () => {
+  $('rngMusic').value = Save.data.settings.music;
+  $('rngSfx').value = Save.data.settings.sfx;
+  $('rngVibe').value = Save.data.settings.vibe;
+  showOverlay('screenSettings');
+};
+
+document.querySelectorAll('.back-btn[data-back]').forEach(b => {
+  b.onclick = () => { refreshMenu(); showOverlay(b.dataset.back); };
+});
+
+document.querySelectorAll('.tab[data-shop]').forEach(t => {
+  t.onclick = () => {
+    document.querySelectorAll('.tab[data-shop]').forEach(x => x.classList.remove('active'));
+    t.classList.add('active');
+    currentShopTab = t.dataset.shop;
+    renderShop();
+  };
+});
+
+$('pauseBtn').onclick = () => {
+  if (!State.running) return;
+  State.paused = !State.paused;
+  showOverlay(State.paused ? 'screenPause' : null);
+};
+$('btnResume').onclick = () => { State.paused = false; showOverlay(null); };
+$('btnRestartPause').onclick = () => { showOverlay(null); startRun(); };
+$('btnExitToMenu').onclick = () => {
+  State.running = false;
+  State.paused = false;
+  Sound.stopMusic();
+  $('hud').classList.add('hidden');
+  $('pauseBtn').classList.add('hidden');
+  $('abilitiesBar').classList.add('hidden');
+  $('touchControls').classList.add('hidden');
+  refreshMenu();
+  showOverlay('screenMenu');
+};
+
+$('btnRetryGame').onclick = startRun;
+$('btnOverShop').onclick = () => { renderShop(); showOverlay('screenShop'); };
+$('btnOverMenu').onclick = () => { refreshMenu(); showOverlay('screenMenu'); };
+
+$('rngMusic').oninput = e => { Save.data.settings.music = +e.target.value; Save.save(); };
+$('rngSfx').oninput = e => { Save.data.settings.sfx = +e.target.value; Save.save(); };
+$('rngVibe').oninput = e => { Save.data.settings.vibe = +e.target.value; Save.save(); };
+
+$('btnExportSave').onclick = () => {
+  const blob = new Blob([JSON.stringify(Save.data, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'nebula_vanguard_save.json';
+  a.click();
+};
+$('btnImportSave').onclick = () => {
+  const inp = document.createElement('input');
+  inp.type = 'file';
+  inp.accept = '.json';
+  inp.onchange = ev => {
+    const f = ev.target.files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        Save.data = { ...DEFAULT_SAVE, ...JSON.parse(r.result) };
+        Save.save();
+        toast('✅ تم استيراد الحفظ');
+      } catch (_) { toast('❌ ملف غير صالح'); }
+    };
+    r.readAsText(f);
+  };
+  inp.click();
+};
+$('btnResetSave').onclick = () => { if (confirm('تصفير كل التقدم؟')) Save.reset(); };
+
+// أزرار اللمس والقدرات
+$('btnAtk').addEventListener('pointerdown', e => { e.preventDefault(); triggerAttack(); });
+$('btnJump').addEventListener('pointerdown', e => { e.preventDefault(); triggerJump(); });
+$('btnDashParry').addEventListener('pointerdown', e => { e.preventDefault(); triggerDashOrParry(); });
+
+for (const ab of ABILITY_META) {
+  const el = $('ab' + ab.id[0].toUpperCase() + ab.id.slice(1));
+  if (el) el.addEventListener('pointerdown', e => { e.preventDefault(); useAbility(ab.id); });
+}
+
+// عصا التحكم اللمسية
+const stickZone = $('stickZone');
+const stickKnob = $('stickKnob');
+let stickPointerId = null;
+
+stickZone.addEventListener('pointerdown', e => {
+  e.preventDefault();
+  stickPointerId = e.pointerId;
+  stickZone.setPointerCapture(e.pointerId);
+  updateStick(e.clientX, e.clientY);
+});
+stickZone.addEventListener('pointermove', e => {
+  if (e.pointerId !== stickPointerId) return;
+  updateStick(e.clientX, e.clientY);
+});
+function releaseStick(e) {
+  if (e.pointerId !== stickPointerId) return;
+  stickPointerId = null;
+  State.input.joyX = 0;
+  State.input.joyY = 0;
+  stickKnob.style.transform = 'translate(-50%,-50%)';
+}
+stickZone.addEventListener('pointerup', releaseStick);
+stickZone.addEventListener('pointercancel', releaseStick);
+
+function updateStick(cx, cy) {
+  const r = stickZone.getBoundingClientRect();
+  const maxR = r.width * 0.36;
+  let dx = cx - (r.left + r.width / 2);
+  let dy = cy - (r.top + r.height / 2);
+  const d = Math.hypot(dx, dy);
+  if (d > maxR) { dx = (dx / d) * maxR; dy = (dy / d) * maxR; }
+  stickKnob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+  State.input.joyX = dx / maxR;
+  State.input.joyY = dy / maxR;
+}
+
+// لوحة المفاتيح
+window.addEventListener('keydown', e => {
+  const k = e.key.toLowerCase();
+  if (k === 'arrowleft' || k === 'a') State.input.left = true;
+  if (k === 'arrowright' || k === 'd') State.input.right = true;
+  if (k === 'arrowup' || k === 'w' || k === ' ') { State.input.jump = true; e.preventDefault(); }
+  if (k === 'f' || k === 'j') triggerAttack();
+  if (k === 'shift' || k === 'k') triggerDashOrParry();
+  if (k === '1') useAbility('bomb');
+  if (k === '2') useAbility('shield');
+  if (k === '3') useAbility('slow');
+  if (k === '4') useAbility('bolt');
+  if (k === 'escape' || k === 'p') $('pauseBtn').click();
+});
+window.addEventListener('keyup', e => {
+  const k = e.key.toLowerCase();
+  if (k === 'arrowleft' || k === 'a') State.input.left = false;
+  if (k === 'arrowright' || k === 'd') State.input.right = false;
+  if (k === 'arrowup' || k === 'w' || k === ' ') State.input.jump = false;
+});
+
+refreshMenu();
+})();
