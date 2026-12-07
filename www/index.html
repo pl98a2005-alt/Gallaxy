@@ -11,31 +11,47 @@
   <canvas id="gameCanvas"></canvas>
 
   <div id="hud" class="hidden">
-    <div class="hud-panel">
-      <div>❤ <span id="hpVal">110</span>/<span id="maxHpVal">110</span> • ⚡ <span id="energyVal">100</span>%</div>
-      <div class="bar"><div id="hpBar"></div></div>
-      <div class="bar thin"><div id="xpBar"></div></div>
-      <div class="sub-hud">مستوى <span id="lvVal">1</span></div>
+    <div class="hud-group vitals-box">
+      <div class="stat-row hp-row">
+        <span class="stat-label">❤ دم</span>
+        <span class="stat-num"><span id="hpVal">110</span>/<span id="maxHpVal">110</span></span>
+      </div>
+      <div class="bar hp-track"><div id="hpBar"></div></div>
+
+      <div class="stat-row en-row">
+        <span class="stat-label">⚡ طاقة</span>
+        <span class="stat-num"><span id="energyVal">100</span>%</span>
+      </div>
+      <div class="bar en-track"><div id="energyBar"></div></div>
+
+      <div class="stat-row lv-row">
+        <span class="lv-badge">مستوى <strong id="lvVal">1</strong></span>
+        <div class="bar xp-track"><div id="xpBar"></div></div>
+      </div>
     </div>
-    <div class="hud-panel center">
-      <div>موجة <span id="waveVal">1</span></div>
-      <div class="sub-hud">كومبو <span id="comboVal">x1</span></div>
+
+    <div class="hud-group wave-box">
+      <div class="wave-title">موجة <span id="waveVal">1</span></div>
+      <div class="combo-pill">كومبو <span id="comboVal">x1</span></div>
     </div>
-    <div class="hud-panel right">
-      <div>★ <span id="scoreVal">0</span></div>
-      <div class="sub-hud">🪙 <span id="coinVal">0</span> • 💎 <span id="gemVal">0</span></div>
+
+    <div class="hud-group score-box">
+      <div class="score-main">★ <span id="scoreVal">0</span></div>
+      <div class="wallet-mini">
+        <span class="c-gold">🪙 <span id="coinVal">0</span></span>
+        <span class="c-gem">💎 <span id="gemVal">0</span></span>
+      </div>
     </div>
   </div>
 
   <button id="pauseBtn" class="hidden" title="إيقاف مؤقت" aria-label="إيقاف مؤقت">❚❚</button>
-  <div id="fpsTag">60 FPS</div>
   <div id="toast"></div>
 
   <div id="abilitiesBar" class="hidden">
-    <button id="abBomb" class="ab-btn" title="قنبلة نبضية">💣<span class="cd"></span></button>
-    <button id="abShield" class="ab-btn" title="درع طاقة">🛡️<span class="cd"></span></button>
-    <button id="abSlow" class="ab-btn" title="إبطاء الزمن">⏱️<span class="cd"></span></button>
-    <button id="abBolt" class="ab-btn" title="صاعقة سلسلة">⚡<span class="cd"></span></button>
+    <button id="abBomb" class="ab-btn ab-bomb" title="قنبلة نبضية"><span class="ab-icon"></span><span class="cd"></span></button>
+    <button id="abShield" class="ab-btn ab-shield" title="درع طاقة"><span class="ab-icon"></span><span class="cd"></span></button>
+    <button id="abSlow" class="ab-btn ab-slow" title="إبطاء الزمن"><span class="ab-icon"></span><span class="cd"></span></button>
+    <button id="abBolt" class="ab-btn ab-bolt" title="صاعقة سلسلة"><span class="ab-icon"></span><span class="cd"></span></button>
   </div>
 
   <div id="touchControls" class="hidden">
