@@ -409,7 +409,52 @@ function hydrateAbilityIcons() {
   }
 }
 
-// ===== SAVE SYSTEM WITH IDENTITY, CODEX & STORY MEMORY =====
+// ===== CONTROL LAYOUT BUILDER (POSITION, SCALE, OPACITY) =====
+const DEFAULT_CONTROL_LAYOUT = {
+  stick: { x: 14, y: -14, scale: 1.0, opacity: 0.92 },
+  parry: { x: -88, y: -14, scale: 1.0, opacity: 0.95 },
+  atk: { x: -14, y: -14, scale: 1.0, opacity: 0.96 },
+  jump: { x: -18, y: -88, scale: 1.0, opacity: 0.95 },
+  abilities: { x: 0, y: -14, scale: 1.0, opacity: 0.95 }
+};
+
+const CTRL_LABELS = {
+  stick: 'عصا الحركة',
+  parry: 'زر الصد / الاندفاع',
+  atk: 'زر الهجوم',
+  jump: 'زر القفز',
+  abilities: 'شريط القدرات'
+};
+
+function applyControlLayout() {
+  const layout = Save.data.controlLayout || DEFAULT_CONTROL_LAYOUT;
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+
+  document.querySelectorAll('[data-ctrl-id]').forEach(el => {
+    const id = el.dataset.ctrlId;
+    const cfg = { ...(DEFAULT_CONTROL_LAYOUT[id] || { x: 0, y: 0, scale: 1, opacity: 0.95 }), ...(layout[id] || {}) };
+    const leftPx = cfg.x >= 0 ? cfg.x : (w + cfg.x - el.offsetWidth);
+    const topPx = cfg.y >= 0 ? cfg.y : (h + cfg.y - el.offsetHeight);
+
+    if (id === 'abilities') {
+      el.style.left = '0px';
+      el.style.right = 'auto';
+      el.style.bottom = 'auto';
+      el.style.top = '0px';
+      el.style.transform = `translate3d(${Math.round(cfg.x)}px, ${Math.round(cfg.y)}px, 0) scale(${cfg.scale})`;
+    } else {
+      el.style.left = '0px';
+      el.style.right = 'auto';
+      el.style.bottom = 'auto';
+      el.style.top = '0px';
+      el.style.transform = `translate3d(${Math.round(leftPx)}px, ${Math.round(topPx)}px, 0) scale(${cfg.scale})`;
+    }
+    el.style.opacity = String(clamp(cfg.opacity, 0.2, 1));
+  });
+}
+
+// ===== SAVE SYSTEM WITH IDENTITY, CODEX, STORY MEMORY & CONTROL LAYOUT =====
 const DEFAULT_SAVE = {
   onboarded: false,
   profile: { name: 'طليعة', age: 'prime' },
@@ -430,6 +475,7 @@ const DEFAULT_SAVE = {
   unlockedAbilities: ['bomb', 'shield', 'slow', 'bolt'],
   upgrades: { hp: 0, dmg: 0, spd: 0, parry: 0 },
   storyMemory: { secretUnlocked: false, betrayalTriggered: false, betrayalExposed: false },
+  controlLayout: structuredClone ? structuredClone(DEFAULT_CONTROL_LAYOUT) : JSON.parse(JSON.stringify(DEFAULT_CONTROL_LAYOUT)),
   codex: {},
   marks: {},
   achievements: {},
@@ -440,7 +486,7 @@ const Save = {
   data: structuredClone ? structuredClone(DEFAULT_SAVE) : JSON.parse(JSON.stringify(DEFAULT_SAVE)),
   load() {
     try {
-      const raw = localStorage.getItem('nebula_vanguard_save_v4');
+      const raw = localStorage.getItem('nebula_vanguard_save_v5');
       if (raw) {
         const parsed = JSON.parse(raw);
         this.data = {
@@ -449,6 +495,7 @@ const Save = {
           profile: { ...DEFAULT_SAVE.profile, ...(parsed.profile || {}) },
           upgrades: { ...DEFAULT_SAVE.upgrades, ...(parsed.upgrades || {}) },
           storyMemory: { ...DEFAULT_SAVE.storyMemory, ...(parsed.storyMemory || {}) },
+          controlLayout: { ...DEFAULT_CONTROL_LAYOUT, ...(parsed.controlLayout || {}) },
           codex: { ...(parsed.codex || {}) },
           marks: { ...(parsed.marks || {}) },
           achievements: { ...(parsed.achievements || {}) },
@@ -458,10 +505,10 @@ const Save = {
     } catch (_) {}
   },
   save() {
-    try { localStorage.setItem('nebula_vanguard_save_v4', JSON.stringify(this.data)); } catch (_) {}
+    try { localStorage.setItem('nebula_vanguard_save_v5', JSON.stringify(this.data)); } catch (_) {}
   },
   reset() {
-    localStorage.removeItem('nebula_vanguard_save_v4');
+    localStorage.removeItem('nebula_vanguard_save_v5');
     location.reload();
   }
 };
@@ -595,6 +642,8 @@ const DRAFT_CARDS = [
 const State = {
   running: false,
   paused: false,
+  editingControls: false,
+  selectedCtrlId: 'atk',
   width: 360,
   height: 640,
   dpr: Math.min(window.devicePixelRatio || 1, 2),
@@ -666,6 +715,7 @@ function resizeCanvas() {
   canvas.width = Math.floor(State.width * State.dpr);
   canvas.height = Math.floor(State.height * State.dpr);
   ctx.setTransform(State.dpr, 0, 0, State.dpr, 0, 0);
+  applyControlLayout();
 }
 window.addEventListener('resize', resizeCanvas);
 resizeCanvas();
@@ -753,7 +803,7 @@ function spawnParticles(x, y, color, count = 10, speed = 220) {
 
 function triggerDashOrParry() {
   const p = State.player;
-  if (!p || !State.running || State.paused) return;
+  if (!p || !State.running || State.paused || State.editingControls) return;
   if (p.dashCd > 0) return;
 
   let parriedAny = false;
@@ -812,7 +862,7 @@ function triggerDashOrParry() {
 
 function triggerAttack() {
   const p = State.player;
-  if (!p || !State.running || State.paused) return;
+  if (!p || !State.running || State.paused || State.editingControls) return;
 
   const w = WEAPONS.find(item => item.id === Save.data.weapon) || WEAPONS[0];
   const isLaser = w.id === 'laser';
@@ -881,13 +931,13 @@ function triggerAttack() {
 
 function triggerJump() {
   const p = State.player;
-  if (!p || !State.running || State.paused) return;
+  if (!p || !State.running || State.paused || State.editingControls) return;
   p.jumpBuffer = 0.14;
 }
 
 function useAbility(id) {
   const p = State.player;
-  if (!p || !State.running || State.paused) return;
+  if (!p || !State.running || State.paused || State.editingControls) return;
   if (!Save.data.unlockedAbilities.includes(id) || State.cd[id] > 0) return;
 
   if (id === 'bomb') {
@@ -2038,7 +2088,7 @@ function tick(now) {
 
   if (!State.running) {
     State.time += rawDt;
-  } else if (!State.paused) {
+  } else if (!State.paused && !State.editingControls) {
     if (State.hitstop > 0) {
       State.hitstop = Math.max(0, State.hitstop - rawDt);
     } else {
@@ -2050,6 +2100,150 @@ function tick(now) {
   requestAnimationFrame(tick);
 }
 requestAnimationFrame(tick);
+
+// ===== CONTROL LAYOUT BUILDER ACTIONS =====
+function selectEditableControl(id) {
+  State.selectedCtrlId = id;
+  document.querySelectorAll('[data-ctrl-id]').forEach(el => {
+    el.classList.toggle('ctrl-selected', el.dataset.ctrlId === id);
+  });
+  const cfg = { ...(DEFAULT_CONTROL_LAYOUT[id] || { x: 0, y: 0, scale: 1, opacity: 0.95 }), ...((Save.data.controlLayout || {})[id] || {}) };
+  $('editorTargetLabel').textContent = `العنصر: ${CTRL_LABELS[id] || id}`;
+  $('rngCtrlScale').value = String(Math.round((cfg.scale || 1) * 100));
+  $('lblCtrlScale').textContent = `${Math.round((cfg.scale || 1) * 100)}%`;
+  $('rngCtrlOpacity').value = String(Math.round((cfg.opacity ?? 0.95) * 100));
+  $('lblCtrlOpacity').textContent = `${Math.round((cfg.opacity ?? 0.95) * 100)}%`;
+}
+
+function enterControlBuilder() {
+  State.editingControls = true;
+  State.paused = true;
+  document.body.classList.add('editing-controls');
+  showOverlay(null);
+  $('touchControls').classList.remove('hidden');
+  $('abilitiesBar').classList.remove('hidden');
+  $('layoutEditorBar').classList.remove('hidden');
+  applyControlLayout();
+  selectEditableControl(State.selectedCtrlId || 'atk');
+  toast('اسحب أي زر لمكانه وعدّل حجمه وشفافيته');
+}
+
+function exitControlBuilder() {
+  State.editingControls = false;
+  document.body.classList.remove('editing-controls');
+  $('layoutEditorBar').classList.add('hidden');
+  document.querySelectorAll('[data-ctrl-id]').forEach(el => el.classList.remove('ctrl-selected'));
+  Save.save();
+  applyControlLayout();
+
+  if (State.running) {
+    State.paused = false;
+    $('hud').classList.remove('hidden');
+    $('pauseBtn').classList.remove('hidden');
+    $('abilitiesBar').classList.remove('hidden');
+    $('touchControls').classList.remove('hidden');
+  } else {
+    $('touchControls').classList.add('hidden');
+    $('abilitiesBar').classList.add('hidden');
+    refreshMenu();
+    showOverlay('screenSettings');
+  }
+  toast('تم حفظ إعدادات أزرار التحكم');
+}
+
+$('btnCustomizeControls').onclick = enterControlBuilder;
+$('btnPauseEditLayout').onclick = enterControlBuilder;
+$('btnSaveLayout').onclick = exitControlBuilder;
+
+$('btnResetLayout').onclick = () => {
+  Save.data.controlLayout = structuredClone ? structuredClone(DEFAULT_CONTROL_LAYOUT) : JSON.parse(JSON.stringify(DEFAULT_CONTROL_LAYOUT));
+  Save.save();
+  applyControlLayout();
+  selectEditableControl(State.selectedCtrlId || 'atk');
+  toast('تمت استعادة التخطيط الافتراضي');
+};
+
+$('rngCtrlScale').oninput = e => {
+  const pct = +e.target.value;
+  $('lblCtrlScale').textContent = `${pct}%`;
+  const id = State.selectedCtrlId || 'atk';
+  Save.data.controlLayout[id] = {
+    ...(DEFAULT_CONTROL_LAYOUT[id] || {}),
+    ...(Save.data.controlLayout[id] || {}),
+    scale: pct / 100
+  };
+  applyControlLayout();
+};
+
+$('rngCtrlOpacity').oninput = e => {
+  const pct = +e.target.value;
+  $('lblCtrlOpacity').textContent = `${pct}%`;
+  const id = State.selectedCtrlId || 'atk';
+  Save.data.controlLayout[id] = {
+    ...(DEFAULT_CONTROL_LAYOUT[id] || {}),
+    ...(Save.data.controlLayout[id] || {}),
+    opacity: pct / 100
+  };
+  applyControlLayout();
+};
+
+document.querySelectorAll('[data-ctrl-id]').forEach(el => {
+  let dragId = null;
+  let startX = 0, startY = 0, origX = 0, origY = 0;
+
+  el.addEventListener('pointerdown', e => {
+    if (!State.editingControls) return;
+    e.preventDefault();
+    e.stopPropagation();
+    dragId = el.dataset.ctrlId;
+    selectEditableControl(dragId);
+    el.setPointerCapture(e.pointerId);
+    const cur = Save.data.controlLayout[dragId] || DEFAULT_CONTROL_LAYOUT[dragId] || { x: 0, y: 0, scale: 1, opacity: 0.95 };
+    startX = e.clientX;
+    startY = e.clientY;
+    origX = cur.x;
+    origY = cur.y;
+  }, true);
+
+  el.addEventListener('pointermove', e => {
+    if (!State.editingControls || !dragId || el.dataset.ctrlId !== dragId) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    let nx = origX + dx;
+    let ny = origY + dy;
+
+    if (dragId === 'abilities') {
+      nx = clamp(nx, 16, Math.max(16, w - el.offsetWidth - 16));
+      ny = clamp(ny, 76, Math.max(76, h - el.offsetHeight - 10));
+    } else {
+      const leftPx = origX >= 0 ? origX + dx : (w + origX - el.offsetWidth) + dx;
+      const topPx = origY >= 0 ? origY + dy : (h + origY - el.offsetHeight) + dy;
+      const cLeft = clamp(leftPx, 8, Math.max(8, w - el.offsetWidth - 8));
+      const cTop = clamp(topPx, 76, Math.max(76, h - el.offsetHeight - 8));
+      nx = origX >= 0 ? cLeft : (cLeft + el.offsetWidth - w);
+      ny = origY >= 0 ? cTop : (cTop + el.offsetHeight - h);
+    }
+
+    Save.data.controlLayout[dragId] = {
+      ...(DEFAULT_CONTROL_LAYOUT[dragId] || {}),
+      ...(Save.data.controlLayout[dragId] || {}),
+      x: nx,
+      y: ny
+    };
+    applyControlLayout();
+  }, true);
+
+  el.addEventListener('pointerup', e => {
+    if (!State.editingControls || !dragId) return;
+    e.stopPropagation();
+    dragId = null;
+    Save.save();
+  }, true);
+});
 
 // ===== SCREENS & UI =====
 function showOverlay(id) {
@@ -2195,6 +2389,7 @@ function startRun(overrideStage = null) {
   applyLanguageToUI();
   hydrateAbilityIcons();
   buildPlatforms();
+  applyControlLayout();
 
   const chosenStage = overrideStage || Save.data.currentStage || 1;
   Save.data.currentStage = chosenStage;
@@ -2230,6 +2425,7 @@ function startRun(overrideStage = null) {
   State.cd = { bomb: 0, shield: 0, slow: 0, bolt: 0 };
   State.running = true;
   State.paused = false;
+  State.editingControls = false;
   Save.data.totalGames++;
   Save.save();
 
@@ -2245,6 +2441,7 @@ function startRun(overrideStage = null) {
 function finishRun() {
   State.running = false;
   State.paused = false;
+  State.editingControls = false;
   Sound.stopMusic();
   Sound.gameover();
   hideToast();
@@ -2489,7 +2686,7 @@ document.querySelectorAll('.tab[data-shop]').forEach(t => {
 });
 
 $('pauseBtn').onclick = () => {
-  if (!State.running) return;
+  if (!State.running || State.editingControls) return;
   State.paused = !State.paused;
   showOverlay(State.paused ? 'screenPause' : null);
 };
@@ -2498,6 +2695,9 @@ $('btnRestartPause').onclick = () => { showOverlay(null); startRun(State.stage);
 $('btnExitToMenu').onclick = () => {
   State.running = false;
   State.paused = false;
+  State.editingControls = false;
+  document.body.classList.remove('editing-controls');
+  $('layoutEditorBar').classList.add('hidden');
   Sound.stopMusic();
   $('hud').classList.add('hidden');
   $('pauseBtn').classList.add('hidden');
@@ -2535,6 +2735,7 @@ $('btnImportSave').onclick = () => {
         Save.data = { ...DEFAULT_SAVE, ...JSON.parse(r.result) };
         Save.save();
         applyLanguageToUI();
+        applyControlLayout();
         toast('تم استيراد الحفظ');
       } catch (_) { toast('ملف غير صالح'); }
     };
@@ -2544,13 +2745,13 @@ $('btnImportSave').onclick = () => {
 };
 $('btnResetSave').onclick = () => { if (confirm('تصفير كل التقدم؟')) Save.reset(); };
 
-$('btnAtk').addEventListener('pointerdown', e => { e.preventDefault(); triggerAttack(); });
-$('btnJump').addEventListener('pointerdown', e => { e.preventDefault(); triggerJump(); });
-$('btnDashParry').addEventListener('pointerdown', e => { e.preventDefault(); triggerDashOrParry(); });
+$('btnAtk').addEventListener('pointerdown', e => { if (State.editingControls) return; e.preventDefault(); triggerAttack(); });
+$('btnJump').addEventListener('pointerdown', e => { if (State.editingControls) return; e.preventDefault(); triggerJump(); });
+$('btnDashParry').addEventListener('pointerdown', e => { if (State.editingControls) return; e.preventDefault(); triggerDashOrParry(); });
 
 for (const ab of ABILITY_META) {
   const el = $('ab' + ab.id[0].toUpperCase() + ab.id.slice(1));
-  if (el) el.addEventListener('pointerdown', e => { e.preventDefault(); useAbility(ab.id); });
+  if (el) el.addEventListener('pointerdown', e => { if (State.editingControls) return; e.preventDefault(); useAbility(ab.id); });
 }
 
 const stickZone = $('stickZone');
@@ -2558,13 +2759,14 @@ const stickKnob = $('stickKnob');
 let stickPointerId = null;
 
 stickZone.addEventListener('pointerdown', e => {
+  if (State.editingControls) return;
   e.preventDefault();
   stickPointerId = e.pointerId;
   stickZone.setPointerCapture(e.pointerId);
   updateStick(e.clientX, e.clientY);
 });
 stickZone.addEventListener('pointermove', e => {
-  if (e.pointerId !== stickPointerId) return;
+  if (State.editingControls || e.pointerId !== stickPointerId) return;
   updateStick(e.clientX, e.clientY);
 });
 function releaseStick(e) {
@@ -2590,6 +2792,7 @@ function updateStick(cx, cy) {
 }
 
 window.addEventListener('keydown', e => {
+  if (State.editingControls) return;
   const k = e.key.toLowerCase();
   if (k === 'arrowleft' || k === 'a') State.input.left = true;
   if (k === 'arrowright' || k === 'd') State.input.right = true;
@@ -2610,6 +2813,7 @@ window.addEventListener('keyup', e => {
 });
 
 hydrateAbilityIcons();
+applyControlLayout();
 if (Save.data.onboarded) {
   refreshMenu();
   showOverlay('screenMenu');
