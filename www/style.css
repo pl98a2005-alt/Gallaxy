@@ -36,7 +36,7 @@ html,body,#app{width:100%;height:100%;overflow:hidden;background:#040612;color:#
 #toast{position:fixed;top:66px;left:50%;transform:translateX(-50%);background:rgba(8,16,38,.96);border:1px solid #38f8ff;color:#38f8ff;padding:6px 15px;border-radius:20px;font-size:11px;font-weight:700;opacity:0;transition:opacity .25s;pointer-events:none;z-index:25;max-width:92vw;text-align:center}
 #toast.show{opacity:1}
 
-#abilitiesBar{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:10px;z-index:7}
+#abilitiesBar{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:10px;z-index:7;transform-origin:center center}
 .ab-btn{width:46px;height:46px;padding:0;border-radius:50%;border:2px solid #38f8ff;background:radial-gradient(circle at 35% 30%,rgba(24,42,84,.95),rgba(7,12,26,.96));color:#fff;position:relative;overflow:hidden;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(0,0,0,.48)}
 .ab-btn:active{transform:scale(.92)}
 .ab-btn.ab-bomb{border-color:#fbbf24;box-shadow:0 0 14px rgba(251,191,36,.26)}
@@ -47,13 +47,25 @@ html,body,#app{width:100%;height:100%;overflow:hidden;background:#040612;color:#
 .ab-icon svg{width:30px;height:24px;overflow:visible}
 .ab-btn .cd{position:absolute;inset:0;background:rgba(4,7,18,.78);transform-origin:bottom;pointer-events:none;z-index:2}
 
-#touchControls{position:fixed;inset:auto 10px 10px 10px;display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none;z-index:6}
-#stickZone{width:108px;height:108px;border-radius:50%;background:radial-gradient(circle,rgba(56,248,255,.14),rgba(10,20,45,.55));border:2px solid rgba(56,248,255,.45);position:relative;pointer-events:auto;box-shadow:inset 0 0 18px rgba(56,248,255,.12),0 8px 22px rgba(0,0,0,.4)}
+#touchControls{position:fixed;inset:0;pointer-events:none;z-index:6}
+#stickZone{position:fixed;left:14px;bottom:14px;width:108px;height:108px;border-radius:50%;background:radial-gradient(circle,rgba(56,248,255,.14),rgba(10,20,45,.55));border:2px solid rgba(56,248,255,.45);pointer-events:auto;box-shadow:inset 0 0 18px rgba(56,248,255,.12),0 8px 22px rgba(0,0,0,.4);transform-origin:center center}
 #stickKnob{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#cffafe,#22d3ee 65%,#0284c7);border:1.5px solid rgba(255,255,255,.65);position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);box-shadow:0 0 16px rgba(34,211,238,.65);pointer-events:none}
-#actionPad{display:flex;gap:8px;align-items:flex-end;pointer-events:auto;flex-wrap:wrap;justify-content:flex-end;max-width:65%}
-.pad-btn{min-width:58px;height:58px;padding:0 13px;border-radius:29px;border:2px solid #38f8ff;background:linear-gradient(165deg,rgba(16,32,68,.92),rgba(7,13,30,.96));color:#67e8f9;font-size:12px;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.15)}
-.pad-btn.atk{min-width:64px;height:64px;border-radius:32px;border-color:#ff5cf4;color:#f5d0fe;box-shadow:0 0 16px rgba(255,92,244,.25),0 6px 18px rgba(0,0,0,.45)}
-.pad-btn.parry{border-color:#4ade80;color:#bbf7d0;box-shadow:0 0 14px rgba(74,222,128,.22),0 6px 18px rgba(0,0,0,.45)}
+#actionPad{position:fixed;inset:0;pointer-events:none}
+.pad-btn{position:fixed;pointer-events:auto;min-width:58px;height:58px;padding:0 13px;border-radius:29px;border:2px solid #38f8ff;background:linear-gradient(165deg,rgba(16,32,68,.92),rgba(7,13,30,.96));color:#67e8f9;font-size:12px;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.15);transform-origin:center center}
+.pad-btn.atk{right:14px;bottom:14px;min-width:64px;height:64px;border-radius:32px;border-color:#ff5cf4;color:#f5d0fe;box-shadow:0 0 16px rgba(255,92,244,.25),0 6px 18px rgba(0,0,0,.45)}
+.pad-btn.parry{right:88px;bottom:14px;border-color:#4ade80;color:#bbf7d0;box-shadow:0 0 14px rgba(74,222,128,.22),0 6px 18px rgba(0,0,0,.45)}
+.pad-btn.jump{right:18px;bottom:88px}
+
+body.editing-controls #gameCanvas{filter:brightness(.48)}
+body.editing-controls [data-ctrl-id]{pointer-events:auto!important;cursor:grab!important;outline:2px dashed rgba(56,248,255,.72);outline-offset:3px}
+body.editing-controls [data-ctrl-id].ctrl-selected{outline:2.5px solid #fde047!important;box-shadow:0 0 20px rgba(250,204,21,.55)!important;z-index:28!important}
+
+#layoutEditorBar{position:fixed;top:10px;left:50%;transform:translateX(-50%);width:min(94vw,540px);background:rgba(10,18,42,.96);border:1.5px solid #fde047;border-radius:16px;padding:10px 12px;z-index:30;display:flex;flex-direction:column;gap:8px;box-shadow:0 14px 36px rgba(0,0,0,.7)}
+.editor-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;font-weight:800;color:#fef08a}
+.editor-actions{display:flex;gap:6px}
+.editor-sliders{display:flex;gap:12px;flex-wrap:wrap;font-size:11px}
+.editor-sliders label{display:flex;align-items:center;gap:6px;flex:1;min-width:170px}
+.editor-sliders input[type=range]{flex:1;accent-color:#fde047}
 
 .overlay{position:fixed;inset:0;background:radial-gradient(circle at 50% 20%,rgba(34,54,116,.92),rgba(4,6,18,.98));display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;text-align:center;gap:10px;z-index:20;overflow-y:auto}
 .overlay.lobby-mode{background:radial-gradient(circle at 50% 22%,rgba(28,48,108,.56),rgba(4,6,18,.78));pointer-events:none}
