@@ -26,14 +26,24 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Build Android Debug APK
+      - name: Install dependencies and build Android Debug APK
         run: |
           npm install --no-audit --no-fund
-          npx cordova platform add android || true
-          npx cordova build android --debug
+          rm -rf platforms/android
+          npx cordova platform add android@13.0.0 --nosave
+          mkdir -p platforms/android/app/src/main/res/values
+          cat > platforms/android/app/src/main/res/values/cdv_compat.xml << 'EOF'
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <integer name="cdvMinSdkVersion">24</integer>
+</resources>
+EOF
+          npx cordova build android --debug -- --gradleArg=--warning-mode=none
 
       - name: Publish APK to GitHub Release
         uses: softprops/action-gh-release@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           tag_name: latest-debug
           name: NEBULA VANGUARD Debug APK
