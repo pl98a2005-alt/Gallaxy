@@ -47,7 +47,7 @@
   <button id="pauseBtn" class="hidden" title="إيقاف مؤقت" aria-label="إيقاف مؤقت">❚❚</button>
   <div id="toast"></div>
 
-  <div id="abilitiesBar" class="hidden">
+  <div id="abilitiesBar" class="hidden" data-ctrl-id="abilities">
     <button id="abBomb" class="ab-btn ab-bomb" title="قنبلة نبضية"><span class="ab-icon"></span><span class="cd"></span></button>
     <button id="abShield" class="ab-btn ab-shield" title="درع طاقة"><span class="ab-icon"></span><span class="cd"></span></button>
     <button id="abSlow" class="ab-btn ab-slow" title="إبطاء الزمن"><span class="ab-icon"></span><span class="cd"></span></button>
@@ -55,11 +55,31 @@
   </div>
 
   <div id="touchControls" class="hidden">
-    <div id="stickZone"><div id="stickKnob"></div></div>
+    <div id="stickZone" data-ctrl-id="stick"><div id="stickKnob"></div></div>
     <div id="actionPad">
-      <button id="btnDashParry" class="pad-btn parry">صد/اندفاع</button>
-      <button id="btnAtk" class="pad-btn atk">هجوم</button>
-      <button id="btnJump" class="pad-btn">▲ قفز</button>
+      <button id="btnDashParry" class="pad-btn parry" data-ctrl-id="parry">صد/اندفاع</button>
+      <button id="btnAtk" class="pad-btn atk" data-ctrl-id="atk">هجوم</button>
+      <button id="btnJump" class="pad-btn jump" data-ctrl-id="jump">▲ قفز</button>
+    </div>
+  </div>
+
+  <div id="layoutEditorBar" class="hidden">
+    <div class="editor-top">
+      <span id="editorTargetLabel">اختر زراً لتحريكه أو تعديله</span>
+      <div class="editor-actions">
+        <button id="btnResetLayout" class="danger">استعادة الافتراضي</button>
+        <button id="btnSaveLayout" class="primary">حفظ وإنهاء ✓</button>
+      </div>
+    </div>
+    <div class="editor-sliders">
+      <label>
+        <span>الحجم: <strong id="lblCtrlScale">100%</strong></span>
+        <input id="rngCtrlScale" type="range" min="65" max="155" value="100" />
+      </label>
+      <label>
+        <span>الشفافية: <strong id="lblCtrlOpacity">95%</strong></span>
+        <input id="rngCtrlOpacity" type="range" min="25" max="100" value="95" />
+      </label>
     </div>
   </div>
 
@@ -176,6 +196,7 @@
       <label><span id="lblSfx">المؤثرات</span> <input id="rngSfx" type="range" min="0" max="100" /></label>
       <label><span id="lblVibe">الاهتزاز</span> <input id="rngVibe" type="range" min="0" max="100" /></label>
       <div class="btn-row">
+        <button id="btnCustomizeControls" class="accent">تخصيص أزرار التحكم (مكان/حجم/شفافية)</button>
         <button id="btnEditIdentity">تعديل الاسم والعمر</button>
         <button id="btnExportSave">تصدير الحفظ</button>
         <button id="btnImportSave">استيراد الحفظ</button>
@@ -207,6 +228,7 @@
     <h2 id="titlePause">إيقاف مؤقت</h2>
     <div class="btn-row">
       <button id="btnResume" class="primary">استئناف</button>
+      <button id="btnPauseEditLayout" class="accent">تعديل أزرار التحكم</button>
       <button id="btnRestartPause">إعادة المستوى الحالي</button>
       <button id="btnExitToMenu" class="danger">القائمة الرئيسية</button>
     </div>
