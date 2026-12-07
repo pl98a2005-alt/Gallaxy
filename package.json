@@ -1,0 +1,26 @@
+{
+  "name": "galaxy-runner-v3",
+  "displayName": "Galaxy Runner V3",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "postinstall": "npx cordova platform add android@14.0.1 --nosave || npx cordova platform add android --nosave"
+  },
+  "dependencies": {
+    "cordova-android": "^12.0.0"
+  },
+  "cordova": {
+    "platforms": [
+      "android"
+    ],
+    "preferences": {
+      "android-minSdkVersion": "22",
+      "android-targetSdkVersion": "35",
+      "android-compileSdkVersion": "35"
+    }
+  },
+  "devDependencies": {
+    "cordova": "^12.0.0",
+    "cordova-android": "^14.0.1"
+  }
+}
