@@ -14,7 +14,13 @@ function toast(msg) {
   t.textContent = msg;
   t.classList.add('show');
   clearTimeout(toast._tm);
-  toast._tm = setTimeout(() => t.classList.remove('show'), 1800);
+  toast._tm = setTimeout(() => t.classList.remove('show'), 1600);
+}
+
+function hideToast() {
+  const t = $('toast');
+  t.classList.remove('show');
+  clearTimeout(toast._tm);
 }
 
 // ===== SAVE SYSTEM =====
@@ -94,6 +100,7 @@ const Sound = {
   },
   slash() { this.play(520, 0.09, 'sawtooth', 0.14, 160); },
   shoot() { this.play(880, 0.07, 'square', 0.1, 320); },
+  laser() { this.play(1420, 0.11, 'sawtooth', 0.13, 420); },
   parry() { this.play(1120, 0.16, 'sine', 0.22, 1680); },
   hit() { this.play(170, 0.12, 'sawtooth', 0.18, 65); },
   explode() { this.play(110, 0.28, 'sawtooth', 0.22, 36); },
@@ -123,7 +130,7 @@ const CHARS = [
 const WEAPONS = [
   { id: 'blaster', name: 'نبض الفجر', icon: '🔫', price: 0, gems: 0, rate: 0.24, count: 1, spread: 0, speed: 680, desc: 'طلقة طاقة دقيقة وسريعة' },
   { id: 'shotgun', name: 'مشتت النجوم', icon: '💥', price: 300, gems: 1, rate: 0.42, count: 3, spread: 0.16, speed: 620, desc: '3 طلقات متفرعة بمدى قريب ومتوسط' },
-  { id: 'laser', name: 'شعاع الفوتون', icon: '🔴', price: 550, gems: 2, rate: 0.15, count: 1, spread: 0, speed: 920, desc: 'إطلاق متلاحق عالي السرعة' }
+  { id: 'laser', name: 'شعاع الفوتون', icon: '🔴', price: 550, gems: 2, rate: 0.28, count: 1, spread: 0, speed: 920, desc: 'شعاع فوتوني خطي عالي الطاقة' }
 ];
 
 const ABILITY_META = [
@@ -170,6 +177,7 @@ const State = {
   slowTimer: 0,
   shake: 0,
   shockwaves: [],
+  beams: [],
   camX: 0,
   camY: 0,
   wave: 1,
@@ -277,6 +285,10 @@ function addShockwave(x, y, maxR, color) {
   State.shockwaves.push({ x, y, r: 8, maxR, color, life: 0.28, maxLife: 0.28 });
 }
 
+function addLaserBeam(x1, y1, x2, y2, color) {
+  State.beams.push({ x1, y1, x2, y2, color, life: 0.14, maxLife: 0.14 });
+}
+
 function spawnParticles(x, y, color, count = 10, speed = 220) {
   for (let i = 0; i < count; i++) {
     const a = rand(0, Math.PI * 2);
@@ -366,20 +378,38 @@ function triggerAttack() {
   const w = WEAPONS.find(item => item.id === Save.data.weapon) || WEAPONS[0];
   if (p.shootCd <= 0) {
     p.shootCd = w.rate;
+    const startX = p.x + p.facing * 28;
+    const startY = p.y - 4;
+
+    if (w.id === 'laser') {
+      Sound.laser();
+      const maxLen = 540;
+      const endX = clamp(startX + p.facing * maxLen, 20, State.worldW - 20);
+      addLaserBeam(startX, startY, endX, startY, '#fb7185');
+      for (const e of [...State.enemies]) {
+        const withinX = p.facing > 0 ? (e.x >= startX - 10 && e.x <= endX + e.r) : (e.x <= startX + 10 && e.x >= endX - e.r);
+        if (withinX && Math.abs(e.y - startY) <= e.r + 22) {
+          damageEnemy(e, p.baseDmg * 1.15 * p.dmgMult, p.facing * 170);
+          spawnParticles(e.x, e.y, '#fb7185', 8, 220);
+        }
+      }
+      return;
+    }
+
     Sound.shoot();
     const baseAngle = p.facing > 0 ? 0 : Math.PI;
     for (let i = 0; i < w.count; i++) {
       const offset = w.count === 1 ? 0 : (i - (w.count - 1) / 2) * w.spread;
       const ang = baseAngle + offset;
       State.projectiles.push({
-        x: p.x + p.facing * 28,
-        y: p.y - 4,
+        x: startX,
+        y: startY,
         vx: Math.cos(ang) * w.speed,
         vy: Math.sin(ang) * w.speed,
-        r: w.id === 'laser' ? 5 : 6.5,
+        r: 6.5,
         dmg: p.baseDmg * 0.75 * p.dmgMult,
         fromEnemy: false,
-        color: w.id === 'laser' ? '#fb7185' : p.color,
+        color: p.color,
         life: 1.3
       });
     }
@@ -440,8 +470,12 @@ function spawnEnemy() {
   const p = State.player;
   if (!p) return;
   const side = Math.random() < 0.5 ? -1 : 1;
-  const x = clamp(p.x + side * rand(280, 520), 70, State.worldW - 70);
-  const y = State.worldH - 130;
+  const spawnOnPlat = Math.random() < 0.35 && State.platforms.length > 1;
+  const chosenPlat = spawnOnPlat ? State.platforms[1 + Math.floor(Math.random() * (State.platforms.length - 1))] : null;
+  const x = chosenPlat
+    ? rand(chosenPlat.x + 24, chosenPlat.x + chosenPlat.w - 24)
+    : clamp(p.x + side * rand(280, 520), 70, State.worldW - 70);
+  const y = chosenPlat ? chosenPlat.y - 28 : State.worldH - 130;
   const roll = Math.random();
   const isBossWave = State.wave % 4 === 0 && State.enemies.filter(e => e.kind === 'boss').length === 0 && State.waveKills === 0;
 
@@ -634,8 +668,9 @@ function stepSimulation(dt) {
       const spdMult = e.kind === 'shooter' && distX < 180 ? -0.65 : 1;
       e.vx = lerp(e.vx, dir * e.spd * spdMult, Math.min(1, enemyDt * 8));
 
-      if ((e.kind === 'jumper' || e.kind === 'shooter') && dy < -70 && distX < 320 && e.stateTimer > 1.25 && e.y >= State.worldH - 80 - e.r - 4) {
-        e.vy = -610;
+      if ((e.kind === 'jumper' || e.kind === 'shooter') && dy < -65 && distX < 340 && e.stateTimer > 1.2 && e.onGround) {
+        e.vy = -620;
+        e.onGround = false;
         e.stateTimer = 0;
       }
 
@@ -690,6 +725,7 @@ function stepSimulation(dt) {
           }
         } else if (e.kind === 'jumper') {
           e.vy = -560;
+          e.onGround = false;
           e.vx = dir * (e.spd * 1.9);
         } else {
           e.vx = dir * (e.spd * 2.45);
@@ -708,10 +744,20 @@ function stepSimulation(dt) {
       }
     }
 
+    const ePrevY = e.y;
     e.vy += 1650 * enemyDt;
     e.x = clamp(e.x + e.vx * enemyDt, e.r + 16, State.worldW - e.r - 16);
-    e.y = Math.min(State.worldH - 80 - e.r, e.y + e.vy * enemyDt);
-    if (e.y >= State.worldH - 80 - e.r) e.vy = 0;
+    e.y += e.vy * enemyDt;
+    e.onGround = false;
+
+    for (const pl of State.platforms) {
+      const withinX = e.x + e.r * 0.5 > pl.x && e.x - e.r * 0.5 < pl.x + pl.w;
+      if (withinX && e.vy >= 0 && ePrevY + e.r <= pl.y + 10 && e.y + e.r >= pl.y) {
+        e.y = pl.y - e.r;
+        e.vy = 0;
+        e.onGround = true;
+      }
+    }
 
     if (Math.hypot(e.x - p.x, e.y - p.y) < e.r + p.r) {
       damagePlayer(e.dmg);
@@ -753,6 +799,11 @@ function stepSimulation(dt) {
     sw.r = lerp(sw.r, sw.maxR, Math.min(1, dt * 14));
     sw.life -= dt;
     return sw.life > 0;
+  });
+
+  State.beams = State.beams.filter(bm => {
+    bm.life -= dt;
+    return bm.life > 0;
   });
 
   State.pickups = State.pickups.filter(pk => {
@@ -809,7 +860,6 @@ function drawJoint(x, y, r, fill) {
   ctx.fill();
 }
 
-// ===== LAYERED CHARACTER & ENEMY RENDERING =====
 function drawVanguard(p) {
   const moving = Math.abs(p.vx) > 22;
   const runCycle = State.time * 18;
@@ -1185,9 +1235,35 @@ function renderFrame() {
       for (let rx = pl.x + 24; rx < pl.x + pl.w - 24; rx += 64) {
         ctx.fillRect(rx, pl.y + 14, 34, 6);
       }
+    } else {
+      ctx.fillStyle = 'rgba(56, 248, 255, 0.16)';
+      for (let px = pl.x + 18; px < pl.x + pl.w - 18; px += 46) {
+        ctx.fillRect(px, pl.y + 7, 14, 4);
+      }
     }
     ctx.fillStyle = '#38f8ff';
     ctx.fillRect(pl.x, pl.y, pl.w, 3.5);
+  }
+
+  for (const bm of State.beams) {
+    ctx.save();
+    const alpha = clamp(bm.life / bm.maxLife, 0, 1);
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = 'rgba(251, 113, 133, 0.35)';
+    ctx.lineWidth = 14 * alpha;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(bm.x1, bm.y1);
+    ctx.lineTo(bm.x2, bm.y2);
+    ctx.stroke();
+
+    ctx.strokeStyle = '#fff1f2';
+    ctx.lineWidth = 4 * alpha;
+    ctx.beginPath();
+    ctx.moveTo(bm.x1, bm.y1);
+    ctx.lineTo(bm.x2, bm.y2);
+    ctx.stroke();
+    ctx.restore();
   }
 
   for (const sw of State.shockwaves) {
@@ -1325,6 +1401,7 @@ function startRun() {
   State.projectiles = [];
   State.particles = [];
   State.shockwaves = [];
+  State.beams = [];
   State.pickups = [];
   State.popups = [];
   State.wave = 1;
@@ -1360,6 +1437,7 @@ function finishRun() {
   State.running = false;
   State.paused = false;
   Sound.stopMusic();
+  hideToast();
   Save.data.coins += State.runCoins;
   Save.data.gems += State.runGems;
   Save.data.bestScore = Math.max(Save.data.bestScore, State.score);
