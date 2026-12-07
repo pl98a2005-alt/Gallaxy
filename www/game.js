@@ -23,7 +23,6 @@ function hideToast() {
   clearTimeout(toast._tm);
 }
 
-// ===== LOCALIZATION & LANGUAGE SYSTEM =====
 const LANG_UI = {
   SOUTH_IRAQI: {
     dir: 'rtl', lang: 'ar',
@@ -116,7 +115,6 @@ function loc(mapObj) {
   return mapObj[lg] || mapObj.SOUTH_IRAQI || mapObj.MIX_ALL || mapObj.EN;
 }
 
-// ===== ISLANDS, INHABITANTS, STORIES & CODEX =====
 const ISLANDS = [
   {
     id: 'dawn_isle',
@@ -355,6 +353,7 @@ function showDialogueModal(badge, speaker, text, onDone, choices = null) {
   if (Array.isArray(choices) && choices.length > 0) {
     for (const c of choices) {
       const btn = document.createElement('button');
+      btn.type = 'button';
       btn.className = 'choice-btn';
       btn.textContent = c.label;
       btn.onclick = () => {
@@ -373,7 +372,6 @@ function showDialogueModal(badge, speaker, text, onDone, choices = null) {
   };
 }
 
-// ===== CUSTOM VECTOR ARTWORKS (SVG) =====
 function artSvg(kind) {
   const map = {
     blaster: `<svg viewBox="0 0 64 44"><rect x="10" y="18" width="26" height="10" rx="3" fill="#334155" stroke="#38f8ff" stroke-width="1.5"/><rect x="34" y="20" width="16" height="6" rx="2" fill="#0ea5e9"/><path d="M16 28 L12 38 L20 38 L23 28 Z" fill="#1e293b" stroke="#38f8ff" stroke-width="1.2"/><circle cx="42" cy="23" r="3" fill="#a5f3fc"/></svg>`,
@@ -409,7 +407,6 @@ function hydrateAbilityIcons() {
   }
 }
 
-// ===== CONTROL LAYOUT BUILDER (POSITION, SCALE, OPACITY) =====
 const DEFAULT_CONTROL_LAYOUT = {
   stick: { x: 14, y: -14, scale: 1.0, opacity: 0.92 },
   parry: { x: -88, y: -14, scale: 1.0, opacity: 0.95 },
@@ -454,7 +451,6 @@ function applyControlLayout() {
   });
 }
 
-// ===== SAVE SYSTEM WITH IDENTITY, CODEX, STORY MEMORY & CONTROL LAYOUT =====
 const DEFAULT_SAVE = {
   onboarded: false,
   profile: { name: 'طليعة', age: 'prime' },
@@ -514,7 +510,6 @@ const Save = {
 };
 Save.load();
 
-// ===== OFFLINE WEB AUDIO SYNTH & ADAPTIVE THEME =====
 const Sound = {
   ctx: null, musicTimer: null, step: 0,
   ensure() {
@@ -592,7 +587,6 @@ const Sound = {
   }
 };
 
-// ===== CATALOGS =====
 const CHARS = [
   { id: 'vanguard', name: 'طليعة النبض', art: 'vanguard', color: '#22f6ff', accent: '#c084fc', hp: 110, spd: 340, dmg: 24, desc: 'جلد الطليعة الكلاسيكي • صد مرن وسرعة متوازنة' },
   { id: 'striker', name: 'صياد الشفق', art: 'striker', color: '#ff5cf4', accent: '#fde047', hp: 90, spd: 400, dmg: 28, desc: 'جلد الشفق المتمرّد • اندفاع خاطف وهجوم مرتفع' },
@@ -638,7 +632,6 @@ const DRAFT_CARDS = [
   { name: 'ترميم فوري', tag: 'علاجي', art: 'heal', desc: 'استعادة 40 صحة + 15 طاقة', apply: p => { p.hp = Math.min(p.maxHp, p.hp + 40); p.energy = Math.min(100, p.energy + 15); } }
 ];
 
-// ===== ENGINE STATE =====
 const State = {
   running: false,
   paused: false,
@@ -2079,7 +2072,6 @@ function renderFrame() {
   ctx.restore();
 }
 
-// ===== MAIN LOOP =====
 let lastTime = performance.now();
 
 function tick(now) {
@@ -2101,7 +2093,6 @@ function tick(now) {
 }
 requestAnimationFrame(tick);
 
-// ===== CONTROL LAYOUT BUILDER ACTIONS =====
 function selectEditableControl(id) {
   State.selectedCtrlId = id;
   document.querySelectorAll('[data-ctrl-id]').forEach(el => {
@@ -2245,7 +2236,6 @@ document.querySelectorAll('[data-ctrl-id]').forEach(el => {
   }, true);
 });
 
-// ===== SCREENS & UI =====
 function showOverlay(id) {
   document.querySelectorAll('.overlay').forEach(s => s.classList.add('hidden'));
   if (id) $(id).classList.remove('hidden');
@@ -2630,18 +2620,35 @@ function renderStats() {
   $('statsBox').innerHTML = rows.map(([k, v]) => `<div class="stat-item"><span>${k}</span><strong>${v}</strong></div>`).join('');
 }
 
-// ===== ONBOARDING & CONTROLS WIRING =====
-$('btnConfirmIdentity').onclick = () => {
+let _confirmGuard = 0;
+function submitIdentityOnboarding(ev) {
+  if (ev) {
+    ev.preventDefault();
+    ev.stopPropagation();
+  }
+  const now = Date.now();
+  if (now - _confirmGuard < 350) return;
+  _confirmGuard = now;
+
+  if (document.activeElement && typeof document.activeElement.blur === 'function') {
+    try { document.activeElement.blur(); } catch (_) {}
+  }
+
   const rawName = ($('inpPlayerName').value || '').trim();
   Save.data.profile.name = rawName || 'طليعة';
   Save.data.profile.age = $('selPlayerAge').value || 'prime';
   Save.data.settings.lang = $('selObLang').value || 'SOUTH_IRAQI';
   Save.data.onboarded = true;
   Save.save();
+
   refreshMenu();
   showOverlay('screenMenu');
-  toast(getAgeBanter(Save.data.profile.name, Save.data.profile.age));
-};
+  setTimeout(() => {
+    toast(getAgeBanter(Save.data.profile.name, Save.data.profile.age));
+  }, 60);
+}
+$('btnConfirmIdentity').addEventListener('click', submitIdentityOnboarding);
+$('btnConfirmIdentity').addEventListener('pointerup', submitIdentityOnboarding);
 
 $('btnEditIdentity').onclick = () => {
   $('inpPlayerName').value = Save.data.profile.name || '';
