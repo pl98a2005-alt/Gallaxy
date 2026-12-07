@@ -31,12 +31,19 @@ jobs:
           npm install --no-audit --no-fund
           npx cordova prepare android
           npx cordova build android --debug
+          ls -lh platforms/android/app/build/outputs/apk/debug/
+
+      - name: Upload Debug APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: GalaxyRunner-Debug-APK
+          path: platforms/android/app/build/outputs/apk/debug/app-debug.apk
 
       - name: Publish APK to GitHub Release
-        uses: softprops/action-gh-release@v2
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          tag_name: latest-debug
-          name: NEBULA VANGUARD Debug APK
-          files: platforms/android/app/build/outputs/apk/debug/app-debug.apk
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          APK_PATH="platforms/android/app/build/outputs/apk/debug/app-debug.apk"
+          if [ -f "$APK_PATH" ]; then
+            gh release create latest-debug "$APK_PATH#NEBULA-VANGUARD-debug.apk" --title "NEBULA VANGUARD Debug APK" --notes "Latest debug build" || gh release upload latest-debug "$APK_PATH#NEBULA-VANGUARD-debug.apk" --clobber
+          fi
