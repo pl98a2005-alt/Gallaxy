@@ -14,7 +14,7 @@ function toast(msg) {
   t.textContent = msg;
   t.classList.add('show');
   clearTimeout(toast._tm);
-  toast._tm = setTimeout(() => t.classList.remove('show'), 2300);
+  toast._tm = setTimeout(() => t.classList.remove('show'), 2400);
 }
 
 function hideToast() {
@@ -29,10 +29,10 @@ const LANG_UI = {
     dir: 'rtl', lang: 'ar',
     continueStage: stg => stg > 1 ? `▶ أكمل المستوى ${stg}` : '▶ ابدأ الجولة',
     islandsBtn: 'مود الجزر والقصص',
-    shopBtn: 'المتجر', charsBtn: 'الجلود والطلائع', achievBtn: 'العلامات والإنجازات', statsBtn: 'الإحصائيات', settingsBtn: 'الإعدادات والهوية',
+    shopBtn: 'المتجر', charsBtn: 'الجلود والطلائع', achievBtn: 'العلامات والأرشيف', statsBtn: 'الإحصائيات', settingsBtn: 'الإعدادات والهوية',
     islandsTitle: 'مود الجزر • سكانها وقصصها',
     islandsLead: 'اختر الجزيرة، ثم القصة (3 قصص بكل جزيرة)، ثم المستوى (9 مستويات للمبتدئ: 3×3).',
-    shopTitle: 'متجر الطليعة', charsTitle: 'الجلود وفئات الطليعة', achievTitle: 'العلامات الخاصة والإنجازات', statsTitle: 'الإحصائيات والسجل',
+    shopTitle: 'متجر الطليعة', charsTitle: 'الجلود وفئات الطليعة', achievTitle: 'العلامات والأرشيف', statsTitle: 'الإحصائيات والسجل',
     settingsTitle: 'الإعدادات والهوية والبيانات', langLbl: 'اللغة', musicLbl: 'الموسيقى / اللحن', sfxLbl: 'المؤثرات', vibeLbl: 'الاهتزاز',
     levelupTitle: 'ترقية فورية', levelupLead: 'اختر ميزة أو تآزراً إضافياً لهذه الجولة',
     pauseTitle: 'إيقاف مؤقت', resumeBtn: 'استئناف', restartBtn: 'إعادة المستوى الحالي', exitBtn: 'القائمة الرئيسية',
@@ -45,10 +45,10 @@ const LANG_UI = {
     dir: 'rtl', lang: 'ar',
     continueStage: stg => stg > 1 ? `▶ Continue LEVEL ${stg}` : '▶ ابدأ RUN',
     islandsBtn: 'ISLANDS & LORE',
-    shopBtn: 'المتجر • SHOP', charsBtn: 'الجلود • SKINS', achievBtn: 'MARKS & ACHIEVEMENTS', statsBtn: 'الإحصائيات • STATS', settingsBtn: 'الضبط والهوية',
+    shopBtn: 'المتجر • SHOP', charsBtn: 'الجلود • SKINS', achievBtn: 'MARKS & CODEX', statsBtn: 'الإحصائيات • STATS', settingsBtn: 'الضبط والهوية',
     islandsTitle: 'ISLANDS MODE • سكان الجزر وقصصها',
     islandsLead: 'اختر الجزيرة والقصة والمستوى — كل جزيرة 3 قصص وكل قصة 3 مستويات للمبتدئ.',
-    shopTitle: 'متجر الطليعة • ARMORY', charsTitle: 'الجلود وفئات الطليعة', achievTitle: 'العلامات والإنجازات • MARKS', statsTitle: 'الإحصائيات • STATS',
+    shopTitle: 'متجر الطليعة • ARMORY', charsTitle: 'الجلود وفئات الطليعة', achievTitle: 'العلامات والأرشيف • CODEX', statsTitle: 'الإحصائيات • STATS',
     settingsTitle: 'الإعدادات والهوية • SETTINGS', langLbl: 'اللغة • LANG', musicLbl: 'الموسيقى / اللحن', sfxLbl: 'المؤثرات', vibeLbl: 'الاهتزاز',
     levelupTitle: 'ترقية فورية • SYNERGY', levelupLead: 'اختر ميزة أو تآزراً إضافياً لهذه الجولة',
     pauseTitle: 'إيقاف مؤقت • PAUSED', resumeBtn: 'استئناف • RESUME', restartBtn: 'إعادة المستوى', exitBtn: 'القائمة الرئيسية',
@@ -61,10 +61,10 @@ const LANG_UI = {
     dir: 'rtl', lang: 'ar',
     continueStage: stg => stg > 1 ? `▶ متابعة المستوى ${stg}` : '▶ بدء الجولة',
     islandsBtn: 'طور الجزر والقصص',
-    shopBtn: 'المتجر', charsBtn: 'الجلود والطلائع', achievBtn: 'العلامات والإنجازات', statsBtn: 'الإحصائيات', settingsBtn: 'الإعدادات والهوية',
+    shopBtn: 'المتجر', charsBtn: 'الجلود والطلائع', achievBtn: 'العلامات والأرشيف', statsBtn: 'الإحصائيات', settingsBtn: 'الإعدادات والهوية',
     islandsTitle: 'طور الجزر • سكانها وقصصها',
     islandsLead: 'اختر الجزيرة ثم القصة ثم المستوى؛ ثلاث قصص لكل جزيرة وثلاثة مستويات للمبتدئ.',
-    shopTitle: 'متجر العتاد والترقيات', charsTitle: 'الجلود وفئات الطليعة', achievTitle: 'العلامات الخاصة والإنجازات', statsTitle: 'الإحصائيات التفصيلية',
+    shopTitle: 'متجر العتاد والترقيات', charsTitle: 'الجلود وفئات الطليعة', achievTitle: 'العلامات والأرشيف', statsTitle: 'الإحصائيات التفصيلية',
     settingsTitle: 'الإعدادات والهوية والبيانات', langLbl: 'اللغة', musicLbl: 'الموسيقى / اللحن', sfxLbl: 'المؤثرات', vibeLbl: 'الاهتزاز',
     levelupTitle: 'ترقية فورية', levelupLead: 'اختر ميزة أو تآزراً قتالياً لهذه الجولة',
     pauseTitle: 'إيقاف مؤقت', resumeBtn: 'استئناف', restartBtn: 'إعادة المستوى الحالي', exitBtn: 'القائمة الرئيسية',
@@ -77,10 +77,10 @@ const LANG_UI = {
     dir: 'rtl', lang: 'ar',
     continueStage: stg => stg > 1 ? `▶ كمل المستوى ${stg}` : '▶ ابدأ اللعب',
     islandsBtn: 'الجزر والقصص',
-    shopBtn: 'المتجر', charsBtn: 'الجلود والطلائع', achievBtn: 'العلامات والإنجازات', statsBtn: 'الإحصائيات', settingsBtn: 'الإعدادات والهوية',
+    shopBtn: 'المتجر', charsBtn: 'الجلود والطلائع', achievBtn: 'العلامات والأرشيف', statsBtn: 'الإحصائيات', settingsBtn: 'الإعدادات والهوية',
     islandsTitle: 'مود الجزر • سكانها وقصصها',
     islandsLead: 'اختر الجزيرة والقصة والمستوى وخلك صامل؛ تقدمك محفوظ وما يرجع من الصفر.',
-    shopTitle: 'متجر الطليعة', charsTitle: 'الجلود والطلائع', achievTitle: 'العلامات والإنجازات', statsTitle: 'الإحصائيات',
+    shopTitle: 'متجر الطليعة', charsTitle: 'الجلود والطلائع', achievTitle: 'العلامات والأرشيف', statsTitle: 'الإحصائيات',
     settingsTitle: 'الإعدادات والهوية والبيانات', langLbl: 'اللغة', musicLbl: 'الموسيقى / اللحن', sfxLbl: 'المؤثرات', vibeLbl: 'الاهتزاز',
     levelupTitle: 'ترقية سريعة', levelupLead: 'اختر ميزة أو تآزر يشد حيلك هالجولة',
     pauseTitle: 'توقف مؤقت', resumeBtn: 'كمل اللعب', restartBtn: 'إعادة المستوى', exitBtn: 'الرئيسية',
@@ -93,10 +93,10 @@ const LANG_UI = {
     dir: 'ltr', lang: 'en',
     continueStage: stg => stg > 1 ? `▶ Continue LEVEL ${stg}` : '▶ Start RUN',
     islandsBtn: 'Islands & Lore',
-    shopBtn: 'Shop', charsBtn: 'Skins & Vanguards', achievBtn: 'Marks & Achievements', statsBtn: 'Stats', settingsBtn: 'Settings & Identity',
+    shopBtn: 'Shop', charsBtn: 'Skins & Vanguards', achievBtn: 'Marks & Codex', statsBtn: 'Stats', settingsBtn: 'Settings & Identity',
     islandsTitle: 'Islands Mode • Inhabitants & Lore',
     islandsLead: 'Pick an island, story (3 per island), and level (9 beginner levels: 3×3).',
-    shopTitle: 'Vanguard Armory', charsTitle: 'Skins & Vanguards', achievTitle: 'Marks & Achievements', statsTitle: 'Statistics & Log',
+    shopTitle: 'Vanguard Armory', charsTitle: 'Skins & Vanguards', achievTitle: 'Marks & Codex', statsTitle: 'Statistics & Log',
     settingsTitle: 'Settings, Identity & Data', langLbl: 'Language', musicLbl: 'Music / Theme', sfxLbl: 'SFX', vibeLbl: 'Vibration',
     levelupTitle: 'Instant Upgrade', levelupLead: 'Pick a perk or synergy for this run',
     pauseTitle: 'Paused', resumeBtn: 'Resume', restartBtn: 'Restart Level', exitBtn: 'Main Menu',
@@ -116,7 +116,7 @@ function loc(mapObj) {
   return mapObj[lg] || mapObj.SOUTH_IRAQI || mapObj.MIX_ALL || mapObj.EN;
 }
 
-// ===== ISLANDS, INHABITANTS, STORIES & LEVELS =====
+// ===== ISLANDS, INHABITANTS, STORIES & CODEX =====
 const ISLANDS = [
   {
     id: 'dawn_isle',
@@ -124,6 +124,7 @@ const ISLANDS = [
     tier: 'مبتدئ • LEVEL 1-9',
     scale: 1.0,
     accent: '#22f6ff',
+    platFill: '#182852',
     inhabitants: 'سكانها: حراس المنارات وبناة المراسي؛ انقسموا بين صامد ومنسحب يوم اضطرب المدار.',
     desc: 'سكان السواحل والمنارات؛ مستويات تمهيدية وقصص تأسيسية بطابع جنوبي ونداءات PARRY.',
     stories: [
@@ -138,6 +139,7 @@ const ISLANDS = [
     tier: 'متوسط • CHALLENGE',
     scale: 1.28,
     accent: '#c084fc',
+    platFill: '#241848',
     inhabitants: 'سكانها: صيادو العواصف وأصحاب أبراج البرق اللي تحولت تجاربهم إلى صواعق دائمة.',
     desc: 'صيادو العواصف وأبراج البرق؛ رماة وقافزون ومناورات أسرع.',
     stories: [
@@ -152,6 +154,7 @@ const ISLANDS = [
     tier: 'متقدم • ENDGAME LORE',
     scale: 1.56,
     accent: '#ff5cf4',
+    platFill: '#2f1232',
     inhabitants: 'سكانها: حرس العرش وأمناء السجلات والمنفيون الذين عرفوا أسرار الغدر والنهايات.',
     desc: 'حرس العرش وأمناء السجلات؛ أقسى الموجات والزعماء وتلميحات الغدر والنهايات.',
     stories: [
@@ -162,12 +165,24 @@ const ISLANDS = [
   }
 ];
 
+const ENEMY_LORE = [
+  { id: 'rusher', title: 'المندفع (منحدر المرافئ)', story: 'كانوا عدّائي الموانئ؛ دفعتهم شحنة المدار للاندفاع بلا تردد نحو أي مصدر طاقة.' },
+  { id: 'shooter', title: 'قناص الأبراج', story: 'حراس أبراج الإشارة الذين تحولت عدساتهم إلى رادارات نارية دقيقة.' },
+  { id: 'brute', title: 'المدرّع الثقيل', story: 'بناة الجسور ودروع المدار؛ ثقلهم يجعل دفعهم صعباً ويحتاجون صبراً أو ارتداداً.' },
+  { id: 'jumper', title: 'قافز العاصفة', story: 'كشّافة السواحل المرتفعة الذين يعتمدون على القفز والمباغتة من الأعلى.' },
+  { id: 'boss', title: 'زعيم المدار والعرش', story: 'قادة حرس المدار السابقون؛ تتبدل أطوارهم كلما انخفضت صحتهم ويستدعون مساندين في النصف الأخير.' }
+];
+
 const REWARD_MARKS = {
   mystery_star: { name: 'نجم الغموض', icon: '✦', desc: 'فتح قصة سرية أو كشف خيط غامض' },
   betrayal_blade: { name: 'نصل الغدر', icon: '⚔', desc: 'مواجهة أو كشف خيانة/غدر في المدار' },
   mentor_seal: { name: 'ختم المدرب', icon: '◈', desc: 'اجتياز اختبار أو حوار مع المدرب' },
   enemy_eye: { name: 'عين السجل', icon: '◎', desc: 'اكتشاف قصة عدو أو سر قديم' }
 };
+
+function recordCodex(key, title, body) {
+  Save.data.codex[key] = { title, body, unlockedAt: Date.now() };
+}
 
 function grantRewardMark(markKey, bonusCoins = 60, bonusGems = 0, label = '') {
   const mk = REWARD_MARKS[markKey];
@@ -183,7 +198,17 @@ function grantRewardMark(markKey, bonusCoins = 60, bonusGems = 0, label = '') {
 
 function getAgeBanter(name, ageGroup) {
   const n = (name || 'طليعة').trim();
+  const veteranRespect = Save.data.highestStage >= 4 || Save.data.totalKills >= 30;
   if (ageGroup === 'young') {
+    if (veteranRespect) {
+      return loc({
+        SOUTH_IRAQI: `اي ${n} يا صغيّر، صرت تلعب بروح أكبر من عمرك — بس لا يغرك الحماس، المدار ما يرحم!`,
+        MIX_ALL: `اي ${n} يا صغيّر، لعبك تطور وصار أثقل — بس خلك مركز على الـ PARRY!`,
+        MSA: `أحسنت يا ${n}؛ رغم صغر سنك أثبتّ ثباتاً يستحق التقدير، فاحفظ اتزانك.`,
+        GULF: `كفو ${n}، صرت تلعب بثقل رغم صغرك — بس لا تستعجل فالموجات.`,
+        EN: `Not bad ${n}, your timing is catching up to your youth—don't get cocky.`
+      });
+    }
     return loc({
       SOUTH_IRAQI: `ها ${n} يا صغيّر؟ بعدك غض وعظامك طرية وتركض للموجة بلهفة — خلّ نشوف إذا إيدك تتحمل لو بس حماس!`,
       MIX_ALL: `ها ${n} يا صغيّر؟ بعدك غض وتركض بلهفة — خلّ نشوف الـ PARRY مالك لو بس حماس!`,
@@ -193,6 +218,15 @@ function getAgeBanter(name, ageGroup) {
     });
   }
   if (ageGroup === 'elder') {
+    if (veteranRespect) {
+      return loc({
+        SOUTH_IRAQI: `عمي ${n}، صح فقراتك تعبت بس ضربتك توجع وتخلي الصغار يصفنون — واصل هالنفس!`,
+        MIX_ALL: `عمي ${n}، فقراتك تعبت بس خبرتك بالـ PARRY تغطي على الكل!`,
+        MSA: `يا ${n}، وإن أثقلت السنين الفقرات، فقد برهنت أن خبرة المخضرم سلاح ماضٍ.`,
+        GULF: `عمي ${n}، ما شاء الله عليك صامل رغم تعب الفقرات — واصل ولا توقف.`,
+        EN: `Respect ${n}, even with creaking joints your counter-timing puts rookies to shame.`
+      });
+    }
     return loc({
       SOUTH_IRAQI: `هلا عمي ${n}، أضنك كبرت وفقراتك تعبت! لا توكع بنص الجولة وتدور كرسي — صدّ زين وخلّي الشباب يتعلمون!`,
       MIX_ALL: `هلا عمي ${n}، أضنك كبرت وفقراتك تعبت! لا توكع بنص WAVE — PARRY بوقته!`,
@@ -213,9 +247,17 @@ function getAgeBanter(name, ageGroup) {
 function pickMentor(bucket) {
   const name = Save.data.profile.name || 'طليعة';
   const age = Save.data.profile.age || 'prime';
-  const lg = getLang();
 
   if (bucket === 'intro') {
+    if (Save.data.storyMemory.betrayalTriggered && !Save.data.storyMemory.betrayalExposed) {
+      return loc({
+        SOUTH_IRAQI: `انتبه يا ${name}، الغدر صار له أثر بسجل المدار — اكشف الخيانة بالقصص السرية حتى ترد اعتبارك!`,
+        MIX_ALL: `انتبه يا ${name}، الغدر انكتب بالسجل — اكشفه بالقصص السرية!`,
+        MSA: `احذر يا ${name}؛ خيط الغدر بات ظاهراً في السجل، فاكشف حقيقته عبر القصص السرية.`,
+        GULF: `خلك صاحي يا ${name}، الغدر طلع أثره بسجل المدار — اكشفه ولا تسكت.`,
+        EN: `Careful ${name}, betrayal has left its mark—uncover the truth in secret stories.`
+      });
+    }
     if (Math.random() < 0.25) {
       return loc({
         SOUTH_IRAQI: `هلا يمعود ${name}، الغامض طلع بمكان المدرب لثواني — مو كل صوت ينقال يتصدّك، والغدر يجي من أقرب زاوية!`,
@@ -249,6 +291,9 @@ function pickMentor(bucket) {
 
 function openStoryOrSecretDialogue(isl, sItem) {
   const name = Save.data.profile.name || 'طليعة';
+  recordCodex(`island_${isl.id}`, isl.name, `${isl.inhabitants} — ${sItem.lore}`);
+  Save.save();
+
   const choices = [
     {
       label: loc({
@@ -259,14 +304,22 @@ function openStoryOrSecretDialogue(isl, sItem) {
         EN: 'Ask about the inhabitants’ secret & betrayal'
       }),
       onPick: () => {
-        const secretLine = loc({
-          SOUTH_IRAQI: `يا ${name}، المدرّع والقناص مو مجرد وحوش؛ چانوا من أهل الجزيرة وانغدر بيهم يوم انكسر المدار. من يجمع العلامات يعرف النهاية!`,
-          MIX_ALL: `يا ${name}، الأعداء چانوا من سكان الجزيرة وانغدر بيهم — SECRET LORE مفتوح!`,
-          MSA: `يا ${name}، الأعداء كانوا من سكان هذه الجزيرة قبل أن يطالهم الغدر وتبدّل المدار.`,
-          GULF: `يا ${name}، هالأعداء كانوا من أهل الجزيرة وانغدر بيهم يوم تغير المدار.`,
-          EN: `Listen ${name}, these foes once belonged to the island’s people before betrayal twisted the orbit.`
-        });
+        Save.data.storyMemory.secretUnlocked = true;
+        Save.data.storyMemory.betrayalExposed = true;
+        recordCodex(`secret_${isl.id}_${sItem.id}`, `سرّ ${isl.name} • ${sItem.title}`,
+          `يا ${name}، سكان الجزيرة چانوا حراس مدار قبل أن يغدر بيهم أحد أمناء السجلات ويفتح الصدع.`);
         grantRewardMark('mystery_star', 75, 1, 'قصة سرية');
+        if (Save.data.storyMemory.betrayalTriggered) {
+          grantRewardMark('betrayal_blade', 50, 0, 'كشف الغدر');
+        }
+        Save.save();
+        const secretLine = loc({
+          SOUTH_IRAQI: `يا ${name}، المدرّع والقناص مو مجرد وحوش؛ چانوا من أهل الجزيرة وانغدر بيهم يوم انكسر المدار. انحفظ السر بالأرشيف!`,
+          MIX_ALL: `يا ${name}، الأعداء چانوا من سكان الجزيرة وانغدر بيهم — SECRET LORE محفوظ بالأرشيف!`,
+          MSA: `يا ${name}، الأعداء كانوا من سكان هذه الجزيرة قبل أن يطالهم الغدر وتبدّل المدار؛ وقد دوّن السر في الأرشيف.`,
+          GULF: `يا ${name}، هالأعداء كانوا من أهل الجزيرة وانغدر بيهم يوم تغير المدار، والسر انحفظ بالأرشيف.`,
+          EN: `Listen ${name}, these foes once belonged to the island’s people before betrayal twisted the orbit—logged in your Codex.`
+        });
         showDialogueModal('SECRET STORY • الغامض', 'سجل الأسرار والغدر', secretLine, null);
       }
     },
@@ -356,7 +409,7 @@ function hydrateAbilityIcons() {
   }
 }
 
-// ===== SAVE SYSTEM WITH IDENTITY, CHECKPOINTS & MARKS =====
+// ===== SAVE SYSTEM WITH IDENTITY, CODEX & STORY MEMORY =====
 const DEFAULT_SAVE = {
   onboarded: false,
   profile: { name: 'طليعة', age: 'prime' },
@@ -376,6 +429,8 @@ const DEFAULT_SAVE = {
   ownedWeapons: ['blaster'],
   unlockedAbilities: ['bomb', 'shield', 'slow', 'bolt'],
   upgrades: { hp: 0, dmg: 0, spd: 0, parry: 0 },
+  storyMemory: { secretUnlocked: false, betrayalTriggered: false, betrayalExposed: false },
+  codex: {},
   marks: {},
   achievements: {},
   settings: { lang: 'SOUTH_IRAQI', music: 45, sfx: 75, vibe: 45 }
@@ -385,7 +440,7 @@ const Save = {
   data: structuredClone ? structuredClone(DEFAULT_SAVE) : JSON.parse(JSON.stringify(DEFAULT_SAVE)),
   load() {
     try {
-      const raw = localStorage.getItem('nebula_vanguard_save_v3');
+      const raw = localStorage.getItem('nebula_vanguard_save_v4');
       if (raw) {
         const parsed = JSON.parse(raw);
         this.data = {
@@ -393,6 +448,8 @@ const Save = {
           ...parsed,
           profile: { ...DEFAULT_SAVE.profile, ...(parsed.profile || {}) },
           upgrades: { ...DEFAULT_SAVE.upgrades, ...(parsed.upgrades || {}) },
+          storyMemory: { ...DEFAULT_SAVE.storyMemory, ...(parsed.storyMemory || {}) },
+          codex: { ...(parsed.codex || {}) },
           marks: { ...(parsed.marks || {}) },
           achievements: { ...(parsed.achievements || {}) },
           settings: { ...DEFAULT_SAVE.settings, ...(parsed.settings || {}) }
@@ -401,16 +458,16 @@ const Save = {
     } catch (_) {}
   },
   save() {
-    try { localStorage.setItem('nebula_vanguard_save_v3', JSON.stringify(this.data)); } catch (_) {}
+    try { localStorage.setItem('nebula_vanguard_save_v4', JSON.stringify(this.data)); } catch (_) {}
   },
   reset() {
-    localStorage.removeItem('nebula_vanguard_save_v3');
+    localStorage.removeItem('nebula_vanguard_save_v4');
     location.reload();
   }
 };
 Save.load();
 
-// ===== OFFLINE WEB AUDIO SYNTH & THEME =====
+// ===== OFFLINE WEB AUDIO SYNTH & ADAPTIVE THEME =====
 const Sound = {
   ctx: null, musicTimer: null, step: 0,
   ensure() {
@@ -957,10 +1014,15 @@ function damageEnemy(e, amount, knockX) {
     spawnEnemy('rusher', e.x - 95);
     spawnEnemy('shooter', e.x + 95);
     addShockwave(e.x, e.y, 95, '#c084fc');
-    toast('الزعيم يستدعي مساندين! • BOSS ADDS');
+    toast('الزعيم يستدعي مساندين! • BOSS PHASE 2');
   }
 
   if (e.hp <= 0) {
+    const loreObj = ENEMY_LORE.find(item => item.id === e.kind);
+    if (loreObj && !Save.data.codex['enemy_' + loreObj.id]) {
+      recordCodex('enemy_' + loreObj.id, loreObj.title, loreObj.story);
+    }
+
     const idx = State.enemies.indexOf(e);
     if (idx !== -1) State.enemies.splice(idx, 1);
     State.kills++;
@@ -1010,12 +1072,20 @@ function damageEnemy(e, amount, knockX) {
         if (Math.random() < 0.42) {
           const st = getCurrentStory();
           const betrayRoll = Math.random() < 0.35;
-          if (betrayRoll) grantRewardMark('betrayal_blade', 55, 0, 'لمحة غدر');
+          if (betrayRoll) {
+            Save.data.storyMemory.betrayalTriggered = true;
+            const stolen = Math.min(State.runCoins, 15);
+            State.runCoins = Math.max(0, State.runCoins - stolen);
+            recordCodex('betrayal_event', 'واقعة الغدر في المدار',
+              `حليف المدار أخلّ بالوعد وسحب ${stolen} عملة قبل أن يختفي في الظلال.`);
+            Save.save();
+            grantRewardMark('betrayal_blade', 55, 0, 'لمحة غدر');
+          }
           showDialogueModal(
             betrayRoll ? `BETRAYAL • نصل الغدر` : `LEVEL ${State.stage} • STORY LORE`,
             betrayRoll ? 'همسة الغدر في المدار' : st.title,
             betrayRoll
-              ? `أحد حلفاء المدار خان الوعد وسحب الغنيمة بالسر، بس انتبه: ${pickMentor('waveUp')}`
+              ? `أحد حلفاء المدار خان الوعد وسحب جزءاً من الغنيمة بالسر، بس انتبه: ${pickMentor('waveUp')}`
               : `${st.lore} — ${pickMentor('waveUp')}`
           );
           return;
@@ -1124,17 +1194,32 @@ function stepSimulation(dt) {
     State.spawnTimer = Math.max(0.55, baseRate - State.wave * 0.08);
   }
 
+  for (let i = 0; i < State.enemies.length; i++) {
+    for (let j = i + 1; j < State.enemies.length; j++) {
+      const a = State.enemies[i], b = State.enemies[j];
+      const dx = b.x - a.x, dy = Math.abs(b.y - a.y);
+      const minDist = (a.r + b.r) * 0.72;
+      if (dy < 34 && Math.abs(dx) < minDist) {
+        const push = (minDist - Math.abs(dx)) * 0.5 * (dx >= 0 ? 1 : -1);
+        a.x -= push;
+        b.x += push;
+      }
+    }
+  }
+
   for (const e of State.enemies) {
     e.hitFlash = Math.max(0, e.hitFlash - dt);
     e.stateTimer += enemyDt;
     const dx = p.x - e.x;
     const dy = p.y - e.y;
     const distX = Math.abs(dx);
+    const bossPhase2 = e.kind === 'boss' && e.hp <= e.maxHp * 0.5;
+    const bossFactor = bossPhase2 ? 1.22 : 1.0;
 
     if (e.state === 'chase') {
       const dir = dx >= 0 ? 1 : -1;
       const spdMult = e.kind === 'shooter' && distX < 180 ? -0.65 : 1;
-      e.vx = lerp(e.vx, dir * e.spd * spdMult, Math.min(1, enemyDt * 8));
+      e.vx = lerp(e.vx, dir * e.spd * spdMult * bossFactor, Math.min(1, enemyDt * 8));
 
       if ((e.kind === 'jumper' || e.kind === 'shooter') && dy < -65 && distX < 340 && e.stateTimer > 1.2 && e.onGround) {
         e.vy = -620;
@@ -1142,7 +1227,7 @@ function stepSimulation(dt) {
         e.stateTimer = 0;
       }
 
-      if (e.kind === 'boss' && e.stateTimer > 1.25) {
+      if (e.kind === 'boss' && e.stateTimer > (bossPhase2 ? 0.95 : 1.25)) {
         e.bossPattern = (e.bossPattern + 1) % 3;
         e.state = 'windup';
         e.stateTimer = 0;
@@ -1172,7 +1257,7 @@ function stepSimulation(dt) {
           });
         } else if (e.kind === 'boss') {
           if (e.bossPattern === 0) {
-            e.vx = dir * (e.spd * 2.75);
+            e.vx = dir * (e.spd * 2.75 * bossFactor);
           } else if (e.bossPattern === 1) {
             e.vy = -640;
             e.vx = dir * (e.spd * 1.45);
@@ -1776,14 +1861,14 @@ function renderFrame() {
   for (let gx = 180; gx < State.worldW; gx += 380) {
     ctx.fillStyle = 'rgba(24, 40, 82, 0.42)';
     ctx.fillRect(gx, State.worldH - 260, 28, 180);
-    ctx.fillStyle = 'rgba(56, 248, 255, 0.14)';
+    ctx.fillStyle = (isl.accent || '#38f8ff') + '26';
     ctx.fillRect(gx + 11, State.worldH - 245, 6, 150);
     ctx.fillStyle = 'rgba(30, 48, 96, 0.52)';
     ctx.fillRect(gx - 32, State.worldH - 260, 92, 14);
   }
 
   for (const pl of State.platforms) {
-    ctx.fillStyle = pl.main ? '#111d3c' : '#182852';
+    ctx.fillStyle = pl.main ? '#111d3c' : (isl.platFill || '#182852');
     ctx.fillRect(pl.x, pl.y, pl.w, pl.h);
     if (pl.main) {
       ctx.fillStyle = 'rgba(56, 248, 255, 0.08)';
@@ -2306,6 +2391,16 @@ function renderAchiev() {
     mBar.appendChild(chip);
   }
 
+  const cBox = $('codexBox');
+  const entries = Object.values(Save.data.codex || {});
+  if (entries.length === 0) {
+    cBox.innerHTML = `<div class="codex-entry"><strong>أرشيف السكان والقصص والأعداء</strong><span>افتح القصص من مود الجزر أو اهزم فئات الأعداء لتسجيل قصصهم هنا تلقائياً.</span></div>`;
+  } else {
+    cBox.innerHTML = entries.slice(-6).reverse().map(e =>
+      `<div class="codex-entry"><strong>${e.title}</strong><span>${e.body}</span></div>`
+    ).join('');
+  }
+
   const grid = $('achievGrid');
   grid.innerHTML = '';
   for (const a of ACHIEVEMENTS) {
@@ -2320,10 +2415,13 @@ function renderAchiev() {
 function renderStats() {
   const d = Save.data;
   const marksCount = Object.values(d.marks || {}).filter(Boolean).length;
+  const codexCount = Object.keys(d.codex || {}).length;
   const rows = [
     ['اسم الطليعة', d.profile.name || 'طليعة'],
     ['فئة العمر', d.profile.age || 'prime'],
     ['العلامات الخاصة', `${marksCount} / ${Object.keys(REWARD_MARKS).length}`],
+    ['مدخلات الأرشيف', `${codexCount} سجل`],
+    ['حالة الغدر بالسجل', d.storyMemory.betrayalExposed ? 'مكشوف' : (d.storyMemory.betrayalTriggered ? 'وقع الغدر' : 'هادئ')],
     ['أعلى مستوى مفتوح', d.highestStage || 1],
     ['المستوى الحالي', d.currentStage || 1],
     ['أعلى نتيجة', d.bestScore],
