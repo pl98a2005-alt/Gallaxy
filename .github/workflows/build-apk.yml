@@ -62,6 +62,7 @@ jobs:
             echo "=== Patching appcompat-1.7.0 values.xml in gradle cache ==="
             python3 - << 'PY'
 import glob, os
+nl = chr(10)
 for path in glob.glob(os.path.expanduser('~/.gradle/caches/**/appcompat-1.7.0/res/values/values.xml'), recursive=True):
     with open(path, 'r', encoding='utf-8', errors='ignore') as f:
         lines = f.read().splitlines()
@@ -71,9 +72,7 @@ for path in glob.glob(os.path.expanduser('~/.gradle/caches/**/appcompat-1.7.0/re
     if len(lines) >= 27 and '<color' in lines[26]:
         lines[26] = '    <!-- removed invalid color resource -->'
         with open(path, 'w', encoding='utf-8') as f:
-            f.write('
-'.join(lines) + '
-')
+            f.write(nl.join(lines) + nl)
         print('Patched line 27 in:', path)
 PY
             npx cordova build android --debug
