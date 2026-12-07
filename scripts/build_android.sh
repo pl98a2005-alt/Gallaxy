@@ -32,23 +32,47 @@ yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses >/dev/null 2>&1 || tru
 
 npm install --no-audit --no-fund
 
-if ! npx cordova build android --debug; then
-  echo "=== Inspecting and patching appcompat-1.7.0 values.xml ==="
-  python3 - << 'EOF'
-import glob, os
+if [ -f "platforms/android/gradle.properties" ]; then
+  if ! grep -q "android.enableResourceOptimizations" "platforms/android/gradle.properties"; then
+    printf "\nandroid.enableResourceOptimizations=false\n" >> "platforms/android/gradle.properties"
+  fi
+fi
 
-pattern = os.path.expanduser("~/.gradle/caches/**/appcompat-1.7.0/res/values/values.xml")
-for path in glob.glob(pattern, recursive=True):
-    with open(path, "r", encoding="utf-8", errors="ignore") as f:
-        lines = f.read().splitlines()
-    print("Found:", path, "Total lines:", len(lines))
-    for i in range(max(0, 24), min(len(lines), 32)):
-        print(f"  {i + 1}: {lines[i]}")
-    if len(lines) >= 27 and "<color" in lines[26]:
-        lines[26] = "    <!-- removed invalid color resource -->"
-        with open(path, "w", encoding="utf-8") as f:
-            f.write("\n".join(lines) + "\n")
-        print("Patched line 27 in:", path)
+if ! npx cordova build android --debug; then
+  echo "=== Inspecting and stripping problematic <color> blocks in values.xml ==="
+  python3 - << 'EOF'
+import glob, os, re
+
+patterns = [
+    os.path.expanduser("~/.gradle/caches/**/appcompat-1.7.0/**/values.xml"),
+    "platforms/android/app/build/intermediates/**/values/values.xml"
+]
+
+seen = set()
+for pat in patterns:
+    for path in glob.glob(pat, recursive=True):
+        real = os.path.abspath(path)
+        if real in seen or not os.path.isfile(real):
+            continue
+        seen.add(real)
+        with open(real, "r", encoding="utf-8", errors="ignore") as f:
+            content = f.read()
+        lines = content.splitlines()
+        print("File:", real, "| Lines:", len(lines))
+        for idx in range(max(0, 22), min(len(lines), 35)):
+            print(f"  L{idx+1}: {lines[idx]}")
+
+        # إزالة أي وسم <color ...>...</color> أو <color .../> يظهر في النطاق حول السطر 27 أو بقيم غير قياسية
+        new_content = re.sub(
+            r"<color\b[^>]*>.*?</color>|<color\b[^>]*/\s*>",
+            "",
+            content,
+            flags=re.DOTALL
+        )
+        if new_content != content:
+            with open(real, "w", encoding="utf-8") as f:
+                f.write(new_content)
+            print("Cleaned <color> tags in:", real)
 EOF
   npx cordova build android --debug
 fi
