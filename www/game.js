@@ -215,10 +215,10 @@ const ACHIEVEMENTS = [
 ];
 
 const DRAFT_CARDS = [
-  { name: 'شفرة واسعة', art: 'slash', desc: '+30% مدى هجوم قريب', apply: p => { p.slashRadius *= 1.3; } },
-  { name: 'طاقة متفجرة', art: 'fire', desc: '+25% ضرر أسلحة', apply: p => { p.dmgMult += 0.25; } },
-  { name: 'خفة مدار', art: 'feather', desc: '+15% سرعة واندفاع أسرع', apply: p => { p.spd *= 1.15; p.dashCdMax = Math.max(0.45, p.dashCdMax * 0.8); } },
-  { name: 'ترميم فوري', art: 'heal', desc: 'استعادة 40 صحة + 15 طاقة', apply: p => { p.hp = Math.min(p.maxHp, p.hp + 40); p.energy = Math.min(100, p.energy + 15); } }
+  { name: 'شفرة واسعة', tag: 'هجومي', art: 'slash', desc: '+30% مدى هجوم قريب', apply: p => { p.slashRadius *= 1.3; } },
+  { name: 'طاقة متفجرة', tag: 'هجومي', art: 'fire', desc: '+25% ضرر أسلحة', apply: p => { p.dmgMult += 0.25; } },
+  { name: 'خفة مدار', tag: 'حركي', art: 'feather', desc: '+15% سرعة واندفاع أسرع', apply: p => { p.spd *= 1.15; p.dashCdMax = Math.max(0.45, p.dashCdMax * 0.8); } },
+  { name: 'ترميم فوري', tag: 'علاجي', art: 'heal', desc: 'استعادة 40 صحة + 15 طاقة', apply: p => { p.hp = Math.min(p.maxHp, p.hp + 40); p.energy = Math.min(100, p.energy + 15); } }
 ];
 
 // ===== ENGINE STATE =====
@@ -241,6 +241,7 @@ const State = {
   camX: 0,
   camY: 0,
   wave: 1,
+  waveType: 'عادي',
   waveKills: 0,
   waveTarget: 6,
   score: 0,
@@ -543,28 +544,41 @@ function useAbility(id) {
   }
 }
 
-function spawnEnemy() {
+function getWaveProfile(wave) {
+  if (wave % 4 === 0) return 'زعيم';
+  if (wave % 3 === 0) return 'سرب';
+  if (wave % 2 === 0) return 'مدفعية';
+  return 'عادي';
+}
+
+function spawnEnemy(forceKind = null, customX = null) {
   const p = State.player;
   if (!p) return;
   const side = Math.random() < 0.5 ? -1 : 1;
-  const spawnOnPlat = Math.random() < 0.35 && State.platforms.length > 1;
+  const spawnOnPlat = !forceKind && Math.random() < 0.35 && State.platforms.length > 1;
   const chosenPlat = spawnOnPlat ? State.platforms[1 + Math.floor(Math.random() * (State.platforms.length - 1))] : null;
-  const x = chosenPlat
+  const x = customX !== null
+    ? clamp(customX, 70, State.worldW - 70)
+    : chosenPlat
     ? rand(chosenPlat.x + 24, chosenPlat.x + chosenPlat.w - 24)
     : clamp(p.x + side * rand(280, 520), 70, State.worldW - 70);
   const y = chosenPlat ? chosenPlat.y - 28 : State.worldH - 130;
   const roll = Math.random();
-  const isBossWave = State.wave % 4 === 0 && State.enemies.filter(e => e.kind === 'boss').length === 0 && State.waveKills === 0;
+  const isBossWave = !forceKind && State.wave % 4 === 0 && State.enemies.filter(e => e.kind === 'boss').length === 0 && State.waveKills === 0;
 
-  let kind = 'rusher';
-  if (isBossWave) kind = 'boss';
-  else if (State.wave % 2 === 0 && roll > 0.45) kind = 'shooter';
-  else if (roll > 0.65) kind = 'shooter';
-  else if (roll > 0.35) kind = 'jumper';
+  let kind = forceKind || 'rusher';
+  if (!forceKind) {
+    if (isBossWave) kind = 'boss';
+    else if (State.waveType === 'مدفعية' && roll > 0.32) kind = 'shooter';
+    else if (State.waveType === 'سرب' && roll > 0.35) kind = 'jumper';
+    else if (roll > 0.65) kind = 'shooter';
+    else if (roll > 0.35) kind = 'jumper';
+  }
 
   const scale = 1 + (State.wave - 1) * 0.22;
+  const bossTier = Math.max(1, Math.floor(State.wave / 4));
   const cfg = kind === 'boss'
-    ? { hp: 280 * scale, r: 36, spd: 160, color: '#ff2a55', dmg: 22 }
+    ? { hp: 300 * scale, r: 36, spd: 165, color: bossTier % 2 === 1 ? '#ff2a55' : '#a855f7', dmg: 22 }
     : kind === 'shooter'
     ? { hp: 50 * scale, r: 20, spd: 125, color: '#e879f9', dmg: 14 }
     : kind === 'jumper'
@@ -573,6 +587,7 @@ function spawnEnemy() {
 
   State.enemies.push({
     kind,
+    bossTier,
     x, y,
     vx: 0, vy: 0,
     r: cfg.r,
@@ -584,6 +599,7 @@ function spawnEnemy() {
     state: 'chase',
     stateTimer: 0,
     bossPattern: 0,
+    summonedAdds: false,
     hitFlash: 0
   });
 }
@@ -594,6 +610,14 @@ function damageEnemy(e, amount, knockX) {
   e.vx += knockX;
   addPopup(e.x, e.y - e.r - 22, Math.round(amount), '#fde047');
   spawnParticles(e.x, e.y, e.color, 6, 170);
+
+  if (e.kind === 'boss' && !e.summonedAdds && e.hp > 0 && e.hp <= e.maxHp * 0.5) {
+    e.summonedAdds = true;
+    spawnEnemy('rusher', e.x - 95);
+    spawnEnemy('shooter', e.x + 95);
+    addShockwave(e.x, e.y, 95, '#c084fc');
+    toast('الزعيم يستدعي مساندين!');
+  }
 
   if (e.hp <= 0) {
     const idx = State.enemies.indexOf(e);
@@ -629,10 +653,11 @@ function damageEnemy(e, amount, knockX) {
 
     if (State.waveKills >= State.waveTarget) {
       State.wave++;
+      State.waveType = getWaveProfile(State.wave);
       State.waveKills = 0;
       State.waveTarget = 6 + State.wave * 3;
       State.runCoins += 25;
-      toast(`الموجة ${State.wave}`);
+      toast(`الموجة ${State.wave} • ${State.waveType}`);
     }
   }
 }
@@ -728,9 +753,11 @@ function stepSimulation(dt) {
 
   const enemyDt = State.slowTimer > 0 ? dt * 0.42 : dt;
   State.spawnTimer -= enemyDt;
-  if (State.spawnTimer <= 0 && State.enemies.length < 6 + Math.min(6, State.wave)) {
+  const maxActiveEnemies = (State.waveType === 'سرب' ? 9 : 6) + Math.min(6, State.wave);
+  if (State.spawnTimer <= 0 && State.enemies.length < maxActiveEnemies) {
     spawnEnemy();
-    State.spawnTimer = Math.max(0.7, 1.85 - State.wave * 0.08);
+    const baseRate = State.waveType === 'سرب' ? 1.25 : 1.85;
+    State.spawnTimer = Math.max(0.55, baseRate - State.wave * 0.08);
   }
 
   for (const e of State.enemies) {
@@ -751,7 +778,7 @@ function stepSimulation(dt) {
         e.stateTimer = 0;
       }
 
-      if (e.kind === 'boss' && e.stateTimer > 1.35) {
+      if (e.kind === 'boss' && e.stateTimer > 1.25) {
         e.bossPattern = (e.bossPattern + 1) % 3;
         e.state = 'windup';
         e.stateTimer = 0;
@@ -781,22 +808,22 @@ function stepSimulation(dt) {
           });
         } else if (e.kind === 'boss') {
           if (e.bossPattern === 0) {
-            e.vx = dir * (e.spd * 2.65);
+            e.vx = dir * (e.spd * 2.75);
           } else if (e.bossPattern === 1) {
-            e.vy = -620;
-            e.vx = dir * (e.spd * 1.4);
-            addShockwave(e.x, e.y + e.r, 85, '#ff2a55');
+            e.vy = -640;
+            e.vx = dir * (e.spd * 1.45);
+            addShockwave(e.x, e.y + e.r, 95, e.color);
           } else {
-            for (const spread of [-0.22, 0, 0.22]) {
+            for (const spread of [-0.26, -0.08, 0.08, 0.26]) {
               const ang = Math.atan2(p.y - e.y, p.x - e.x) + spread;
               State.projectiles.push({
                 x: e.x, y: e.y - 6,
-                vx: Math.cos(ang) * 310,
-                vy: Math.sin(ang) * 310,
+                vx: Math.cos(ang) * 320,
+                vy: Math.sin(ang) * 320,
                 r: 7,
                 dmg: e.dmg * 0.85,
                 fromEnemy: true,
-                color: '#ff2a55',
+                color: e.color,
                 trail: [],
                 life: 2.8
               });
@@ -926,6 +953,7 @@ function stepSimulation(dt) {
   $('hpBar').style.width = `${(p.hp / p.maxHp) * 100}%`;
   $('energyBar').style.width = `${clamp(p.energy, 0, 100)}%`;
   $('xpBar').style.width = `${(State.xp / State.xpNeed) * 100}%`;
+  $('waveTag').textContent = `موجة (${State.waveType})`;
   $('waveVal').textContent = State.wave;
   $('lvVal').textContent = State.level;
   $('comboVal').textContent = `x${State.combo}`;
@@ -972,7 +1000,7 @@ function drawVanguard(p) {
   ctx.rotate(lean);
   ctx.scale(p.facing, 1);
 
-  const trailLen = p.dashTimer > 0 ? 46 : (moving ? 28 : 15) + Math.sin(State.time * 22) * 4;
+  const trailLen = p.dashTimer > 0 ? 48 : (moving ? 30 : 16) + Math.sin(State.time * 22) * 4;
   ctx.strokeStyle = p.dashTimer > 0 ? '#fde047' : p.accent;
   ctx.lineWidth = p.id === 'warden' ? 5.5 : 4.5;
   ctx.lineCap = 'round';
@@ -1156,6 +1184,14 @@ function drawEnemy(e) {
   ctx.beginPath();
   ctx.ellipse(0, e.r + 3, e.r * 0.95, 5.5, 0, 0, Math.PI * 2);
   ctx.fill();
+
+  if (e.kind === 'boss') {
+    ctx.strokeStyle = bodyCol;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.arc(0, 0, e.r + 10 + Math.sin(State.time * 6) * 2, 0, Math.PI * 2);
+    ctx.stroke();
+  }
 
   if (e.state === 'windup') {
     const ratio = clamp(e.stateTimer / 0.42, 0, 1);
@@ -1567,6 +1603,7 @@ function startRun() {
   State.pickups = [];
   State.popups = [];
   State.wave = 1;
+  State.waveType = getWaveProfile(1);
   State.waveKills = 0;
   State.waveTarget = 6;
   State.score = 0;
@@ -1629,7 +1666,7 @@ function openLevelup() {
   for (const c of picks) {
     const div = document.createElement('div');
     div.className = 'card';
-    div.innerHTML = `<div class="art-box">${artSvg(c.art)}</div><div class="nm">${c.name}</div><div class="ds">${c.desc}</div>`;
+    div.innerHTML = `<div class="art-box">${artSvg(c.art)}</div><div class="nm">${c.name}</div><span class="meta-pill">${c.tag}</span><div class="ds">${c.desc}</div>`;
     div.onclick = () => {
       if (State.player) c.apply(State.player);
       State.paused = false;
@@ -1655,7 +1692,7 @@ function renderShop() {
       const cost = u.price * (lvl + 1);
       const div = document.createElement('div');
       div.className = 'card' + (maxed ? ' owned' : '');
-      div.innerHTML = `<div class="art-box">${artSvg(u.art)}</div><div class="nm">${u.name} (${lvl}/${u.max})</div><div class="ds">${u.desc}</div><div class="pr">${maxed ? 'مكتمل' : `🪙 ${cost}`}</div>`;
+      div.innerHTML = `<div class="art-box">${artSvg(u.art)}</div><div class="nm">${u.name}</div><span class="meta-pill">مستوى ${lvl}/${u.max}</span><div class="ds">${u.desc}</div><div class="pr">${maxed ? 'مكتمل' : `🪙 ${cost}`}</div>`;
       div.onclick = () => {
         if (maxed) return;
         if (Save.data.coins < cost) { toast('عملات غير كافية'); return; }
@@ -1673,7 +1710,7 @@ function renderShop() {
       const eq = Save.data.weapon === w.id;
       const div = document.createElement('div');
       div.className = 'card' + (owned ? ' owned' : '') + (eq ? ' equipped' : '');
-      div.innerHTML = `<div class="art-box">${artSvg(w.art)}</div><div class="nm">${w.name}</div><div class="ds">${w.desc}</div><div class="pr">${eq ? 'مجهّز' : owned ? 'تجهيز' : `🪙 ${w.price} • 💎 ${w.gems}`}</div>`;
+      div.innerHTML = `<div class="art-box">${artSvg(w.art)}</div><div class="nm">${w.name}</div><span class="meta-pill">سرعة ${w.speed}</span><div class="ds">${w.desc}</div><div class="pr">${eq ? 'مجهّز' : owned ? 'تجهيز' : `🪙 ${w.price} • 💎 ${w.gems}`}</div>`;
       div.onclick = () => {
         if (owned) {
           Save.data.weapon = w.id;
@@ -1697,7 +1734,7 @@ function renderShop() {
       const has = Save.data.unlockedAbilities.includes(ab.id);
       const div = document.createElement('div');
       div.className = 'card' + (has ? ' owned' : '');
-      div.innerHTML = `<div class="art-box">${artSvg(ab.art)}</div><div class="nm">${ab.name}</div><div class="ds">${ab.desc}</div><div class="pr">${has ? 'مفتوحة' : `🪙 ${ab.price}`}</div>`;
+      div.innerHTML = `<div class="art-box">${artSvg(ab.art)}</div><div class="nm">${ab.name}</div><span class="meta-pill">تبريد ${ab.cd}ث</span><div class="ds">${ab.desc}</div><div class="pr">${has ? 'مفتوحة' : `🪙 ${ab.price}`}</div>`;
       div.onclick = () => {
         if (has) return;
         if (Save.data.coins < ab.price) { toast('عملات غير كافية'); return; }
@@ -1719,7 +1756,7 @@ function renderChars() {
     const sel = Save.data.char === c.id;
     const div = document.createElement('div');
     div.className = 'card' + (sel ? ' equipped' : '');
-    div.innerHTML = `<div class="art-box">${artSvg(c.art)}</div><div class="nm">${c.name}</div><div class="ds">${c.desc}</div><div class="pr">${sel ? 'مختارة' : 'اختيار'}</div>`;
+    div.innerHTML = `<div class="art-box">${artSvg(c.art)}</div><div class="nm">${c.name}</div><span class="meta-pill">❤ ${c.hp} • ⚔ ${c.dmg}</span><div class="ds">${c.desc}</div><div class="pr">${sel ? 'مختارة' : 'اختيار'}</div>`;
     div.onclick = () => {
       Save.data.char = c.id;
       Save.save();
@@ -1737,7 +1774,7 @@ function renderAchiev() {
     const done = !!Save.data.achievements[a.id];
     const div = document.createElement('div');
     div.className = 'card' + (done ? ' owned' : '');
-    div.innerHTML = `<div class="art-box">${artSvg(done ? 'parry' : 'shield')}</div><div class="nm">${a.name}</div><div class="ds">${a.desc}</div><div class="pr">${done ? 'مفتوح' : 'مغلق'}</div>`;
+    div.innerHTML = `<div class="art-box">${artSvg(done ? 'parry' : 'shield')}</div><div class="nm">${a.name}</div><span class="meta-pill">${done ? 'مكتمل (+120 🪙)' : 'قيد التقدم'}</span><div class="ds">${a.desc}</div><div class="pr">${done ? 'مفتوح' : 'مغلق'}</div>`;
     grid.appendChild(div);
   }
 }
