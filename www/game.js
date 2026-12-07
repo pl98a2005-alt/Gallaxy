@@ -29,10 +29,10 @@ function artSvg(kind) {
     blaster: `<svg viewBox="0 0 64 44"><rect x="10" y="18" width="26" height="10" rx="3" fill="#334155" stroke="#38f8ff" stroke-width="1.5"/><rect x="34" y="20" width="16" height="6" rx="2" fill="#0ea5e9"/><path d="M16 28 L12 38 L20 38 L23 28 Z" fill="#1e293b" stroke="#38f8ff" stroke-width="1.2"/><circle cx="42" cy="23" r="3" fill="#a5f3fc"/></svg>`,
     shotgun: `<svg viewBox="0 0 64 44"><rect x="8" y="16" width="28" height="12" rx="3" fill="#475569" stroke="#f59e0b" stroke-width="1.5"/><rect x="35" y="15" width="17" height="4" rx="1.5" fill="#fbbf24"/><rect x="35" y="21" width="19" height="4" rx="1.5" fill="#f97316"/><rect x="35" y="27" width="17" height="4" rx="1.5" fill="#fbbf24"/><path d="M14 28 L10 38 L19 38 L22 28 Z" fill="#1e293b"/></svg>`,
     laser: `<svg viewBox="0 0 64 44"><rect x="8" y="17" width="25" height="10" rx="3" fill="#1e293b" stroke="#fb7185" stroke-width="1.6"/><rect x="32" y="19" width="12" height="6" rx="2" fill="#e11d48"/><line x1="44" y1="22" x2="60" y2="22" stroke="#fb7185" stroke-width="3.5" stroke-linecap="round"/><line x1="44" y1="22" x2="60" y2="22" stroke="#fff1f2" stroke-width="1.4" stroke-linecap="round"/></svg>`,
-    bomb: `<svg viewBox="0 0 64 44"><circle cx="30" cy="25" r="11" fill="#1e293b" stroke="#fde047" stroke-width="2"/><path d="M38 16 L45 9" stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round"/><circle cx="48" cy="7" r="4" fill="#fb7185"/><circle cx="27" cy="22" r="3" fill="#fde047"/></svg>`,
-    shield: `<svg viewBox="0 0 64 44"><path d="M32 7 L48 13 V24 C48 32 40 37 32 40 C24 37 16 32 16 24 V13 Z" fill="rgba(56,248,255,0.22)" stroke="#38f8ff" stroke-width="2.2"/><path d="M32 13 L42 17 V24 C42 29 37 33 32 35" fill="none" stroke="#a5f3fc" stroke-width="1.5"/></svg>`,
-    slow: `<svg viewBox="0 0 64 44"><circle cx="32" cy="24" r="13" fill="#0f172a" stroke="#c084fc" stroke-width="2.2"/><path d="M32 16 V24 L38 28" fill="none" stroke="#e879f9" stroke-width="2.2" stroke-linecap="round"/><rect x="28" y="6" width="8" height="3" rx="1" fill="#c084fc"/></svg>`,
-    bolt: `<svg viewBox="0 0 64 44"><polygon points="36,6 18,25 30,25 26,38 46,18 33,18" fill="#fde047" stroke="#f59e0b" stroke-width="1.4"/></svg>`,
+    bomb: `<svg viewBox="0 0 64 44"><circle cx="30" cy="25" r="11" fill="#1e293b" stroke="#fbbf24" stroke-width="2.2"/><path d="M38 16 L45 9" stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round"/><circle cx="48" cy="7" r="4.5" fill="#fb7185"/><circle cx="27" cy="22" r="3" fill="#fde047"/></svg>`,
+    shield: `<svg viewBox="0 0 64 44"><path d="M32 7 L48 13 V24 C48 32 40 37 32 40 C24 37 16 32 16 24 V13 Z" fill="rgba(56,248,255,0.24)" stroke="#38f8ff" stroke-width="2.2"/><path d="M32 13 L42 17 V24 C42 29 37 33 32 35" fill="none" stroke="#a5f3fc" stroke-width="1.6"/></svg>`,
+    slow: `<svg viewBox="0 0 64 44"><circle cx="32" cy="24" r="13" fill="#1e1038" stroke="#c084fc" stroke-width="2.2"/><path d="M32 16 V24 L38 28" fill="none" stroke="#e879f9" stroke-width="2.2" stroke-linecap="round"/><rect x="28" y="6" width="8" height="3" rx="1" fill="#c084fc"/></svg>`,
+    bolt: `<svg viewBox="0 0 64 44"><polygon points="36,6 18,25 30,25 26,38 46,18 33,18" fill="#fde047" stroke="#f59e0b" stroke-width="1.5"/></svg>`,
     vanguard: `<svg viewBox="0 0 64 44"><path d="M32 6 L46 28 L38 35 L32 31 L26 35 L18 28 Z" fill="#0f172a" stroke="#22f6ff" stroke-width="2"/><circle cx="32" cy="21" r="4" fill="#c084fc"/></svg>`,
     striker: `<svg viewBox="0 0 64 44"><path d="M32 5 L49 24 L36 27 L39 39 L24 22 L35 19 Z" fill="#1e1b4b" stroke="#ff5cf4" stroke-width="2"/><circle cx="33" cy="20" r="3" fill="#fde047"/></svg>`,
     warden: `<svg viewBox="0 0 64 44"><path d="M18 11 H46 V24 C46 33 32 39 32 39 C32 39 18 33 18 24 Z" fill="#052e16" stroke="#4ade80" stroke-width="2.2"/><rect x="29" y="16" width="6" height="14" rx="1.5" fill="#4ade80"/><rect x="25" y="20" width="14" height="6" rx="1.5" fill="#4ade80"/></svg>`,
@@ -46,6 +46,15 @@ function artSvg(kind) {
     heal: `<svg viewBox="0 0 64 44"><rect x="14" y="10" width="36" height="24" rx="6" fill="#064e3b" stroke="#4ade80" stroke-width="2"/><rect x="29" y="15" width="6" height="14" rx="1.5" fill="#4ade80"/><rect x="25" y="19" width="14" height="6" rx="1.5" fill="#4ade80"/></svg>`
   };
   return map[kind] || artSvg('vanguard');
+}
+
+function hydrateAbilityIcons() {
+  for (const ab of ABILITY_META) {
+    const btn = $('ab' + ab.id[0].toUpperCase() + ab.id.slice(1));
+    if (!btn) continue;
+    const iconEl = btn.querySelector('.ab-icon');
+    if (iconEl) iconEl.innerHTML = artSvg(ab.art);
+  }
 }
 
 // ===== SAVE SYSTEM =====
@@ -224,6 +233,7 @@ const State = {
   shake: 0,
   shockwaves: [],
   beams: [],
+  bolts: [],
   camX: 0,
   camY: 0,
   wave: 1,
@@ -332,6 +342,10 @@ function addShockwave(x, y, maxR, color) {
 
 function addLaserBeam(x1, y1, x2, y2, color) {
   State.beams.push({ x1, y1, x2, y2, color, life: 0.16, maxLife: 0.16 });
+}
+
+function addChainBolt(x1, y1, x2, y2) {
+  State.bolts.push({ x1, y1, x2, y2, life: 0.22, maxLife: 0.22 });
 }
 
 function spawnParticles(x, y, color, count = 10, speed = 220) {
@@ -480,11 +494,13 @@ function useAbility(id) {
 
   if (id === 'bomb') {
     State.cd.bomb = 8;
-    State.shake = 16;
-    State.hitstop = 0.04;
-    addShockwave(p.x, p.y, 175, '#fde047');
+    State.shake = 18;
+    State.hitstop = 0.045;
+    addShockwave(p.x, p.y, 195, '#fbbf24');
+    addShockwave(p.x, p.y, 130, '#fb7185');
     Sound.explode();
-    spawnParticles(p.x, p.y, '#fde047', 26, 360);
+    spawnParticles(p.x, p.y, '#fde047', 28, 380);
+    spawnParticles(p.x, p.y, '#fb7185', 16, 260);
     for (const e of [...State.enemies]) {
       if (Math.hypot(e.x - p.x, e.y - p.y) <= 250) {
         damageEnemy(e, p.baseDmg * 2.2, (e.x >= p.x ? 1 : -1) * 320);
@@ -494,13 +510,15 @@ function useAbility(id) {
     State.cd.shield = 12;
     State.shieldTimer = 4.5;
     p.invuln = Math.max(p.invuln, 1.0);
-    addShockwave(p.x, p.y, 68, '#38f8ff');
+    addShockwave(p.x, p.y, 76, '#38f8ff');
+    spawnParticles(p.x, p.y, '#38f8ff', 16, 210);
     Sound.parry();
     toast('درع الطاقة نشط');
   } else if (id === 'slow') {
     State.cd.slow = 10;
     State.slowTimer = 3.0;
-    addShockwave(p.x, p.y, 140, '#c084fc');
+    addShockwave(p.x, p.y, 210, '#c084fc');
+    spawnParticles(p.x, p.y, '#e879f9', 18, 190);
     Sound.play(320, 0.25, 'sine', 0.14, 150);
     toast('تباطؤ الزمن مفعل');
   } else if (id === 'bolt') {
@@ -509,10 +527,14 @@ function useAbility(id) {
     const near = [...State.enemies]
       .sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))
       .slice(0, 5);
+    let prevX = p.x, prevY = p.y - 6;
     for (const e of near) {
+      addChainBolt(prevX, prevY, e.x, e.y);
+      prevX = e.x;
+      prevY = e.y;
       damageEnemy(e, p.baseDmg * 1.7, 0);
-      addShockwave(e.x, e.y, 48, '#38f8ff');
-      spawnParticles(e.x, e.y, '#38f8ff', 10, 220);
+      addShockwave(e.x, e.y, 52, '#fde047');
+      spawnParticles(e.x, e.y, '#fde047', 12, 240);
     }
   }
 }
@@ -862,6 +884,11 @@ function stepSimulation(dt) {
     return bm.life > 0;
   });
 
+  State.bolts = State.bolts.filter(bl => {
+    bl.life -= dt;
+    return bl.life > 0;
+  });
+
   State.pickups = State.pickups.filter(pk => {
     pk.vy += 900 * dt;
     pk.y = Math.min(State.worldH - 92, pk.y + pk.vy * dt);
@@ -893,6 +920,7 @@ function stepSimulation(dt) {
   $('maxHpVal').textContent = p.maxHp;
   $('energyVal').textContent = Math.round(p.energy);
   $('hpBar').style.width = `${(p.hp / p.maxHp) * 100}%`;
+  $('energyBar').style.width = `${clamp(p.energy, 0, 100)}%`;
   $('xpBar').style.width = `${(State.xp / State.xpNeed) * 100}%`;
   $('waveVal').textContent = State.wave;
   $('lvVal').textContent = State.level;
@@ -1097,10 +1125,12 @@ function drawVanguard(p) {
 
   if (State.shieldTimer > 0) {
     ctx.save();
-    ctx.strokeStyle = 'rgba(56,248,255,0.85)';
+    ctx.strokeStyle = 'rgba(56,248,255,0.88)';
+    ctx.fillStyle = 'rgba(56,248,255,0.08)';
     ctx.lineWidth = 2.8;
     ctx.beginPath();
-    ctx.arc(p.x, p.y, p.r + 14, 0, Math.PI * 2);
+    ctx.arc(p.x, p.y, p.r + 14 + Math.sin(State.time * 12) * 1.5, 0, Math.PI * 2);
+    ctx.fill();
     ctx.stroke();
     ctx.restore();
   }
@@ -1348,6 +1378,26 @@ function renderFrame() {
     ctx.restore();
   }
 
+  for (const bl of State.bolts) {
+    ctx.save();
+    const alpha = clamp(bl.life / bl.maxLife, 0, 1);
+    ctx.globalAlpha = alpha;
+    const segs = 5;
+    ctx.strokeStyle = '#fde047';
+    ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    ctx.moveTo(bl.x1, bl.y1);
+    for (let i = 1; i < segs; i++) {
+      const t = i / segs;
+      const jx = lerp(bl.x1, bl.x2, t) + rand(-14, 14);
+      const jy = lerp(bl.y1, bl.y2, t) + rand(-14, 14);
+      ctx.lineTo(jx, jy);
+    }
+    ctx.lineTo(bl.x2, bl.y2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
   for (const sw of State.shockwaves) {
     ctx.save();
     ctx.globalAlpha = clamp(sw.life / sw.maxLife, 0, 1) * 0.75;
@@ -1441,7 +1491,6 @@ function renderFrame() {
 
 // ===== MAIN LOOP =====
 let lastTime = performance.now();
-let fpsAcc = 0, fpsFrames = 0;
 
 function tick(now) {
   const rawDt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
@@ -1458,14 +1507,6 @@ function tick(now) {
   }
 
   renderFrame();
-
-  fpsAcc += rawDt;
-  fpsFrames++;
-  if (fpsAcc >= 0.5) {
-    $('fpsTag').textContent = `${Math.round(fpsFrames / fpsAcc)} FPS`;
-    fpsAcc = 0;
-    fpsFrames = 0;
-  }
   requestAnimationFrame(tick);
 }
 requestAnimationFrame(tick);
@@ -1495,6 +1536,7 @@ function evaluateAchievements() {
 
 function startRun() {
   Sound.ensure();
+  hydrateAbilityIcons();
   buildPlatforms();
   State.player = createPlayer();
   State.enemies = [];
@@ -1502,6 +1544,7 @@ function startRun() {
   State.particles = [];
   State.shockwaves = [];
   State.beams = [];
+  State.bolts = [];
   State.pickups = [];
   State.popups = [];
   State.wave = 1;
@@ -1840,5 +1883,6 @@ window.addEventListener('keyup', e => {
   if (k === 'arrowup' || k === 'w' || k === ' ') State.input.jump = false;
 });
 
+hydrateAbilityIcons();
 refreshMenu();
 })();
