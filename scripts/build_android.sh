@@ -45,16 +45,17 @@ setup_sdk() {
 }
 
 tune_gradle() {
-  log_step "Tuning Gradle & AAPT2 properties"
+  log_step "Configuring Gradle properties"
   local props="platforms/android/gradle.properties"
   if [ -f "$props" ]; then
     grep -q "android.enableResourceOptimizations=" "$props" || echo "android.enableResourceOptimizations=false" >> "$props"
+    grep -q "android.nonTransitiveRClass=" "$props" || echo "android.nonTransitiveRClass=false" >> "$props"
     grep -q "org.gradle.jvmargs=" "$props" || echo "org.gradle.jvmargs=-Xmx3g -Dfile.encoding=UTF-8" >> "$props"
   fi
 }
 
-patch_values_xml() {
-  log_step "Strategy 1 & 2: Inspect and sanitize appcompat values.xml"
+sanitize_resources() {
+  log_step "Sanitizing <color> entries in appcompat & intermediates values.xml"
   python3 - << 'PY'
 import glob, os, re
 
@@ -64,7 +65,7 @@ patterns = [
 ]
 
 seen = set()
-patched_count = 0
+fixed = 0
 
 for pat in patterns:
     for p in glob.glob(pat, recursive=True):
@@ -78,57 +79,58 @@ for pat in patterns:
 
         lines = raw.splitlines()
         if len(lines) >= 27:
-            print(f"[Inspect] {real} (lines={len(lines)})")
-            for idx in range(max(0, 24), min(len(lines), 30)):
-                print(f"  {idx+1}: {lines[idx]}")
+            print(f"[Inspect] {real}")
+            for i in range(max(0, 24), min(len(lines), 30)):
+                print(f"  {i+1}: {lines[i]}")
 
-        # إزالة وسوم <color ...>...</color> أو <color .../> التي تحتوي على قيم غير قياسية أو مكسورة
-        def clean_color_match(m):
-            block = m.group(0)
-            inner_match = re.search(r"<color\b[^>]*>(.*?)</color>", block, flags=re.DOTALL)
-            if inner_match:
-                val = inner_match.group(1).strip()
+        def filter_color(match):
+            block = match.group(0)
+            m = re.search(r"<color\b[^>]*>(.*?)</color>", block, flags=re.DOTALL)
+            if m:
+                val = m.group(1).strip()
                 if not re.fullmatch(r"#([0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})", val):
                     return ""
             return block
 
-        cleaned = re.sub(r"<color\b[^>]*>.*?</color>|<color\b[^>]*/\s*>", clean_color_match, raw, flags=re.DOTALL)
+        new_raw = re.sub(r"<color\b[^>]*>.*?</color>|<color\b[^>]*/\s*>", filter_color, raw, flags=re.DOTALL)
+        new_lines = new_raw.splitlines()
+        if len(new_lines) >= 27 and "<color" in new_lines[26]:
+            new_lines[26] = ""
+            new_raw = "\n".join(new_lines) + "\n"
 
-        # احتياط إضافي: إذا كان السطر 27 تحديداً يحتوي على <color ولم يتغير، أزل السطر 27
-        clines = cleaned.splitlines()
-        if len(clines) >= 27 and "<color" in clines[26]:
-            clines[26] = ""
-            cleaned = "\n".join(clines) + "\n"
-
-        if cleaned != raw:
+        if new_raw != raw:
             with open(real, "w", encoding="utf-8") as f:
-                f.write(cleaned)
-            patched_count += 1
-            print(f"[Patched] {real}")
+                f.write(new_raw)
+            fixed += 1
+            print(f"[Fixed] {real}")
 
-print(f"Total patched files: {patched_count}")
+print(f"Total sanitized files: {fixed}")
 PY
 }
 
 setup_sdk
 
-log_step "Installing dependencies & preparing Cordova Android"
+log_step "Installing dependencies & preparing Android platform"
 npm install --no-audit --no-fund
 npx cordova prepare android
 tune_gradle
 
-log_step "Attempt 1: Standard Debug Build"
+log_step "Strategy 1: Cordova Debug Build"
 if npx cordova build android --debug; then
   exit 0
 fi
 
-patch_values_xml
+sanitize_resources
 
-log_step "Attempt 2: Build after sanitizing values.xml"
+log_step "Strategy 2: Cordova Debug Build after Resource Sanitization"
 if npx cordova build android --debug; then
   exit 0
 fi
 
-log_step "Strategy 3: Clear Gradle transforms cache & retry with --stacktrace"
-rm -rf "$HOME/.gradle/caches/8.13/transforms"
-npx cordova build android --debug -- --stacktrace
+log_step "Strategy 3: Direct Gradle assembleDebug with --stacktrace"
+if [ -x "platforms/android/gradlew" ]; then
+  (cd platforms/android && chmod +x gradlew && ./gradlew assembleDebug --stacktrace)
+  exit 0
+fi
+
+exit 1
