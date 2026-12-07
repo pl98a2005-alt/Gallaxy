@@ -23,6 +23,31 @@ function hideToast() {
   clearTimeout(toast._tm);
 }
 
+// ===== CUSTOM VECTOR ARTWORKS (SVG) =====
+function artSvg(kind) {
+  const map = {
+    blaster: `<svg viewBox="0 0 64 44"><rect x="10" y="18" width="26" height="10" rx="3" fill="#334155" stroke="#38f8ff" stroke-width="1.5"/><rect x="34" y="20" width="16" height="6" rx="2" fill="#0ea5e9"/><path d="M16 28 L12 38 L20 38 L23 28 Z" fill="#1e293b" stroke="#38f8ff" stroke-width="1.2"/><circle cx="42" cy="23" r="3" fill="#a5f3fc"/></svg>`,
+    shotgun: `<svg viewBox="0 0 64 44"><rect x="8" y="16" width="28" height="12" rx="3" fill="#475569" stroke="#f59e0b" stroke-width="1.5"/><rect x="35" y="15" width="17" height="4" rx="1.5" fill="#fbbf24"/><rect x="35" y="21" width="19" height="4" rx="1.5" fill="#f97316"/><rect x="35" y="27" width="17" height="4" rx="1.5" fill="#fbbf24"/><path d="M14 28 L10 38 L19 38 L22 28 Z" fill="#1e293b"/></svg>`,
+    laser: `<svg viewBox="0 0 64 44"><rect x="8" y="17" width="25" height="10" rx="3" fill="#1e293b" stroke="#fb7185" stroke-width="1.6"/><rect x="32" y="19" width="12" height="6" rx="2" fill="#e11d48"/><line x1="44" y1="22" x2="60" y2="22" stroke="#fb7185" stroke-width="3.5" stroke-linecap="round"/><line x1="44" y1="22" x2="60" y2="22" stroke="#fff1f2" stroke-width="1.4" stroke-linecap="round"/></svg>`,
+    bomb: `<svg viewBox="0 0 64 44"><circle cx="30" cy="25" r="11" fill="#1e293b" stroke="#fde047" stroke-width="2"/><path d="M38 16 L45 9" stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round"/><circle cx="48" cy="7" r="4" fill="#fb7185"/><circle cx="27" cy="22" r="3" fill="#fde047"/></svg>`,
+    shield: `<svg viewBox="0 0 64 44"><path d="M32 7 L48 13 V24 C48 32 40 37 32 40 C24 37 16 32 16 24 V13 Z" fill="rgba(56,248,255,0.22)" stroke="#38f8ff" stroke-width="2.2"/><path d="M32 13 L42 17 V24 C42 29 37 33 32 35" fill="none" stroke="#a5f3fc" stroke-width="1.5"/></svg>`,
+    slow: `<svg viewBox="0 0 64 44"><circle cx="32" cy="24" r="13" fill="#0f172a" stroke="#c084fc" stroke-width="2.2"/><path d="M32 16 V24 L38 28" fill="none" stroke="#e879f9" stroke-width="2.2" stroke-linecap="round"/><rect x="28" y="6" width="8" height="3" rx="1" fill="#c084fc"/></svg>`,
+    bolt: `<svg viewBox="0 0 64 44"><polygon points="36,6 18,25 30,25 26,38 46,18 33,18" fill="#fde047" stroke="#f59e0b" stroke-width="1.4"/></svg>`,
+    vanguard: `<svg viewBox="0 0 64 44"><path d="M32 6 L46 28 L38 35 L32 31 L26 35 L18 28 Z" fill="#0f172a" stroke="#22f6ff" stroke-width="2"/><circle cx="32" cy="21" r="4" fill="#c084fc"/></svg>`,
+    striker: `<svg viewBox="0 0 64 44"><path d="M32 5 L49 24 L36 27 L39 39 L24 22 L35 19 Z" fill="#1e1b4b" stroke="#ff5cf4" stroke-width="2"/><circle cx="33" cy="20" r="3" fill="#fde047"/></svg>`,
+    warden: `<svg viewBox="0 0 64 44"><path d="M18 11 H46 V24 C46 33 32 39 32 39 C32 39 18 33 18 24 Z" fill="#052e16" stroke="#4ade80" stroke-width="2.2"/><rect x="29" y="16" width="6" height="14" rx="1.5" fill="#4ade80"/><rect x="25" y="20" width="14" height="6" rx="1.5" fill="#4ade80"/></svg>`,
+    hp: `<svg viewBox="0 0 64 44"><path d="M32 36 C32 36 14 25 14 15 C14 10 19 7 24 7 C28 7 31 10 32 12 C33 10 36 7 40 7 C45 7 50 10 50 15 C50 25 32 36 32 36 Z" fill="#fb7185" stroke="#fecdd3" stroke-width="1.5"/></svg>`,
+    dmg: `<svg viewBox="0 0 64 44"><line x1="16" y1="34" x2="46" y2="9" stroke="#38f8ff" stroke-width="3.5" stroke-linecap="round"/><line x1="48" y1="34" x2="18" y2="9" stroke="#c084fc" stroke-width="3.5" stroke-linecap="round"/><circle cx="32" cy="21.5" r="4" fill="#fde047"/></svg>`,
+    spd: `<svg viewBox="0 0 64 44"><path d="M12 16 H40 C45 16 48 13 48 10 C48 7 45 5 42 5" fill="none" stroke="#38f8ff" stroke-width="2.5" stroke-linecap="round"/><path d="M10 24 H48 C52 24 55 27 55 30 C55 33 52 35 49 35" fill="none" stroke="#4ade80" stroke-width="2.5" stroke-linecap="round"/><path d="M16 32 H34" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/></svg>`,
+    parry: `<svg viewBox="0 0 64 44"><polygon points="32,6 37,17 49,22 37,27 32,38 27,27 15,22 27,17" fill="#4ade80" stroke="#dcfce7" stroke-width="1.5"/></svg>`,
+    slash: `<svg viewBox="0 0 64 44"><path d="M14 34 Q34 8 52 10 Q38 22 22 36 Z" fill="#38f8ff" stroke="#e0f2fe" stroke-width="1.5"/></svg>`,
+    fire: `<svg viewBox="0 0 64 44"><path d="M32 7 C40 16 46 21 46 29 A14 14 0 0 1 18 29 C18 22 25 16 32 7 Z" fill="#fb923c" stroke="#fde047" stroke-width="1.5"/></svg>`,
+    feather: `<svg viewBox="0 0 64 44"><path d="M16 34 C22 18 36 10 50 9 C45 22 34 31 20 34 Z" fill="#c084fc" stroke="#f5d0fe" stroke-width="1.5"/><line x1="14" y1="36" x2="48" y2="10" stroke="#fff" stroke-width="1.5"/></svg>`,
+    heal: `<svg viewBox="0 0 64 44"><rect x="14" y="10" width="36" height="24" rx="6" fill="#064e3b" stroke="#4ade80" stroke-width="2"/><rect x="29" y="15" width="6" height="14" rx="1.5" fill="#4ade80"/><rect x="25" y="19" width="14" height="6" rx="1.5" fill="#4ade80"/></svg>`
+  };
+  return map[kind] || artSvg('vanguard');
+}
+
 // ===== SAVE SYSTEM =====
 const DEFAULT_SAVE = {
   coins: 120,
@@ -122,29 +147,29 @@ const Sound = {
 
 // ===== CATALOGS =====
 const CHARS = [
-  { id: 'vanguard', name: 'طليعة النبض', icon: '🚀', color: '#22f6ff', accent: '#c084fc', hp: 110, spd: 340, dmg: 24, desc: 'متوازن مع صد مرن وسرعة ثابتة' },
-  { id: 'striker', name: 'صياد الشفق', icon: '⚡', color: '#ff5cf4', accent: '#fde047', hp: 90, spd: 400, dmg: 28, desc: 'اندفاع خاطف وهجوم مرتفع' },
-  { id: 'warden', name: 'حارس المدار', icon: '🛡️', color: '#4ade80', accent: '#22f6ff', hp: 150, spd: 300, dmg: 22, desc: 'درع عالٍ وقدرة تحمل كبيرة' }
+  { id: 'vanguard', name: 'طليعة النبض', art: 'vanguard', color: '#22f6ff', accent: '#c084fc', hp: 110, spd: 340, dmg: 24, desc: 'متوازن مع صد مرن وسرعة ثابتة' },
+  { id: 'striker', name: 'صياد الشفق', art: 'striker', color: '#ff5cf4', accent: '#fde047', hp: 90, spd: 400, dmg: 28, desc: 'اندفاع خاطف وهجوم مرتفع' },
+  { id: 'warden', name: 'حارس المدار', art: 'warden', color: '#4ade80', accent: '#22f6ff', hp: 150, spd: 300, dmg: 22, desc: 'درع عالٍ وقدرة تحمل كبيرة' }
 ];
 
 const WEAPONS = [
-  { id: 'blaster', name: 'نبض الفجر', icon: '🔫', price: 0, gems: 0, rate: 0.24, count: 1, spread: 0, speed: 680, desc: 'طلقة طاقة دقيقة وسريعة' },
-  { id: 'shotgun', name: 'مشتت النجوم', icon: '💥', price: 300, gems: 1, rate: 0.42, count: 3, spread: 0.16, speed: 620, desc: '3 طلقات متفرعة بمدى قريب ومتوسط' },
-  { id: 'laser', name: 'شعاع الفوتون', icon: '🔴', price: 550, gems: 2, rate: 0.28, count: 1, spread: 0, speed: 920, desc: 'شعاع فوتوني خطي عالي الطاقة' }
+  { id: 'blaster', name: 'نبض الفجر', art: 'blaster', price: 0, gems: 0, rate: 0.24, count: 1, spread: 0, speed: 680, desc: 'طلقة طاقة دقيقة وسريعة' },
+  { id: 'shotgun', name: 'مشتت النجوم', art: 'shotgun', price: 300, gems: 1, rate: 0.42, count: 3, spread: 0.16, speed: 620, desc: '3 طلقات متفرعة بمدى قريب ومتوسط' },
+  { id: 'laser', name: 'شعاع الفوتون', art: 'laser', price: 550, gems: 2, rate: 0.28, count: 1, spread: 0, speed: 920, desc: 'شعاع فوتوني خطي عالي الطاقة' }
 ];
 
 const ABILITY_META = [
-  { id: 'bomb', name: 'قنبلة نبضية', icon: '💣', price: 0, cd: 8, desc: 'تضر وتدفع كل الأعداء القريبين' },
-  { id: 'shield', name: 'درع طاقة', icon: '🛡️', price: 250, cd: 12, desc: 'حماية مؤقتة لـ 4.5 ثانية' },
-  { id: 'slow', name: 'إبطاء الزمن', icon: '⏱️', price: 350, cd: 10, desc: 'يبطئ الأعداء والمقذوفات لـ 3 ثوانٍ' },
-  { id: 'bolt', name: 'صاعقة سلسلة', icon: '⚡', price: 450, cd: 6, desc: 'تضرب حتى 5 أعداء بصواعق متتابعة' }
+  { id: 'bomb', name: 'قنبلة نبضية', art: 'bomb', price: 0, cd: 8, desc: 'تضر وتدفع كل الأعداء القريبين' },
+  { id: 'shield', name: 'درع طاقة', art: 'shield', price: 250, cd: 12, desc: 'حماية مؤقتة لـ 4.5 ثانية' },
+  { id: 'slow', name: 'إبطاء الزمن', art: 'slow', price: 350, cd: 10, desc: 'يبطئ الأعداء والمقذوفات لـ 3 ثوانٍ' },
+  { id: 'bolt', name: 'صاعقة سلسلة', art: 'bolt', price: 450, cd: 6, desc: 'تضرب حتى 5 أعداء بصواعق متتابعة' }
 ];
 
 const UPGRADES_META = [
-  { id: 'hp', name: 'درع الهيكل', icon: '❤', price: 150, max: 6, desc: '+20 صحة قصوى' },
-  { id: 'dmg', name: 'مضاعف النواة', icon: '⚔️', price: 180, max: 6, desc: '+6 ضرر أساسي' },
-  { id: 'spd', name: 'محرك الدفع', icon: '💨', price: 160, max: 6, desc: '+25 سرعة حركة' },
-  { id: 'parry', name: 'مكثف الصد', icon: '✨', price: 200, max: 5, desc: '+25% ضرر ارتداد الصد' }
+  { id: 'hp', name: 'درع الهيكل', art: 'hp', price: 150, max: 6, desc: '+20 صحة قصوى' },
+  { id: 'dmg', name: 'مضاعف النواة', art: 'dmg', price: 180, max: 6, desc: '+6 ضرر أساسي' },
+  { id: 'spd', name: 'محرك الدفع', art: 'spd', price: 160, max: 6, desc: '+25 سرعة حركة' },
+  { id: 'parry', name: 'مكثف الصد', art: 'parry', price: 200, max: 5, desc: '+25% ضرر ارتداد الصد' }
 ];
 
 const ACHIEVEMENTS = [
@@ -156,10 +181,10 @@ const ACHIEVEMENTS = [
 ];
 
 const DRAFT_CARDS = [
-  { name: 'شفرة واسعة', icon: '🗡️', desc: '+30% مدى هجوم قريب', apply: p => { p.slashRadius *= 1.3; } },
-  { name: 'طاقة متفجرة', icon: '🔥', desc: '+25% ضرر أسلحة', apply: p => { p.dmgMult += 0.25; } },
-  { name: 'خفة مدار', icon: '🪶', desc: '+15% سرعة واندفاع أسرع', apply: p => { p.spd *= 1.15; p.dashCdMax = Math.max(0.45, p.dashCdMax * 0.8); } },
-  { name: 'ترميم فوري', icon: '💚', desc: 'استعادة 40 صحة + 15 طاقة', apply: p => { p.hp = Math.min(p.maxHp, p.hp + 40); p.energy = Math.min(100, p.energy + 15); } }
+  { name: 'شفرة واسعة', art: 'slash', desc: '+30% مدى هجوم قريب', apply: p => { p.slashRadius *= 1.3; } },
+  { name: 'طاقة متفجرة', art: 'fire', desc: '+25% ضرر أسلحة', apply: p => { p.dmgMult += 0.25; } },
+  { name: 'خفة مدار', art: 'feather', desc: '+15% سرعة واندفاع أسرع', apply: p => { p.spd *= 1.15; p.dashCdMax = Math.max(0.45, p.dashCdMax * 0.8); } },
+  { name: 'ترميم فوري', art: 'heal', desc: 'استعادة 40 صحة + 15 طاقة', apply: p => { p.hp = Math.min(p.maxHp, p.hp + 40); p.energy = Math.min(100, p.energy + 15); } }
 ];
 
 // ===== ENGINE STATE =====
@@ -272,8 +297,7 @@ function createPlayer() {
     slashRadius: 82,
     slashArc: null,
     color: ch.color,
-    accent: ch.accent,
-    icon: ch.icon
+    accent: ch.accent
   };
 }
 
@@ -445,13 +469,13 @@ function useAbility(id) {
     p.invuln = Math.max(p.invuln, 1.0);
     addShockwave(p.x, p.y, 68, '#38f8ff');
     Sound.parry();
-    toast('🛡️ درع الطاقة نشط');
+    toast('درع الطاقة نشط');
   } else if (id === 'slow') {
     State.cd.slow = 10;
     State.slowTimer = 3.0;
     addShockwave(p.x, p.y, 140, '#c084fc');
     Sound.play(320, 0.25, 'sine', 0.14, 150);
-    toast('⏱️ تباطؤ الزمن مفعل');
+    toast('تباطؤ الزمن مفعل');
   } else if (id === 'bolt') {
     State.cd.bolt = 6;
     Sound.play(1320, 0.14, 'square', 0.14, 520);
@@ -555,7 +579,7 @@ function damageEnemy(e, amount, knockX) {
       State.waveKills = 0;
       State.waveTarget = 6 + State.wave * 3;
       State.runCoins += 25;
-      toast(`🌊 الموجة ${State.wave}`);
+      toast(`الموجة ${State.wave}`);
     }
   }
 }
@@ -1387,7 +1411,7 @@ function evaluateAchievements() {
     if (!Save.data.achievements[a.id] && a.fn(Save.data)) {
       Save.data.achievements[a.id] = true;
       Save.data.coins += 120;
-      toast(`🏅 إنجاز: ${a.name} (+120 🪙)`);
+      toast(`إنجاز: ${a.name} (+120 🪙)`);
     }
   }
   Save.save();
@@ -1465,12 +1489,12 @@ function openLevelup() {
   for (const c of picks) {
     const div = document.createElement('div');
     div.className = 'card';
-    div.innerHTML = `<div class="ic">${c.icon}</div><div class="nm">${c.name}</div><div class="ds">${c.desc}</div>`;
+    div.innerHTML = `<div class="art-box">${artSvg(c.art)}</div><div class="nm">${c.name}</div><div class="ds">${c.desc}</div>`;
     div.onclick = () => {
       if (State.player) c.apply(State.player);
       State.paused = false;
       showOverlay(null);
-      toast(`✨ ${c.name}`);
+      toast(c.name);
     };
     grid.appendChild(div);
   }
@@ -1491,10 +1515,10 @@ function renderShop() {
       const cost = u.price * (lvl + 1);
       const div = document.createElement('div');
       div.className = 'card' + (maxed ? ' owned' : '');
-      div.innerHTML = `<div class="ic">${u.icon}</div><div class="nm">${u.name} (${lvl}/${u.max})</div><div class="ds">${u.desc}</div><div class="pr">${maxed ? 'مكتمل' : `🪙 ${cost}`}</div>`;
+      div.innerHTML = `<div class="art-box">${artSvg(u.art)}</div><div class="nm">${u.name} (${lvl}/${u.max})</div><div class="ds">${u.desc}</div><div class="pr">${maxed ? 'مكتمل' : `🪙 ${cost}`}</div>`;
       div.onclick = () => {
         if (maxed) return;
-        if (Save.data.coins < cost) { toast('🪙 عملات غير كافية'); return; }
+        if (Save.data.coins < cost) { toast('عملات غير كافية'); return; }
         Save.data.coins -= cost;
         Save.data.upgrades[u.id] = lvl + 1;
         Save.save();
@@ -1509,7 +1533,7 @@ function renderShop() {
       const eq = Save.data.weapon === w.id;
       const div = document.createElement('div');
       div.className = 'card' + (owned ? ' owned' : '') + (eq ? ' equipped' : '');
-      div.innerHTML = `<div class="ic">${w.icon}</div><div class="nm">${w.name}</div><div class="ds">${w.desc}</div><div class="pr">${eq ? 'مجهّز' : owned ? 'تجهيز' : `🪙 ${w.price} • 💎 ${w.gems}`}</div>`;
+      div.innerHTML = `<div class="art-box">${artSvg(w.art)}</div><div class="nm">${w.name}</div><div class="ds">${w.desc}</div><div class="pr">${eq ? 'مجهّز' : owned ? 'تجهيز' : `🪙 ${w.price} • 💎 ${w.gems}`}</div>`;
       div.onclick = () => {
         if (owned) {
           Save.data.weapon = w.id;
@@ -1533,10 +1557,10 @@ function renderShop() {
       const has = Save.data.unlockedAbilities.includes(ab.id);
       const div = document.createElement('div');
       div.className = 'card' + (has ? ' owned' : '');
-      div.innerHTML = `<div class="ic">${ab.icon}</div><div class="nm">${ab.name}</div><div class="ds">${ab.desc}</div><div class="pr">${has ? 'مفتوحة' : `🪙 ${ab.price}`}</div>`;
+      div.innerHTML = `<div class="art-box">${artSvg(ab.art)}</div><div class="nm">${ab.name}</div><div class="ds">${ab.desc}</div><div class="pr">${has ? 'مفتوحة' : `🪙 ${ab.price}`}</div>`;
       div.onclick = () => {
         if (has) return;
-        if (Save.data.coins < ab.price) { toast('🪙 عملات غير كافية'); return; }
+        if (Save.data.coins < ab.price) { toast('عملات غير كافية'); return; }
         Save.data.coins -= ab.price;
         Save.data.unlockedAbilities.push(ab.id);
         Save.save();
@@ -1555,11 +1579,11 @@ function renderChars() {
     const sel = Save.data.char === c.id;
     const div = document.createElement('div');
     div.className = 'card' + (sel ? ' equipped' : '');
-    div.innerHTML = `<div class="ic">${c.icon}</div><div class="nm">${c.name}</div><div class="ds">${c.desc}</div><div class="pr">${sel ? 'مختارة' : 'اختيار'}</div>`;
+    div.innerHTML = `<div class="art-box">${artSvg(c.art)}</div><div class="nm">${c.name}</div><div class="ds">${c.desc}</div><div class="pr">${sel ? 'مختارة' : 'اختيار'}</div>`;
     div.onclick = () => {
       Save.data.char = c.id;
       Save.save();
-      toast(`🚀 تم اختيار ${c.name}`);
+      toast(`تم اختيار ${c.name}`);
       renderChars();
     };
     grid.appendChild(div);
@@ -1573,7 +1597,7 @@ function renderAchiev() {
     const done = !!Save.data.achievements[a.id];
     const div = document.createElement('div');
     div.className = 'card' + (done ? ' owned' : '');
-    div.innerHTML = `<div class="ic">${done ? '🏆' : '🔒'}</div><div class="nm">${a.name}</div><div class="ds">${a.desc}</div><div class="pr">${done ? 'مفتوح' : 'مغلق'}</div>`;
+    div.innerHTML = `<div class="art-box">${artSvg(done ? 'parry' : 'shield')}</div><div class="nm">${a.name}</div><div class="ds">${a.desc}</div><div class="pr">${done ? 'مفتوح' : 'مغلق'}</div>`;
     grid.appendChild(div);
   }
 }
@@ -1664,8 +1688,8 @@ $('btnImportSave').onclick = () => {
       try {
         Save.data = { ...DEFAULT_SAVE, ...JSON.parse(r.result) };
         Save.save();
-        toast('✅ تم استيراد الحفظ');
-      } catch (_) { toast('❌ ملف غير صالح'); }
+        toast('تم استيراد الحفظ');
+      } catch (_) { toast('ملف غير صالح'); }
     };
     r.readAsText(f);
   };
