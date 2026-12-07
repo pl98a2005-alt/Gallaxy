@@ -4,7 +4,7 @@ html,body,#app{width:100%;height:100%;overflow:hidden;background:#050714;color:#
 .hidden{display:none!important}
 
 #hud{position:fixed;top:0;left:0;right:0;padding:8px 10px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none;z-index:5}
-.hud-panel{background:rgba(8,14,32,.72);border:1px solid rgba(56,248,255,.35);border-radius:10px;padding:6px 10px;backdrop-filter:blur(6px);font-size:12px;font-weight:700}
+.hud-panel{background:rgba(8,14,32,.75);border:1px solid rgba(56,248,255,.35);border-radius:10px;padding:6px 10px;font-size:12px;font-weight:700}
 .hud-panel.center{text-align:center}
 .hud-panel.right{text-align:left;margin-left:42px}
 .sub-hud{font-size:10px;opacity:.85;margin-top:2px;color:#8be9fd}
