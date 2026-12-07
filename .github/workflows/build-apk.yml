@@ -1,16 +1,16 @@
 name: Build GalaxyRunner APK
 
 on:
-  workflow_dispatch:
   push:
     branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    env:
-      ANDROID_HOME: /usr/local/lib/android/sdk
-      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -26,13 +26,15 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Run Android Build Script
+      - name: Build Android Debug APK
         run: |
-          chmod +x scripts/build_android.sh
-          ./scripts/build_android.sh
+          npm install --no-audit --no-fund
+          npx cordova platform add android || true
+          npx cordova build android --debug
 
-      - name: Upload Debug APK artifact
-        uses: actions/upload-artifact@v4
+      - name: Publish APK to GitHub Release
+        uses: softprops/action-gh-release@v2
         with:
-          name: GalaxyRunner-Debug-APK
-          path: platforms/android/app/build/outputs/apk/debug/*.apk
+          tag_name: latest-debug
+          name: NEBULA VANGUARD Debug APK
+          files: platforms/android/app/build/outputs/apk/debug/app-debug.apk
