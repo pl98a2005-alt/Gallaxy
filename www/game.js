@@ -105,7 +105,7 @@ const Sound = {
   },
   play(freq, dur, type = 'triangle', gainPeak = 0.08, slideTo = null, channel = 'sfx') {
     if (!this.ctx || this.ctx.state !== 'running') return;
-    const vol = channel === 'music' ? Save.data.settings.music / 100 * 0.25 : Save.data.settings.sfx / 100 * 0.45;
+    const vol = channel === 'music' ? Save.data.settings.music / 100 * 0.28 : Save.data.settings.sfx / 100 * 0.5;
     if (vol <= 0.005) return;
     try {
       const now = this.ctx.currentTime;
@@ -115,7 +115,7 @@ const Sound = {
       osc.frequency.setValueAtTime(freq, now);
       if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(30, slideTo), now + dur);
       g.gain.setValueAtTime(0.0001, now);
-      g.gain.linearRampToValueAtTime(gainPeak * vol, now + 0.012);
+      g.gain.linearRampToValueAtTime(gainPeak * vol, now + 0.01);
       g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
       osc.connect(g);
       g.connect(this.ctx.destination);
@@ -123,22 +123,43 @@ const Sound = {
       osc.stop(now + dur + 0.02);
     } catch (_) {}
   },
-  slash() { this.play(520, 0.09, 'sawtooth', 0.14, 160); },
-  shoot() { this.play(880, 0.07, 'square', 0.1, 320); },
-  laser() { this.play(1420, 0.11, 'sawtooth', 0.13, 420); },
-  parry() { this.play(1120, 0.16, 'sine', 0.22, 1680); },
-  hit() { this.play(170, 0.12, 'sawtooth', 0.18, 65); },
-  explode() { this.play(110, 0.28, 'sawtooth', 0.22, 36); },
-  pickup() { this.play(740, 0.1, 'triangle', 0.14, 1180); },
+  slash() { this.play(480, 0.08, 'triangle', 0.12, 180); },
+  shoot() { this.play(820, 0.075, 'sawtooth', 0.12, 260); },
+  laser() {
+    this.play(1560, 0.12, 'sawtooth', 0.14, 340);
+    this.play(780, 0.09, 'sine', 0.1, 190);
+  },
+  parry() {
+    this.play(1046, 0.14, 'sine', 0.2, 1568);
+    this.play(1568, 0.16, 'triangle', 0.14, 2093);
+  },
+  hit() { this.play(165, 0.13, 'sawtooth', 0.18, 58); },
+  explode() { this.play(115, 0.28, 'sawtooth', 0.22, 34); },
+  bolt() { this.play(1680, 0.12, 'square', 0.12, 420); },
+  pickup() { this.play(698, 0.09, 'triangle', 0.14, 1318); },
+  levelup() {
+    this.play(523.25, 0.11, 'triangle', 0.15, null);
+    setTimeout(() => this.play(659.25, 0.11, 'triangle', 0.15, null), 75);
+    setTimeout(() => this.play(783.99, 0.16, 'triangle', 0.16, 1046.5), 150);
+  },
+  gameover() {
+    this.play(392, 0.18, 'sawtooth', 0.15, 293.66);
+    setTimeout(() => this.play(261.63, 0.28, 'sawtooth', 0.15, 130.81), 150);
+  },
   startMusic() {
     this.stopMusic();
-    const notes = [146.83, 174.61, 196.00, 220.00, 261.63, 220.00, 196.00, 164.81];
+    const lead = [293.66, 349.23, 440.00, 523.25, 440.00, 392.00, 349.23, 329.63];
+    const bass = [73.42, 73.42, 87.31, 98.00];
     this.musicTimer = setInterval(() => {
       if (!State.running || State.paused) return;
-      const n = notes[this.step % notes.length];
-      this.play(n, 0.24, 'sine', 0.08, null, 'music');
+      const n = lead[this.step % lead.length];
+      this.play(n, 0.2, 'triangle', 0.075, null, 'music');
+      if (this.step % 2 === 0) {
+        const b = bass[(this.step / 2) % bass.length];
+        this.play(b, 0.36, 'sine', 0.11, null, 'music');
+      }
       this.step++;
-    }, 340);
+    }, 290);
   },
   stopMusic() {
     if (this.musicTimer) { clearInterval(this.musicTimer); this.musicTimer = null; }
@@ -153,9 +174,9 @@ const CHARS = [
 ];
 
 const WEAPONS = [
-  { id: 'blaster', name: 'نبض الفجر', art: 'blaster', price: 0, gems: 0, rate: 0.24, count: 1, spread: 0, speed: 680, desc: 'طلقة طاقة دقيقة وسريعة' },
-  { id: 'shotgun', name: 'مشتت النجوم', art: 'shotgun', price: 300, gems: 1, rate: 0.42, count: 3, spread: 0.16, speed: 620, desc: '3 طلقات متفرعة بمدى قريب ومتوسط' },
-  { id: 'laser', name: 'شعاع الفوتون', art: 'laser', price: 550, gems: 2, rate: 0.28, count: 1, spread: 0, speed: 920, desc: 'شعاع فوتوني خطي عالي الطاقة' }
+  { id: 'blaster', name: 'نبض الفجر', art: 'blaster', price: 0, gems: 0, rate: 0.23, count: 1, spread: 0, speed: 700, desc: 'طلقة طاقة دقيقة وسريعة' },
+  { id: 'shotgun', name: 'مشتت النجوم', art: 'shotgun', price: 300, gems: 1, rate: 0.4, count: 3, spread: 0.16, speed: 640, desc: '3 طلقات متفرعة بمدى قريب ومتوسط' },
+  { id: 'laser', name: 'شعاع الفوتون', art: 'laser', price: 550, gems: 2, rate: 0.26, count: 1, spread: 0, speed: 940, desc: 'شعاع فوتوني خطي عالي الطاقة' }
 ];
 
 const ABILITY_META = [
@@ -232,11 +253,11 @@ const State = {
 };
 
 function initStars() {
-  State.stars = [0, 1, 2].map(layer => Array.from({ length: 42 }, (_, i) => ({
+  State.stars = [0, 1, 2].map(layer => Array.from({ length: 48 }, (_, i) => ({
     x: ((i * 173 + layer * 89) % 1000) / 1000,
     y: ((i * 251 + layer * 61) % 1000) / 1000,
     r: 1.2 + layer * 0.95,
-    sp: 0.14 + layer * 0.22,
+    sp: 0.16 + layer * 0.24,
     a: 0.28 + layer * 0.24
   })));
 }
@@ -294,7 +315,7 @@ function createPlayer() {
     dashTimer: 0,
     parryWindow: 0,
     invuln: 0,
-    slashRadius: 82,
+    slashRadius: 72,
     slashArc: null,
     color: ch.color,
     accent: ch.accent
@@ -310,7 +331,7 @@ function addShockwave(x, y, maxR, color) {
 }
 
 function addLaserBeam(x1, y1, x2, y2, color) {
-  State.beams.push({ x1, y1, x2, y2, color, life: 0.14, maxLife: 0.14 });
+  State.beams.push({ x1, y1, x2, y2, color, life: 0.16, maxLife: 0.16 });
 }
 
 function spawnParticles(x, y, color, count = 10, speed = 220) {
@@ -384,37 +405,41 @@ function triggerAttack() {
   const p = State.player;
   if (!p || !State.running || State.paused) return;
 
-  if (p.slashCd <= 0) {
-    p.slashCd = 0.25;
-    p.slashArc = { x: p.x, y: p.y, dir: p.facing, r: p.slashRadius, life: 0.16 };
+  const w = WEAPONS.find(item => item.id === Save.data.weapon) || WEAPONS[0];
+  const isLaser = w.id === 'laser';
+
+  if (p.slashCd <= 0 && !isLaser) {
+    p.slashCd = 0.28;
+    p.slashArc = { x: p.x, y: p.y, dir: p.facing, r: p.slashRadius * 0.85, life: 0.12 };
     Sound.slash();
     const meleeDmg = p.baseDmg * p.dmgMult * (State.combo >= 6 ? 1.35 : 1);
     for (const e of State.enemies) {
       const dx = e.x - p.x;
       const dy = e.y - p.y;
-      if (Math.hypot(dx, dy) <= p.slashRadius + e.r && dx * p.facing >= -18) {
+      if (Math.hypot(dx, dy) <= p.slashRadius * 0.85 + e.r && dx * p.facing >= -16) {
         damageEnemy(e, meleeDmg, p.facing * 240);
         p.energy = Math.min(100, p.energy + 10);
       }
     }
   }
 
-  const w = WEAPONS.find(item => item.id === Save.data.weapon) || WEAPONS[0];
   if (p.shootCd <= 0) {
     p.shootCd = w.rate;
-    const startX = p.x + p.facing * 28;
+    const startX = p.x + p.facing * 30;
     const startY = p.y - 4;
 
-    if (w.id === 'laser') {
+    if (isLaser) {
       Sound.laser();
-      const maxLen = 540;
+      const maxLen = 580;
       const endX = clamp(startX + p.facing * maxLen, 20, State.worldW - 20);
       addLaserBeam(startX, startY, endX, startY, '#fb7185');
+      spawnParticles(startX + p.facing * 12, startY, '#fb7185', 6, 180);
       for (const e of [...State.enemies]) {
         const withinX = p.facing > 0 ? (e.x >= startX - 10 && e.x <= endX + e.r) : (e.x <= startX + 10 && e.x >= endX - e.r);
-        if (withinX && Math.abs(e.y - startY) <= e.r + 22) {
-          damageEnemy(e, p.baseDmg * 1.15 * p.dmgMult, p.facing * 170);
-          spawnParticles(e.x, e.y, '#fb7185', 8, 220);
+        if (withinX && Math.abs(e.y - startY) <= e.r + 24) {
+          damageEnemy(e, p.baseDmg * 1.25 * p.dmgMult, p.facing * 185);
+          spawnParticles(e.x, e.y, '#fb7185', 10, 240);
+          p.energy = Math.min(100, p.energy + 8);
         }
       }
       return;
@@ -422,6 +447,7 @@ function triggerAttack() {
 
     Sound.shoot();
     const baseAngle = p.facing > 0 ? 0 : Math.PI;
+    const orbColor = w.id === 'shotgun' ? '#fbbf24' : p.color;
     for (let i = 0; i < w.count; i++) {
       const offset = w.count === 1 ? 0 : (i - (w.count - 1) / 2) * w.spread;
       const ang = baseAngle + offset;
@@ -430,11 +456,12 @@ function triggerAttack() {
         y: startY,
         vx: Math.cos(ang) * w.speed,
         vy: Math.sin(ang) * w.speed,
-        r: 6.5,
-        dmg: p.baseDmg * 0.75 * p.dmgMult,
+        r: w.id === 'shotgun' ? 6 : 7,
+        dmg: p.baseDmg * 0.82 * p.dmgMult,
         fromEnemy: false,
-        color: p.color,
-        life: 1.3
+        color: orbColor,
+        trail: [],
+        life: 1.35
       });
     }
   }
@@ -478,7 +505,7 @@ function useAbility(id) {
     toast('تباطؤ الزمن مفعل');
   } else if (id === 'bolt') {
     State.cd.bolt = 6;
-    Sound.play(1320, 0.14, 'square', 0.14, 520);
+    Sound.bolt();
     const near = [...State.enemies]
       .sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))
       .slice(0, 5);
@@ -723,6 +750,7 @@ function stepSimulation(dt) {
             dmg: e.dmg,
             fromEnemy: true,
             color: '#f472b6',
+            trail: [],
             life: 2.6
           });
         } else if (e.kind === 'boss') {
@@ -743,6 +771,7 @@ function stepSimulation(dt) {
                 dmg: e.dmg * 0.85,
                 fromEnemy: true,
                 color: '#ff2a55',
+                trail: [],
                 life: 2.8
               });
             }
@@ -790,6 +819,9 @@ function stepSimulation(dt) {
 
   State.projectiles = State.projectiles.filter(pr => {
     const m = pr.fromEnemy && State.slowTimer > 0 ? 0.42 : 1;
+    if (!pr.trail) pr.trail = [];
+    pr.trail.push({ x: pr.x, y: pr.y });
+    if (pr.trail.length > 6) pr.trail.shift();
     pr.x += pr.vx * dt * m;
     pr.y += pr.vy * dt * m;
     pr.life -= dt;
@@ -891,7 +923,7 @@ function drawVanguard(p) {
   const kneeSwing = moving ? Math.max(-6, Math.cos(runCycle) * 12) : 2;
   const liftAir = !p.onGround ? clamp(p.vy * -0.014, -10, 8) : 0;
   const lean = clamp(p.vx * 0.0006, -0.24, 0.24);
-  const slashSwing = p.slashArc ? (1 - p.slashArc.life / 0.16) * 1.55 : 0;
+  const recoil = p.shootCd > 0 ? -3.5 : 0;
 
   ctx.save();
   ctx.translate(p.x, p.y + 4);
@@ -1019,31 +1051,46 @@ function drawVanguard(p) {
   ctx.fillRect(4, -19.5, 7, 3);
 
   ctx.save();
-  ctx.translate(3, -6);
-  ctx.rotate(-0.4 + slashSwing);
+  ctx.translate(3 + recoil, -6);
 
   drawJoint(0, 0, 3.2, p.color);
   ctx.strokeStyle = '#e2e8f0';
-  ctx.lineWidth = 5.5;
+  ctx.lineWidth = 5;
   ctx.beginPath();
   ctx.moveTo(0, 0);
-  ctx.lineTo(12, 2);
-  ctx.lineTo(18, 0);
+  ctx.lineTo(11, 2);
+  ctx.lineTo(16, 0);
   ctx.stroke();
-  drawJoint(12, 2, 2.3, '#94a3b8');
+  drawJoint(11, 2, 2.2, '#94a3b8');
 
-  ctx.fillStyle = '#1e293b';
-  ctx.fillRect(16, -2.5, 8, 5);
-
-  const bladeCol = p.slashArc ? '#fde047' : (Save.data.weapon === 'laser' ? '#fb7185' : p.color);
-  ctx.fillStyle = bladeCol;
-  ctx.beginPath();
-  ctx.moveTo(24, 0);
-  ctx.lineTo(44, -4.5);
-  ctx.lineTo(51, 0);
-  ctx.lineTo(44, 4.5);
-  ctx.closePath();
-  ctx.fill();
+  if (Save.data.weapon === 'laser') {
+    ctx.fillStyle = '#1e293b';
+    ctx.strokeStyle = '#fb7185';
+    ctx.lineWidth = 1.6;
+    ctx.fillRect(15, -4.5, 16, 8);
+    ctx.strokeRect(15, -4.5, 16, 8);
+    ctx.fillStyle = '#e11d48';
+    ctx.fillRect(30, -3, 7, 5);
+    ctx.fillStyle = '#fff1f2';
+    ctx.fillRect(35, -1.5, 3, 2);
+  } else if (Save.data.weapon === 'shotgun') {
+    ctx.fillStyle = '#334155';
+    ctx.strokeStyle = '#fbbf24';
+    ctx.lineWidth = 1.5;
+    ctx.fillRect(15, -5, 18, 9);
+    ctx.strokeRect(15, -5, 18, 9);
+    ctx.fillStyle = '#f59e0b';
+    ctx.fillRect(32, -4, 7, 2.5);
+    ctx.fillRect(32, -0.5, 8, 2.5);
+  } else {
+    ctx.fillStyle = '#1e293b';
+    ctx.strokeStyle = p.color;
+    ctx.lineWidth = 1.5;
+    ctx.fillRect(15, -4, 15, 7);
+    ctx.strokeRect(15, -4, 15, 7);
+    ctx.fillStyle = p.color;
+    ctx.fillRect(29, -2.5, 6, 4);
+  }
 
   ctx.restore();
   ctx.restore();
@@ -1213,23 +1260,27 @@ function renderFrame() {
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, State.width, State.height);
 
-  const neb1 = ctx.createRadialGradient(State.width * 0.25, State.height * 0.28, 12, State.width * 0.25, State.height * 0.28, State.width * 0.45);
-  neb1.addColorStop(0, 'rgba(56, 248, 255, 0.08)');
+  const pulse = 0.08 + Math.sin(State.time * 1.6) * 0.03;
+  const neb1 = ctx.createRadialGradient(State.width * 0.25, State.height * 0.28, 12, State.width * 0.25, State.height * 0.28, State.width * 0.48);
+  neb1.addColorStop(0, `rgba(56, 248, 255, ${pulse})`);
   neb1.addColorStop(1, 'rgba(56, 248, 255, 0)');
   ctx.fillStyle = neb1;
   ctx.fillRect(0, 0, State.width, State.height);
 
-  const neb2 = ctx.createRadialGradient(State.width * 0.78, State.height * 0.22, 10, State.width * 0.78, State.height * 0.22, State.width * 0.42);
-  neb2.addColorStop(0, 'rgba(192, 132, 252, 0.08)');
+  const neb2 = ctx.createRadialGradient(State.width * 0.78, State.height * 0.22, 10, State.width * 0.78, State.height * 0.22, State.width * 0.44);
+  neb2.addColorStop(0, `rgba(192, 132, 252, ${pulse})`);
   neb2.addColorStop(1, 'rgba(192, 132, 252, 0)');
   ctx.fillStyle = neb2;
   ctx.fillRect(0, 0, State.width, State.height);
 
+  const driftX = State.running ? State.camX : State.time * 24;
+  const driftY = State.running ? State.camY : Math.sin(State.time * 0.7) * 14;
   for (const layer of State.stars) {
     for (const s of layer) {
-      const sx = (((s.x * State.width * 1.6 - State.camX * s.sp) % State.width) + State.width) % State.width;
-      const sy = (((s.y * State.height * 1.4 - State.camY * s.sp) % State.height) + State.height) % State.height;
-      ctx.fillStyle = `rgba(185,235,255,${s.a})`;
+      const sx = (((s.x * State.width * 1.6 - driftX * s.sp) % State.width) + State.width) % State.width;
+      const sy = (((s.y * State.height * 1.4 - driftY * s.sp) % State.height) + State.height) % State.height;
+      const twinkle = s.a * (0.75 + 0.25 * Math.sin(State.time * 4 + s.x * 40));
+      ctx.fillStyle = `rgba(185,235,255,${twinkle})`;
       ctx.beginPath();
       ctx.arc(sx, sy, s.r, 0, Math.PI * 2);
       ctx.fill();
@@ -1273,16 +1324,23 @@ function renderFrame() {
     ctx.save();
     const alpha = clamp(bm.life / bm.maxLife, 0, 1);
     ctx.globalAlpha = alpha;
-    ctx.strokeStyle = 'rgba(251, 113, 133, 0.35)';
-    ctx.lineWidth = 14 * alpha;
+    ctx.strokeStyle = 'rgba(251, 113, 133, 0.25)';
+    ctx.lineWidth = 22 * alpha;
     ctx.lineCap = 'round';
     ctx.beginPath();
     ctx.moveTo(bm.x1, bm.y1);
     ctx.lineTo(bm.x2, bm.y2);
     ctx.stroke();
 
-    ctx.strokeStyle = '#fff1f2';
-    ctx.lineWidth = 4 * alpha;
+    ctx.strokeStyle = '#fb7185';
+    ctx.lineWidth = 10 * alpha;
+    ctx.beginPath();
+    ctx.moveTo(bm.x1, bm.y1);
+    ctx.lineTo(bm.x2, bm.y2);
+    ctx.stroke();
+
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 3.5 * alpha;
     ctx.beginPath();
     ctx.moveTo(bm.x1, bm.y1);
     ctx.lineTo(bm.x2, bm.y2);
@@ -1322,27 +1380,43 @@ function renderFrame() {
     const arc = State.player.slashArc;
     if (arc) {
       ctx.save();
-      const slashGrad = ctx.createRadialGradient(arc.x, arc.y, arc.r * 0.45, arc.x, arc.y, arc.r);
-      slashGrad.addColorStop(0, 'rgba(56,248,255,0)');
-      slashGrad.addColorStop(1, 'rgba(56,248,255,0.42)');
-      ctx.fillStyle = slashGrad;
-      ctx.strokeStyle = 'rgba(56,248,255,0.92)';
-      ctx.lineWidth = 4.5;
-      const base = arc.dir > 0 ? -0.75 : Math.PI - 0.75;
+      const alpha = clamp(arc.life / 0.12, 0, 1) * 0.55;
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = '#38f8ff';
+      ctx.lineWidth = 3;
+      const base = arc.dir > 0 ? -0.6 : Math.PI - 0.6;
       ctx.beginPath();
-      ctx.moveTo(arc.x, arc.y);
-      ctx.arc(arc.x, arc.y, arc.r, base, base + 1.5);
-      ctx.closePath();
-      ctx.fill();
+      ctx.arc(arc.x, arc.y, arc.r, base, base + 1.2);
       ctx.stroke();
       ctx.restore();
     }
   }
 
   for (const pr of State.projectiles) {
+    if (pr.trail && pr.trail.length > 1) {
+      for (let i = 0; i < pr.trail.length; i++) {
+        const tPt = pr.trail[i];
+        const ratio = (i + 1) / pr.trail.length;
+        ctx.globalAlpha = ratio * 0.45;
+        ctx.fillStyle = pr.color;
+        ctx.beginPath();
+        ctx.arc(tPt.x, tPt.y, pr.r * ratio * 0.85, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
     ctx.fillStyle = pr.color;
     ctx.beginPath();
+    ctx.arc(pr.x, pr.y, pr.r * 1.35, 0, Math.PI * 2);
+    ctx.globalAlpha = 0.28;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.beginPath();
     ctx.arc(pr.x, pr.y, pr.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(pr.x, pr.y, pr.r * 0.42, 0, Math.PI * 2);
     ctx.fill();
   }
 
@@ -1373,7 +1447,9 @@ function tick(now) {
   const rawDt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
   lastTime = now;
 
-  if (State.running && !State.paused) {
+  if (!State.running) {
+    State.time += rawDt;
+  } else if (!State.paused) {
     if (State.hitstop > 0) {
       State.hitstop = Math.max(0, State.hitstop - rawDt);
     } else {
@@ -1461,6 +1537,7 @@ function finishRun() {
   State.running = false;
   State.paused = false;
   Sound.stopMusic();
+  Sound.gameover();
   hideToast();
   Save.data.coins += State.runCoins;
   Save.data.gems += State.runGems;
@@ -1483,6 +1560,7 @@ function finishRun() {
 
 function openLevelup() {
   State.paused = true;
+  Sound.levelup();
   const grid = $('levelupGrid');
   grid.innerHTML = '';
   const picks = [...DRAFT_CARDS].sort(() => Math.random() - 0.5).slice(0, 3);
