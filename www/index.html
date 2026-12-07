@@ -44,22 +44,22 @@
     </div>
   </div>
 
-  <button id="pauseBtn" type="button" class="hidden" title="إيقاف مؤقت" aria-label="إيقاف مؤقت">❚❚</button>
+  <button id="pauseBtn" class="hidden" title="إيقاف مؤقت" aria-label="إيقاف مؤقت">❚❚</button>
   <div id="toast"></div>
 
   <div id="abilitiesBar" class="hidden" data-ctrl-id="abilities">
-    <button id="abBomb" type="button" class="ab-btn ab-bomb" title="قنبلة نبضية"><span class="ab-icon"></span><span class="cd"></span></button>
-    <button id="abShield" type="button" class="ab-btn ab-shield" title="درع طاقة"><span class="ab-icon"></span><span class="cd"></span></button>
-    <button id="abSlow" type="button" class="ab-btn ab-slow" title="إبطاء الزمن"><span class="ab-icon"></span><span class="cd"></span></button>
-    <button id="abBolt" type="button" class="ab-btn ab-bolt" title="صاعقة سلسلة"><span class="ab-icon"></span><span class="cd"></span></button>
+    <button id="abBomb" class="ab-btn ab-bomb" title="قنبلة نبضية"><span class="ab-icon"></span><span class="cd"></span></button>
+    <button id="abShield" class="ab-btn ab-shield" title="درع طاقة"><span class="ab-icon"></span><span class="cd"></span></button>
+    <button id="abSlow" class="ab-btn ab-slow" title="إبطاء الزمن"><span class="ab-icon"></span><span class="cd"></span></button>
+    <button id="abBolt" class="ab-btn ab-bolt" title="صاعقة سلسلة"><span class="ab-icon"></span><span class="cd"></span></button>
   </div>
 
   <div id="touchControls" class="hidden">
     <div id="stickZone" data-ctrl-id="stick"><div id="stickKnob"></div></div>
     <div id="actionPad">
-      <button id="btnDashParry" type="button" class="pad-btn parry" data-ctrl-id="parry">صد/اندفاع</button>
-      <button id="btnAtk" type="button" class="pad-btn atk" data-ctrl-id="atk">هجوم</button>
-      <button id="btnJump" type="button" class="pad-btn jump" data-ctrl-id="jump">▲ قفز</button>
+      <button id="btnDashParry" class="pad-btn parry" data-ctrl-id="parry">صد/اندفاع</button>
+      <button id="btnAtk" class="pad-btn atk" data-ctrl-id="atk">هجوم</button>
+      <button id="btnJump" class="pad-btn jump" data-ctrl-id="jump">▲ قفز</button>
     </div>
   </div>
 
@@ -67,8 +67,8 @@
     <div class="editor-top">
       <span id="editorTargetLabel">اختر زراً لتحريكه أو تعديله</span>
       <div class="editor-actions">
-        <button id="btnResetLayout" type="button" class="danger">استعادة الافتراضي</button>
-        <button id="btnSaveLayout" type="button" class="primary">حفظ وإنهاء ✓</button>
+        <button id="btnResetLayout" class="danger">استعادة الافتراضي</button>
+        <button id="btnSaveLayout" class="primary">حفظ وإنهاء ✓</button>
       </div>
     </div>
     <div class="editor-sliders">
@@ -83,7 +83,7 @@
     </div>
   </div>
 
-  <section id="screenOnboarding" class="overlay">
+  <section id="screenOnboarding" class="overlay hidden">
     <div class="lobby-card">
       <div class="tag">NEBULA VANGUARD • IDENTITY & LORE</div>
       <h2 id="obTitle">تأسيس هوية الطليعة</h2>
@@ -113,7 +113,7 @@
         </label>
       </div>
       <div class="btn-row">
-        <button id="btnConfirmIdentity" type="button" class="primary">تأكيد الهوية والدخول ←</button>
+        <button id="btnConfirmIdentity" class="primary">تأكيد الهوية والدخول ←</button>
       </div>
     </div>
   </section>
@@ -125,15 +125,15 @@
       <p class="lead" id="mentorBanner"></p>
       <div class="wallet">🪙 <span id="menuCoins">0</span> • 💎 <span id="menuGems">0</span> • ★ <span id="menuBest">0</span></div>
       <div class="btn-row main-actions">
-        <button id="btnStartPlay" type="button" class="primary">▶ أكمل المستوى الحالي</button>
-        <button id="btnOpenIslands" type="button" class="accent">مود الجزر والقصص</button>
+        <button id="btnStartPlay" class="primary">▶ أكمل المستوى الحالي</button>
+        <button id="btnOpenIslands" class="accent">مود الجزر والقصص</button>
       </div>
       <div class="btn-row sub-actions">
-        <button id="btnOpenShop" type="button">المتجر</button>
-        <button id="btnOpenChars" type="button">الجلود والطلائع</button>
-        <button id="btnOpenAchiev" type="button">العلامات والأرشيف</button>
-        <button id="btnOpenStats" type="button">الإحصائيات</button>
-        <button id="btnOpenSettings" type="button">الإعدادات والهوية</button>
+        <button id="btnOpenShop">المتجر</button>
+        <button id="btnOpenChars">الجلود والطلائع</button>
+        <button id="btnOpenAchiev">العلامات والأرشيف</button>
+        <button id="btnOpenStats">الإحصائيات</button>
+        <button id="btnOpenSettings">الإعدادات والهوية</button>
       </div>
     </div>
   </section>
@@ -144,25 +144,25 @@
     <div id="islandsGrid" class="cards"></div>
     <div id="storiesGrid" class="cards"></div>
     <div id="levelsGrid" class="cards"></div>
-    <button type="button" class="back-btn" data-back="screenMenu">← رجوع</button>
+    <button class="back-btn" data-back="screenMenu">← رجوع</button>
   </section>
 
   <section id="screenShop" class="overlay hidden">
     <h2 id="titleShop">متجر الطليعة</h2>
     <div class="wallet">🪙 <span id="shopCoins">0</span> • 💎 <span id="shopGems">0</span></div>
     <div class="tabs">
-      <button type="button" class="tab active" data-shop="upgrades">ترقيات</button>
-      <button type="button" class="tab" data-shop="weapons">أسلحة</button>
-      <button type="button" class="tab" data-shop="abilities">قدرات</button>
+      <button class="tab active" data-shop="upgrades">ترقيات</button>
+      <button class="tab" data-shop="weapons">أسلحة</button>
+      <button class="tab" data-shop="abilities">قدرات</button>
     </div>
     <div id="shopGrid" class="cards"></div>
-    <button type="button" class="back-btn" data-back="screenMenu">← رجوع</button>
+    <button class="back-btn" data-back="screenMenu">← رجوع</button>
   </section>
 
   <section id="screenChars" class="overlay hidden">
     <h2 id="titleChars">الجلود وفئات الطليعة</h2>
     <div id="charsGrid" class="cards"></div>
-    <button type="button" class="back-btn" data-back="screenMenu">← رجوع</button>
+    <button class="back-btn" data-back="screenMenu">← رجوع</button>
   </section>
 
   <section id="screenAchiev" class="overlay hidden">
@@ -170,13 +170,13 @@
     <div id="marksBar" class="marks-row"></div>
     <div id="codexBox" class="list-box"></div>
     <div id="achievGrid" class="cards"></div>
-    <button type="button" class="back-btn" data-back="screenMenu">← رجوع</button>
+    <button class="back-btn" data-back="screenMenu">← رجوع</button>
   </section>
 
   <section id="screenStats" class="overlay hidden">
     <h2 id="titleStats">الإحصائيات والسجل</h2>
     <div id="statsBox" class="list-box"></div>
-    <button type="button" class="back-btn" data-back="screenMenu">← رجوع</button>
+    <button class="back-btn" data-back="screenMenu">← رجوع</button>
   </section>
 
   <section id="screenSettings" class="overlay hidden">
@@ -196,14 +196,14 @@
       <label><span id="lblSfx">المؤثرات</span> <input id="rngSfx" type="range" min="0" max="100" /></label>
       <label><span id="lblVibe">الاهتزاز</span> <input id="rngVibe" type="range" min="0" max="100" /></label>
       <div class="btn-row">
-        <button id="btnCustomizeControls" type="button" class="accent">تخصيص أزرار التحكم (مكان/حجم/شفافية)</button>
-        <button id="btnEditIdentity" type="button">تعديل الاسم والعمر</button>
-        <button id="btnExportSave" type="button">تصدير الحفظ</button>
-        <button id="btnImportSave" type="button">استيراد الحفظ</button>
-        <button id="btnResetSave" type="button" class="danger">تصفير</button>
+        <button id="btnCustomizeControls" class="accent">تخصيص أزرار التحكم (مكان/حجم/شفافية)</button>
+        <button id="btnEditIdentity">تعديل الاسم والعمر</button>
+        <button id="btnExportSave">تصدير الحفظ</button>
+        <button id="btnImportSave">استيراد الحفظ</button>
+        <button id="btnResetSave" class="danger">تصفير</button>
       </div>
     </div>
-    <button type="button" class="back-btn" data-back="screenMenu">← رجوع</button>
+    <button class="back-btn" data-back="screenMenu">← رجوع</button>
   </section>
 
   <section id="screenDialogue" class="overlay hidden">
@@ -213,7 +213,7 @@
       <p class="lead dialogue-text" id="dlgText"></p>
       <div id="dlgChoices" class="choices-col"></div>
       <div class="btn-row">
-        <button id="btnDlgContinue" type="button" class="primary">متابعة / تخطي ←</button>
+        <button id="btnDlgContinue" class="primary">متابعة / تخطي ←</button>
       </div>
     </div>
   </section>
@@ -227,10 +227,10 @@
   <section id="screenPause" class="overlay hidden">
     <h2 id="titlePause">إيقاف مؤقت</h2>
     <div class="btn-row">
-      <button id="btnResume" type="button" class="primary">استئناف</button>
-      <button id="btnPauseEditLayout" type="button" class="accent">تعديل أزرار التحكم</button>
-      <button id="btnRestartPause" type="button">إعادة المستوى الحالي</button>
-      <button id="btnExitToMenu" type="button" class="danger">القائمة الرئيسية</button>
+      <button id="btnResume" class="primary">استئناف</button>
+      <button id="btnPauseEditLayout" class="accent">تعديل أزرار التحكم</button>
+      <button id="btnRestartPause">إعادة المستوى الحالي</button>
+      <button id="btnExitToMenu" class="danger">القائمة الرئيسية</button>
     </div>
   </section>
 
@@ -244,9 +244,9 @@
       <div class="stat-item"><span id="lblOvGain">المكتسبات</span><strong id="ovGain">0</strong></div>
     </div>
     <div class="btn-row">
-      <button id="btnRetryGame" type="button" class="primary">إعادة المستوى الحالي</button>
-      <button id="btnOverIslands" type="button" class="accent">الجزر والمستويات</button>
-      <button id="btnOverMenu" type="button">الرئيسية</button>
+      <button id="btnRetryGame" class="primary">إعادة المستوى الحالي</button>
+      <button id="btnOverIslands" class="accent">الجزر والمستويات</button>
+      <button id="btnOverMenu">الرئيسية</button>
     </div>
   </section>
 </div>
