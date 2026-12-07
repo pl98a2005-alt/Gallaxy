@@ -162,8 +162,9 @@ const State = {
   width: 360,
   height: 640,
   dpr: Math.min(window.devicePixelRatio || 1, 2),
+  zoom: 1.35,
   worldW: 1900,
-  worldH: 1100,
+  worldH: 900,
   time: 0,
   hitstop: 0,
   slowTimer: 0,
@@ -197,10 +198,10 @@ const State = {
 };
 
 function initStars() {
-  State.stars = [0, 1, 2].map(layer => Array.from({ length: 34 }, (_, i) => ({
+  State.stars = [0, 1, 2].map(layer => Array.from({ length: 36 }, (_, i) => ({
     x: ((i * 173 + layer * 89) % 1000) / 1000,
     y: ((i * 251 + layer * 61) % 1000) / 1000,
-    r: 1 + layer * 0.85,
+    r: 1.2 + layer * 0.9,
     sp: 0.15 + layer * 0.22,
     a: 0.3 + layer * 0.22
   })));
@@ -220,13 +221,13 @@ window.addEventListener('resize', resizeCanvas);
 resizeCanvas();
 
 function buildPlatforms() {
-  const groundY = State.worldH - 70;
+  const groundY = State.worldH - 80;
   State.platforms = [
-    { x: 0, y: groundY, w: State.worldW, h: 70, main: true },
-    { x: 260, y: groundY - 140, w: 260, h: 18, main: false },
-    { x: 680, y: groundY - 250, w: 290, h: 18, main: false },
-    { x: 1120, y: groundY - 150, w: 270, h: 18, main: false },
-    { x: 1480, y: groundY - 270, w: 260, h: 18, main: false }
+    { x: 0, y: groundY, w: State.worldW, h: 80, main: true },
+    { x: 240, y: groundY - 125, w: 260, h: 18, main: false },
+    { x: 640, y: groundY - 220, w: 290, h: 18, main: false },
+    { x: 1060, y: groundY - 135, w: 270, h: 18, main: false },
+    { x: 1440, y: groundY - 230, w: 270, h: 18, main: false }
   ];
 }
 
@@ -236,10 +237,10 @@ function createPlayer() {
   const maxHp = ch.hp + u.hp * 20;
   return {
     x: State.worldW * 0.35,
-    y: State.worldH - 120,
+    y: State.worldH - 130,
     vx: 0,
     vy: 0,
-    r: 20,
+    r: 22,
     facing: 1,
     onGround: false,
     jumpsLeft: 2,
@@ -258,7 +259,7 @@ function createPlayer() {
     dashTimer: 0,
     parryWindow: 0,
     invuln: 0,
-    slashRadius: 76,
+    slashRadius: 82,
     slashArc: null,
     color: ch.color,
     accent: ch.accent,
@@ -278,7 +279,7 @@ function spawnParticles(x, y, color, count = 10, speed = 220) {
       x, y,
       vx: Math.cos(a) * sp,
       vy: Math.sin(a) * sp,
-      size: rand(2.5, 6),
+      size: rand(3, 6.5),
       color,
       life: rand(0.25, 0.55),
       maxLife: 0.55
@@ -293,7 +294,7 @@ function triggerDashOrParry() {
 
   let parriedAny = false;
   for (const pr of State.projectiles) {
-    if (pr.fromEnemy && Math.hypot(pr.x - p.x, pr.y - p.y) <= 95) {
+    if (pr.fromEnemy && Math.hypot(pr.x - p.x, pr.y - p.y) <= 100) {
       pr.fromEnemy = false;
       pr.color = '#4ade80';
       pr.vx = -pr.vx * 1.45;
@@ -311,7 +312,7 @@ function triggerDashOrParry() {
     State.hitstop = 0.045;
     State.shake = 10;
     Sound.parry();
-    addPopup(p.x, p.y - 34, 'PARRY!', '#4ade80');
+    addPopup(p.x, p.y - 38, 'PARRY!', '#4ade80');
     spawnParticles(p.x, p.y, '#4ade80', 14, 280);
   }
 
@@ -331,7 +332,7 @@ function triggerAttack() {
 
   if (p.slashCd <= 0) {
     p.slashCd = 0.26;
-    p.slashArc = { x: p.x, y: p.y, dir: p.facing, r: p.slashRadius, life: 0.15 };
+    p.slashArc = { x: p.x, y: p.y, dir: p.facing, r: p.slashRadius, life: 0.16 };
     Sound.slash();
     const meleeDmg = p.baseDmg * p.dmgMult * (State.combo >= 6 ? 1.35 : 1);
     for (const e of State.enemies) {
@@ -353,11 +354,11 @@ function triggerAttack() {
       const offset = w.count === 1 ? 0 : (i - (w.count - 1) / 2) * w.spread;
       const ang = baseAngle + offset;
       State.projectiles.push({
-        x: p.x + p.facing * 24,
-        y: p.y - 2,
+        x: p.x + p.facing * 28,
+        y: p.y - 4,
         vx: Math.cos(ang) * w.speed,
         vy: Math.sin(ang) * w.speed,
-        r: 5.5,
+        r: 6,
         dmg: p.baseDmg * 0.75 * p.dmgMult,
         fromEnemy: false,
         color: p.color,
@@ -385,7 +386,7 @@ function useAbility(id) {
     Sound.explode();
     spawnParticles(p.x, p.y, '#fde047', 26, 360);
     for (const e of [...State.enemies]) {
-      if (Math.hypot(e.x - p.x, e.y - p.y) <= 240) {
+      if (Math.hypot(e.x - p.x, e.y - p.y) <= 250) {
         damageEnemy(e, p.baseDmg * 2.2, (e.x >= p.x ? 1 : -1) * 320);
       }
     }
@@ -417,8 +418,8 @@ function spawnEnemy() {
   const p = State.player;
   if (!p) return;
   const side = Math.random() < 0.5 ? -1 : 1;
-  const x = clamp(p.x + side * rand(320, 620), 60, State.worldW - 60);
-  const y = State.worldH - 120;
+  const x = clamp(p.x + side * rand(280, 520), 70, State.worldW - 70);
+  const y = State.worldH - 130;
   const roll = Math.random();
   const isBossWave = State.wave % 4 === 0 && State.enemies.filter(e => e.kind === 'boss').length === 0 && State.waveKills === 0;
 
@@ -429,12 +430,12 @@ function spawnEnemy() {
 
   const scale = 1 + (State.wave - 1) * 0.22;
   const cfg = kind === 'boss'
-    ? { hp: 260 * scale, r: 34, spd: 155, color: '#ff2a55', dmg: 22 }
+    ? { hp: 260 * scale, r: 36, spd: 155, color: '#ff2a55', dmg: 22 }
     : kind === 'shooter'
-    ? { hp: 48 * scale, r: 18, spd: 120, color: '#e879f9', dmg: 14 }
+    ? { hp: 48 * scale, r: 20, spd: 120, color: '#e879f9', dmg: 14 }
     : kind === 'jumper'
-    ? { hp: 55 * scale, r: 18, spd: 210, color: '#fb923c', dmg: 16 }
-    : { hp: 42 * scale, r: 18, spd: 230 * Math.min(1.5, 1 + State.wave * 0.04), color: '#f43f5e', dmg: 13 };
+    ? { hp: 55 * scale, r: 20, spd: 210, color: '#fb923c', dmg: 16 }
+    : { hp: 42 * scale, r: 20, spd: 230 * Math.min(1.5, 1 + State.wave * 0.04), color: '#f43f5e', dmg: 13 };
 
   State.enemies.push({
     kind,
@@ -456,7 +457,7 @@ function damageEnemy(e, amount, knockX) {
   e.hp -= amount;
   e.hitFlash = 0.09;
   e.vx += knockX;
-  addPopup(e.x, e.y - e.r - 12, Math.round(amount), '#fde047');
+  addPopup(e.x, e.y - e.r - 18, Math.round(amount), '#fde047');
   spawnParticles(e.x, e.y, e.color, 6, 170);
 
   if (e.hp <= 0) {
@@ -572,7 +573,7 @@ function stepSimulation(dt) {
     Sound.play(380, 0.08, 'sine', 0.1, 620);
   }
 
-  p.x = clamp(p.x + p.vx * dt, p.r + 14, State.worldW - p.r - 14);
+  p.x = clamp(p.x + p.vx * dt, p.r + 16, State.worldW - p.r - 16);
   const prevY = p.y;
   p.y += p.vy * dt;
   p.onGround = false;
@@ -589,9 +590,9 @@ function stepSimulation(dt) {
 
   const enemyDt = State.slowTimer > 0 ? dt * 0.42 : dt;
   State.spawnTimer -= enemyDt;
-  if (State.spawnTimer <= 0 && State.enemies.length < 7 + Math.min(8, State.wave)) {
+  if (State.spawnTimer <= 0 && State.enemies.length < 6 + Math.min(6, State.wave)) {
     spawnEnemy();
-    State.spawnTimer = Math.max(0.65, 1.8 - State.wave * 0.08);
+    State.spawnTimer = Math.max(0.75, 1.9 - State.wave * 0.08);
   }
 
   for (const e of State.enemies) {
@@ -623,7 +624,7 @@ function stepSimulation(dt) {
             x: e.x, y: e.y,
             vx: Math.cos(ang) * 330,
             vy: Math.sin(ang) * 330,
-            r: 6,
+            r: 6.5,
             dmg: e.dmg,
             fromEnemy: true,
             color: '#f472b6',
@@ -642,9 +643,9 @@ function stepSimulation(dt) {
     }
 
     e.vy += 1650 * enemyDt;
-    e.x = clamp(e.x + e.vx * enemyDt, e.r + 14, State.worldW - e.r - 14);
-    e.y = Math.min(State.worldH - 70 - e.r, e.y + e.vy * enemyDt);
-    if (e.y >= State.worldH - 70 - e.r) e.vy = 0;
+    e.x = clamp(e.x + e.vx * enemyDt, e.r + 16, State.worldW - e.r - 16);
+    e.y = Math.min(State.worldH - 80 - e.r, e.y + e.vy * enemyDt);
+    if (e.y >= State.worldH - 80 - e.r) e.vy = 0;
 
     if (Math.hypot(e.x - p.x, e.y - p.y) < e.r + p.r) {
       damagePlayer(e.dmg);
@@ -684,11 +685,11 @@ function stepSimulation(dt) {
 
   State.pickups = State.pickups.filter(pk => {
     pk.vy += 900 * dt;
-    pk.y = Math.min(State.worldH - 82, pk.y + pk.vy * dt);
+    pk.y = Math.min(State.worldH - 92, pk.y + pk.vy * dt);
     pk.life -= dt;
-    if (Math.hypot(pk.x - p.x, pk.y - p.y) < p.r + 16) {
-      if (pk.kind === 'coin') { State.runCoins += 10; addPopup(p.x, p.y - 28, '+10 🪙', '#fde047'); }
-      else { p.hp = Math.min(p.maxHp, p.hp + 25); addPopup(p.x, p.y - 28, '+25 ❤', '#4ade80'); }
+    if (Math.hypot(pk.x - p.x, pk.y - p.y) < p.r + 18) {
+      if (pk.kind === 'coin') { State.runCoins += 10; addPopup(p.x, p.y - 30, '+10 🪙', '#fde047'); }
+      else { p.hp = Math.min(p.maxHp, p.hp + 25); addPopup(p.x, p.y - 30, '+25 ❤', '#4ade80'); }
       Sound.pickup();
       return false;
     }
@@ -696,13 +697,15 @@ function stepSimulation(dt) {
   });
 
   State.popups = State.popups.filter(pop => {
-    pop.y -= 36 * dt;
+    pop.y -= 38 * dt;
     pop.life -= dt;
     return pop.life > 0;
   });
 
-  const targetCamX = clamp(p.x - State.width * 0.45, 0, Math.max(0, State.worldW - State.width));
-  const targetCamY = clamp(p.y - State.height * 0.58, 0, Math.max(0, State.worldH - State.height));
+  const viewW = State.width / State.zoom;
+  const viewH = State.height / State.zoom;
+  const targetCamX = clamp(p.x - viewW * 0.45, 0, Math.max(0, State.worldW - viewW));
+  const targetCamY = clamp(p.y - viewH * 0.65, 0, Math.max(0, State.worldH - viewH));
   State.camX = lerp(State.camX, targetCamX, Math.min(1, dt * 8));
   State.camY = lerp(State.camY, targetCamY, Math.min(1, dt * 8));
   State.shake = Math.max(0, State.shake - dt * 35);
@@ -727,134 +730,150 @@ function stepSimulation(dt) {
   }
 }
 
-// ===== ARTICULATED CHARACTER RENDERING (NO PLAIN BOXES/CIRCLES) =====
+// ===== FULL ANATOMICAL / HUMANOID-RIGGED CHARACTERS (HEAD, TORSO, TWO ARMS, TWO LEGS) =====
 function drawVanguard(p) {
   const moving = Math.abs(p.vx) > 22;
-  const stride = moving ? Math.sin(State.time * 18) * 10 : Math.sin(State.time * 4) * 1.5;
-  const liftAir = !p.onGround ? clamp(p.vy * -0.012, -8, 6) : 0;
-  const lean = clamp(p.vx * 0.00055, -0.22, 0.22);
-  const slashSwing = p.slashArc ? (1 - p.slashArc.life / 0.15) * 1.35 : 0;
+  const runCycle = State.time * 18;
+  const hipSwing = moving ? Math.sin(runCycle) * 14 : Math.sin(State.time * 3.5) * 1.5;
+  const kneeSwing = moving ? Math.max(-6, Math.cos(runCycle) * 12) : 2;
+  const liftAir = !p.onGround ? clamp(p.vy * -0.014, -10, 8) : 0;
+  const lean = clamp(p.vx * 0.0006, -0.24, 0.24);
+  const slashSwing = p.slashArc ? (1 - p.slashArc.life / 0.16) * 1.55 : 0;
 
   ctx.save();
   ctx.translate(p.x, p.y + 4);
   if (p.invuln > 0 && Math.floor(State.time * 24) % 2 === 0) ctx.globalAlpha = 0.5;
 
-  // ظل أرضي متدرج تحت الشخصية
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+  // ظل واضح تحت القدمين
+  ctx.fillStyle = 'rgba(0,0,0,0.4)';
   ctx.beginPath();
-  ctx.ellipse(0, 18, 17, 5, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, 22, 22, 6, 0, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.rotate(lean);
   ctx.scale(p.facing, 1);
 
-  // وشاح / شعلة دفع خلفية منسابة
-  const trailLen = p.dashTimer > 0 ? 38 : (moving ? 22 : 12) + Math.sin(State.time * 24) * 4;
+  // وشاح / شعلة دفع خلفية
+  const trailLen = p.dashTimer > 0 ? 44 : (moving ? 26 : 14) + Math.sin(State.time * 22) * 4;
   ctx.strokeStyle = p.dashTimer > 0 ? '#fde047' : p.accent;
-  ctx.lineWidth = 4;
+  ctx.lineWidth = 4.5;
   ctx.lineCap = 'round';
   ctx.beginPath();
-  ctx.moveTo(-10, -8);
-  ctx.quadraticCurveTo(-18, -12 - Math.sin(State.time * 14) * 4, -12 - trailLen, -6 + Math.cos(State.time * 16) * 5);
+  ctx.moveTo(-11, -10);
+  ctx.quadraticCurveTo(-22, -16 - Math.sin(State.time * 14) * 5, -14 - trailLen, -6 + Math.cos(State.time * 16) * 6);
   ctx.stroke();
 
-  // الساق الخلفية (مفصل فخذ + ركبة + قدم)
-  ctx.strokeStyle = '#64748b';
+  // الساق الخلفية (فخذ + ركبة + ساق + حذاء)
+  const bHipX = -4, bHipY = 7;
+  const bKneeX = bHipX - hipSwing * 0.65, bKneeY = bHipY + 8 + liftAir * 0.4;
+  const bFootX = bKneeX - hipSwing * 0.55 - kneeSwing * 0.25, bFootY = 21 + liftAir;
+  ctx.strokeStyle = '#475569';
+  ctx.lineWidth = 6.5;
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.moveTo(bHipX, bHipY);
+  ctx.lineTo(bKneeX, bKneeY);
+  ctx.lineTo(bFootX, bFootY);
+  ctx.stroke();
+  ctx.fillStyle = '#64748b';
+  ctx.fillRect(bFootX - 3, bFootY - 2, 11, 5);
+
+  // الذراع الخلفية (كتف + كوع + يد)
+  const bShX = -4, bShY = -8;
+  const bElbX = bShX + hipSwing * 0.45, bElbY = bShY + 7;
+  const bHandX = bElbX + hipSwing * 0.35, bHandY = bElbY + 6;
+  ctx.strokeStyle = '#334155';
   ctx.lineWidth = 5;
   ctx.beginPath();
-  ctx.moveTo(-4, 6);
-  ctx.lineTo(-4 - stride * 0.7, 13 + liftAir * 0.5);
-  ctx.lineTo(-6 - stride, 19 + liftAir);
-  ctx.stroke();
-
-  // الساق الأمامية
-  ctx.strokeStyle = '#cbd5e1';
-  ctx.lineWidth = 5.5;
-  ctx.beginPath();
-  ctx.moveTo(4, 6);
-  ctx.lineTo(4 + stride * 0.7, 13 + liftAir * 0.4);
-  ctx.lineTo(6 + stride, 19 + liftAir);
+  ctx.moveTo(bShX, bShY);
+  ctx.lineTo(bElbX, bElbY);
+  ctx.lineTo(bHandX, bHandY);
   ctx.stroke();
 
   // الجذع المدرّع
   ctx.fillStyle = '#0f172a';
   ctx.strokeStyle = p.color;
-  ctx.lineWidth = 2.2;
+  ctx.lineWidth = 2.4;
   ctx.beginPath();
-  ctx.moveTo(-11, -9);
-  ctx.lineTo(11, -9);
-  ctx.lineTo(8, 8);
-  ctx.lineTo(-8, 8);
+  ctx.moveTo(-12, -11);
+  ctx.lineTo(12, -11);
+  ctx.lineTo(9, 8);
+  ctx.lineTo(-9, 8);
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
 
-  // شارة طاقة في الصدر
+  // حزام ونواة طاقة على الصدر
   ctx.fillStyle = p.color;
   ctx.beginPath();
-  ctx.moveTo(1, -5);
-  ctx.lineTo(7, -1);
-  ctx.lineTo(1, 3);
-  ctx.lineTo(-3, -1);
+  ctx.moveTo(2, -6);
+  ctx.lineTo(8, -1.5);
+  ctx.lineTo(2, 3);
+  ctx.lineTo(-3, -1.5);
   ctx.closePath();
   ctx.fill();
 
-  // جناح كتف خلفي
-  ctx.fillStyle = p.accent;
+  // الساق الأمامية (فخذ + ركبة + ساق + حذاء)
+  const fHipX = 4, fHipY = 7;
+  const fKneeX = fHipX + hipSwing * 0.65, fKneeY = fHipY + 8 + liftAir * 0.4;
+  const fFootX = fKneeX + hipSwing * 0.55, fFootY = 21 + liftAir;
+  ctx.strokeStyle = '#cbd5e1';
+  ctx.lineWidth = 7;
   ctx.beginPath();
-  ctx.moveTo(-7, -8);
-  ctx.lineTo(-22, -20);
-  ctx.lineTo(-12, -2);
-  ctx.closePath();
-  ctx.fill();
+  ctx.moveTo(fHipX, fHipY);
+  ctx.lineTo(fKneeX, fKneeY);
+  ctx.lineTo(fFootX, fFootY);
+  ctx.stroke();
+  ctx.fillStyle = p.color;
+  ctx.fillRect(fFootX - 3, fFootY - 2, 12, 5);
 
-  // الرأس والخوذة وقناع الرؤية
+  // الرأس والخوذة وقناع العين
   ctx.fillStyle = '#e2f8ff';
   ctx.strokeStyle = p.color;
-  ctx.lineWidth = 1.8;
+  ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(-9, -11);
-  ctx.quadraticCurveTo(0, -27, 11, -18);
-  ctx.lineTo(10, -10);
+  ctx.moveTo(-10, -13);
+  ctx.quadraticCurveTo(0, -30, 12, -20);
+  ctx.lineTo(11, -12);
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
 
-  // قناع الرؤية المضيء
   ctx.fillStyle = '#071226';
   ctx.beginPath();
-  ctx.moveTo(1, -20);
-  ctx.lineTo(12, -18);
-  ctx.lineTo(10, -13);
-  ctx.lineTo(2, -13);
+  ctx.moveTo(1, -22);
+  ctx.lineTo(13, -20);
+  ctx.lineTo(11, -14);
+  ctx.lineTo(2, -14);
   ctx.closePath();
   ctx.fill();
 
   ctx.fillStyle = p.color;
-  ctx.fillRect(4, -17.5, 6, 2.5);
+  ctx.fillRect(4, -19.5, 7, 3);
 
   // الذراع الأمامية + السلاح / النصل الضوئي
   ctx.save();
-  ctx.translate(3, -4);
-  ctx.rotate(-0.45 + slashSwing);
+  ctx.translate(3, -6);
+  ctx.rotate(-0.4 + slashSwing);
 
   ctx.strokeStyle = '#e2e8f0';
-  ctx.lineWidth = 4;
+  ctx.lineWidth = 5.5;
   ctx.beginPath();
   ctx.moveTo(0, 0);
-  ctx.lineTo(11, 2);
+  ctx.lineTo(12, 2);
+  ctx.lineTo(18, 0);
   ctx.stroke();
 
-  // قبضة السلاح والنصل الضوئي
-  ctx.fillStyle = '#334155';
-  ctx.fillRect(10, -1, 7, 5);
+  // قبضة السلاح والنصل الضوئي الواضح
+  ctx.fillStyle = '#1e293b';
+  ctx.fillRect(16, -2.5, 8, 5);
 
   ctx.fillStyle = p.slashArc ? '#fde047' : p.color;
   ctx.beginPath();
-  ctx.moveTo(17, 1.5);
-  ctx.lineTo(36, -2.5);
-  ctx.lineTo(42, 1.5);
-  ctx.lineTo(36, 5.5);
+  ctx.moveTo(24, 0);
+  ctx.lineTo(44, -4);
+  ctx.lineTo(50, 0);
+  ctx.lineTo(44, 4);
   ctx.closePath();
   ctx.fill();
 
@@ -863,10 +882,10 @@ function drawVanguard(p) {
 
   if (State.shieldTimer > 0) {
     ctx.save();
-    ctx.strokeStyle = 'rgba(56,248,255,0.8)';
-    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = 'rgba(56,248,255,0.85)';
+    ctx.lineWidth = 2.8;
     ctx.beginPath();
-    ctx.arc(p.x, p.y, p.r + 12, 0, Math.PI * 2);
+    ctx.arc(p.x, p.y, p.r + 14, 0, Math.PI * 2);
     ctx.stroke();
     ctx.restore();
   }
@@ -874,117 +893,143 @@ function drawVanguard(p) {
 
 function drawEnemy(e) {
   const dir = State.player && State.player.x < e.x ? -1 : 1;
-  const step = Math.sin(State.time * 14 + e.x * 0.02) * 6;
+  const step = Math.sin(State.time * 15 + e.x * 0.02) * 10;
   const bodyCol = e.hitFlash > 0 ? '#ffffff' : e.color;
+  const s = e.kind === 'boss' ? 1.35 : 1;
 
   ctx.save();
-  ctx.translate(e.x, e.y + 3);
+  ctx.translate(e.x, e.y + 4);
 
-  // ظل أسفل العدو
-  ctx.fillStyle = 'rgba(0,0,0,0.32)';
+  ctx.fillStyle = 'rgba(0,0,0,0.38)';
   ctx.beginPath();
-  ctx.ellipse(0, e.r + 2, e.r * 0.85, 4, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, e.r + 3, e.r * 0.9, 5, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // إنذار بصري واضح قبل الهجوم
   if (e.state === 'windup') {
     ctx.strokeStyle = '#fde047';
-    ctx.lineWidth = 2.5;
+    ctx.lineWidth = 2.8;
     ctx.beginPath();
-    ctx.arc(0, 0, e.r + 10 + Math.sin(State.time * 36) * 2.5, 0, Math.PI * 2);
+    ctx.arc(0, 0, e.r + 12 + Math.sin(State.time * 36) * 2.5, 0, Math.PI * 2);
     ctx.stroke();
   }
 
   ctx.scale(dir, 1);
 
   if (e.kind === 'shooter') {
-    // طائرة/درون قناص بأجنحة وفوهة إطلاق
+    // قناص بأرجل وأجنحة وذراع تصويب أمامية
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 4.5 * s;
+    ctx.beginPath();
+    ctx.moveTo(-4 * s, 7 * s);
+    ctx.lineTo(-6 * s - step * 0.4, (e.r + 2) * s);
+    ctx.moveTo(4 * s, 7 * s);
+    ctx.lineTo(6 * s + step * 0.4, (e.r + 2) * s);
+    ctx.stroke();
+
     ctx.fillStyle = bodyCol;
     ctx.beginPath();
-    ctx.moveTo(-16, -4);
-    ctx.lineTo(18, 0);
-    ctx.lineTo(-12, 9);
-    ctx.lineTo(-8, 0);
+    ctx.moveTo(-11 * s, -10 * s);
+    ctx.lineTo(10 * s, -10 * s);
+    ctx.lineTo(8 * s, 8 * s);
+    ctx.lineTo(-9 * s, 8 * s);
     ctx.closePath();
     ctx.fill();
 
-    ctx.fillStyle = '#1e1b4b';
+    ctx.fillStyle = '#e2e8f0';
     ctx.beginPath();
-    ctx.moveTo(-4, -2);
-    ctx.lineTo(-14, -18);
-    ctx.lineTo(4, -2);
-    ctx.closePath();
+    ctx.arc(0, -16 * s, 7.5 * s, 0, Math.PI * 2);
     ctx.fill();
+
+    // ذراع التصويب والمدفع
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 4.5 * s;
+    ctx.beginPath();
+    ctx.moveTo(2 * s, -4 * s);
+    ctx.lineTo(15 * s, -3 * s);
+    ctx.stroke();
 
     ctx.fillStyle = e.state === 'windup' ? '#fde047' : '#fef08a';
     ctx.beginPath();
-    ctx.arc(16, 0, e.state === 'windup' ? 5 : 3, 0, Math.PI * 2);
+    ctx.arc(18 * s, -3 * s, (e.state === 'windup' ? 5.5 : 3.5) * s, 0, Math.PI * 2);
     ctx.fill();
-  } else if (e.kind === 'jumper') {
-    // هيكل انقضاضي بأطراف خلفية طويلة
-    ctx.strokeStyle = bodyCol;
-    ctx.lineWidth = 3.5;
+  } else {
+    // مهاجم / قافز / زعيم بأرجل مفصلية، جذع، رأس، وذراعين
+    const legLift = e.kind === 'jumper' && !e.onGround ? -6 : 0;
+
+    // رجل خلفية
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 5 * s;
     ctx.beginPath();
-    ctx.moveTo(-4, 4);
-    ctx.lineTo(-15, 12 + step * 0.4);
-    ctx.lineTo(-9, e.r + 2);
+    ctx.moveTo(-4 * s, 7 * s);
+    ctx.lineTo(-6 * s - step * 0.6, 15 * s + legLift);
+    ctx.lineTo(-8 * s - step, (e.r + 2) * s + legLift);
     ctx.stroke();
 
+    // ذراع خلفية
+    ctx.strokeStyle = '#475569';
+    ctx.lineWidth = 4.5 * s;
+    ctx.beginPath();
+    ctx.moveTo(-3 * s, -6 * s);
+    ctx.lineTo(-8 * s + step * 0.5, 4 * s);
+    ctx.stroke();
+
+    // الجذع
     ctx.fillStyle = bodyCol;
     ctx.beginPath();
-    ctx.moveTo(-14, 4);
-    ctx.lineTo(2, -18);
-    ctx.lineTo(15, 6);
-    ctx.lineTo(-4, 10);
+    ctx.moveTo(-12 * s, -11 * s);
+    ctx.lineTo(12 * s, -11 * s);
+    ctx.lineTo(9 * s, 8 * s);
+    ctx.lineTo(-9 * s, 8 * s);
     ctx.closePath();
+    ctx.fill();
+
+    // رجل أمامية
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.lineWidth = 5.5 * s;
+    ctx.beginPath();
+    ctx.moveTo(4 * s, 7 * s);
+    ctx.lineTo(6 * s + step * 0.6, 15 * s + legLift);
+    ctx.lineTo(8 * s + step, (e.r + 2) * s + legLift);
+    ctx.stroke();
+
+    // الرأس
+    ctx.fillStyle = '#f8fafc';
+    ctx.beginPath();
+    ctx.arc(1 * s, -17 * s, 8 * s, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.fillStyle = '#090d1e';
-    ctx.fillRect(3, -7, 7, 4);
-  } else {
-    // مهاجم مندفع أو زعيم بأرجل ومخالب/أذرع
-    const s = e.kind === 'boss' ? 1.25 : 1;
-    ctx.strokeStyle = bodyCol;
-    ctx.lineWidth = 4 * s;
+    ctx.fillRect(3 * s, -19 * s, 7 * s, 4 * s);
+    ctx.fillStyle = e.state === 'windup' ? '#fde047' : bodyCol;
+    ctx.fillRect(5 * s, -18 * s, 4 * s, 2 * s);
+
+    // ذراع أمامية + شفرة هجومية
+    const armAngle = e.state === 'windup' ? -0.95 : -0.15;
+    ctx.save();
+    ctx.translate(3 * s, -5 * s);
+    ctx.rotate(armAngle);
+    ctx.strokeStyle = '#f1f5f9';
+    ctx.lineWidth = 4.5 * s;
     ctx.beginPath();
-    ctx.moveTo(-5 * s, 6 * s);
-    ctx.lineTo(-8 * s - step, e.r + 2);
-    ctx.moveTo(5 * s, 6 * s);
-    ctx.lineTo(8 * s + step, e.r + 2);
+    ctx.moveTo(0, 0);
+    ctx.lineTo(13 * s, 0);
     ctx.stroke();
 
-    // الهيكل والكتف
-    ctx.fillStyle = bodyCol;
-    ctx.beginPath();
-    ctx.moveTo(-13 * s, -12 * s);
-    ctx.lineTo(12 * s, -10 * s);
-    ctx.lineTo(15 * s, 6 * s);
-    ctx.lineTo(-11 * s, 8 * s);
-    ctx.closePath();
-    ctx.fill();
-
-    // شفرة/مخلب أمامي يرتفع وقت الاستعداد
-    const bladeLift = e.state === 'windup' ? -14 : 2;
     ctx.strokeStyle = e.state === 'windup' ? '#fde047' : '#fff1f2';
     ctx.lineWidth = 3 * s;
     ctx.beginPath();
-    ctx.moveTo(8 * s, 0);
-    ctx.lineTo(22 * s, bladeLift * s);
+    ctx.moveTo(13 * s, 0);
+    ctx.lineTo(25 * s, -4 * s);
     ctx.stroke();
-
-    // عين مضيئة
-    ctx.fillStyle = '#090d1e';
-    ctx.fillRect(3 * s, -6 * s, 8 * s, 5 * s);
-    ctx.fillStyle = e.state === 'windup' ? '#fde047' : '#ffffff';
-    ctx.fillRect(5 * s, -4.5 * s, 4 * s, 2 * s);
+    ctx.restore();
   }
 
-  // شريط صحة مصغر أعلى الشخصية
+  // شريط صحة أعلى العدو
   const bw = e.r * 1.9;
   ctx.fillStyle = 'rgba(0,0,0,0.65)';
-  ctx.fillRect(-bw / 2, -e.r - 16, bw, 4);
+  ctx.fillRect(-bw / 2, -e.r - 22, bw, 4.5);
   ctx.fillStyle = e.kind === 'boss' ? '#facc15' : '#ff4d6d';
-  ctx.fillRect(-bw / 2, -e.r - 16, bw * clamp(e.hp / e.maxHp, 0, 1), 4);
+  ctx.fillRect(-bw / 2, -e.r - 22, bw * clamp(e.hp / e.maxHp, 0, 1), 4.5);
   ctx.restore();
 }
 
@@ -1010,13 +1055,21 @@ function renderFrame() {
   ctx.save();
   const shX = State.shake > 0 ? rand(-State.shake, State.shake) : 0;
   const shY = State.shake > 0 ? rand(-State.shake, State.shake) : 0;
+  ctx.scale(State.zoom, State.zoom);
   ctx.translate(-State.camX + shX, -State.camY + shY);
+
+  // هياكل خلفية في الساحة لإعطاء عمق واضح
+  ctx.fillStyle = 'rgba(30, 48, 95, 0.35)';
+  for (let gx = 180; gx < State.worldW; gx += 380) {
+    ctx.fillRect(gx, State.worldH - 250, 26, 170);
+    ctx.fillRect(gx - 28, State.worldH - 250, 82, 12);
+  }
 
   for (const pl of State.platforms) {
     ctx.fillStyle = pl.main ? '#132042' : '#1b2c59';
     ctx.fillRect(pl.x, pl.y, pl.w, pl.h);
     ctx.fillStyle = '#38f8ff';
-    ctx.fillRect(pl.x, pl.y, pl.w, 3);
+    ctx.fillRect(pl.x, pl.y, pl.w, 3.5);
   }
 
   for (const pk of State.pickups) {
@@ -1024,10 +1077,10 @@ function renderFrame() {
     ctx.translate(pk.x, pk.y);
     ctx.fillStyle = pk.kind === 'coin' ? '#fde047' : '#4ade80';
     ctx.beginPath();
-    ctx.moveTo(0, -8);
-    ctx.lineTo(8, 0);
-    ctx.lineTo(0, 8);
-    ctx.lineTo(-8, 0);
+    ctx.moveTo(0, -9);
+    ctx.lineTo(9, 0);
+    ctx.lineTo(0, 9);
+    ctx.lineTo(-9, 0);
     ctx.closePath();
     ctx.fill();
     ctx.restore();
@@ -1041,7 +1094,7 @@ function renderFrame() {
     if (arc) {
       ctx.save();
       ctx.strokeStyle = 'rgba(56,248,255,0.9)';
-      ctx.lineWidth = 4;
+      ctx.lineWidth = 4.5;
       ctx.beginPath();
       const base = arc.dir > 0 ? -0.75 : Math.PI - 0.75;
       ctx.arc(arc.x, arc.y, arc.r, base, base + 1.5);
@@ -1064,7 +1117,7 @@ function renderFrame() {
   }
   ctx.globalAlpha = 1;
 
-  ctx.font = 'bold 13px sans-serif';
+  ctx.font = 'bold 14px sans-serif';
   ctx.textAlign = 'center';
   for (const pop of State.popups) {
     ctx.globalAlpha = clamp(pop.life / 0.75, 0, 1);
