@@ -524,8 +524,12 @@ const Save = {
     try { localStorage.setItem('nebula_vanguard_save_v5', JSON.stringify(this.data)); } catch (_) {}
   },
   reset() {
-    localStorage.removeItem('nebula_vanguard_save_v5');
-    location.reload();
+    try { localStorage.removeItem('nebula_vanguard_save_v5'); } catch (_) {}
+    Save.data = structuredClone ? structuredClone(DEFAULT_SAVE) : JSON.parse(JSON.stringify(DEFAULT_SAVE));
+    setGameplayHudVisible(false);
+    refreshMenu();
+    showOverlay('screenOnboarding');
+    toast('تم التصفير');
   }
 };
 Save.load();
