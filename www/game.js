@@ -4,9 +4,7 @@
 const $ = id => document.getElementById(id);
 const canvas = $('gameCanvas');
 const ctx = canvas.getContext('2d');
-
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const lerp = (a, b, t) => a + (b - a) * t;
 const rand = (a, b) => a + Math.random() * (b - a);
 
 function toast(msg) {
@@ -15,14 +13,7 @@ function toast(msg) {
   t.textContent = msg;
   t.classList.add('show');
   clearTimeout(toast._tm);
-  toast._tm = setTimeout(() => t.classList.remove('show'), 2400);
-}
-
-function hideToast() {
-  const t = $('toast');
-  if (!t) return;
-  t.classList.remove('show');
-  clearTimeout(toast._tm);
+  toast._tm = setTimeout(() => t.classList.remove('show'), 2200);
 }
 
 function showOverlay(id) {
@@ -36,97 +27,6 @@ function showOverlay(id) {
   }
 }
 
-const LANG_UI = {
-  SOUTH_IRAQI: {
-    dir: 'rtl', lang: 'ar',
-    continueStage: stg => stg > 1 ? `▶ أكمل المستوى ${stg}` : '▶ ابدأ الجولة',
-    islandsBtn: 'مود الجزر والقصص',
-    shopBtn: 'المتجر', charsBtn: 'الجلود والطلائع', achievBtn: 'العلامات والأرشيف', statsBtn: 'الإحصائيات', settingsBtn: 'الإعدادات والهوية',
-    islandsTitle: 'مود الجزر • سكانها وقصصها',
-    islandsLead: 'اختر الجزيرة، ثم القصة (3 قصص بكل جزيرة)، ثم المستوى (9 مستويات للمبتدئ: 3×3).',
-    shopTitle: 'متجر الطليعة', charsTitle: 'الجلود وفئات الطليعة', achievTitle: 'العلامات والأرشيف', statsTitle: 'الإحصائيات والسجل',
-    settingsTitle: 'الإعدادات والهوية والبيانات', langLbl: 'اللغة', musicLbl: 'الموسيقى / اللحن', sfxLbl: 'المؤثرات', vibeLbl: 'الاهتزاز',
-    levelupTitle: 'ترقية فورية', levelupLead: 'اختر ميزة أو تآزراً إضافياً لهذه الجولة',
-    pauseTitle: 'إيقاف مؤقت', resumeBtn: 'استئناف', restartBtn: 'إعادة المستوى الحالي', exitBtn: 'القائمة الرئيسية',
-    overTitle: 'سقطت الطليعة', retryBtn: 'إعادة المستوى الحالي', overIslandsBtn: 'الجزر والمستويات', overMenuBtn: 'الرئيسية',
-    dlgContinue: 'متابعة / تخطي ←', backBtn: '← رجوع',
-    hpLbl: '❤ دم', enLbl: '⚡ طاقة', lvLbl: 'مستوى', comboLbl: 'كومبو',
-    ovScoreLbl: 'النتيجة', ovWaveLbl: 'المستوى / الجولة', ovKillsLbl: 'القتلات', ovGainLbl: 'المكتسبات'
-  },
-  MIX_ALL: {
-    dir: 'rtl', lang: 'ar',
-    continueStage: stg => stg > 1 ? `▶ Continue LEVEL ${stg}` : '▶ ابدأ RUN',
-    islandsBtn: 'ISLANDS & LORE',
-    shopBtn: 'المتجر • SHOP', charsBtn: 'الجلود • SKINS', achievBtn: 'MARKS & CODEX', statsBtn: 'الإحصائيات • STATS', settingsBtn: 'الضبط والهوية',
-    islandsTitle: 'ISLANDS MODE • سكان الجزر وقصصها',
-    islandsLead: 'اختر الجزيرة والقصة والمستوى — كل جزيرة 3 قصص وكل قصة 3 مستويات للمبتدئ.',
-    shopTitle: 'متجر الطليعة • ARMORY', charsTitle: 'الجلود وفئات الطليعة', achievTitle: 'العلامات والأرشيف • CODEX', statsTitle: 'الإحصائيات • STATS',
-    settingsTitle: 'الإعدادات والهوية • SETTINGS', langLbl: 'اللغة • LANG', musicLbl: 'الموسيقى / اللحن', sfxLbl: 'المؤثرات', vibeLbl: 'الاهتزاز',
-    levelupTitle: 'ترقية فورية • SYNERGY', levelupLead: 'اختر ميزة أو تآزراً إضافياً لهذه الجولة',
-    pauseTitle: 'إيقاف مؤقت • PAUSED', resumeBtn: 'استئناف • RESUME', restartBtn: 'إعادة المستوى', exitBtn: 'القائمة الرئيسية',
-    overTitle: 'سقطت الطليعة • RUN ENDED', retryBtn: 'إعادة المستوى', overIslandsBtn: 'الجزر • ISLANDS', overMenuBtn: 'الرئيسية',
-    dlgContinue: 'متابعة / NEXT →', backBtn: '← رجوع • BACK',
-    hpLbl: '❤ دم', enLbl: '⚡ طاقة', lvLbl: 'LV', comboLbl: 'COMBO',
-    ovScoreLbl: 'النتيجة', ovWaveLbl: 'المستوى / الجولة', ovKillsLbl: 'القتلات', ovGainLbl: 'المكتسبات'
-  },
-  MSA: {
-    dir: 'rtl', lang: 'ar',
-    continueStage: stg => stg > 1 ? `▶ متابعة المستوى ${stg}` : '▶ بدء الجولة',
-    islandsBtn: 'طور الجزر والقصص',
-    shopBtn: 'المتجر', charsBtn: 'الجلود والطلائع', achievBtn: 'العلامات والأرشيف', statsBtn: 'الإحصائيات', settingsBtn: 'الإعدادات والهوية',
-    islandsTitle: 'طور الجزر • سكانها وقصصها',
-    islandsLead: 'اختر الجزيرة ثم القصة ثم المستوى؛ ثلاث قصص لكل جزيرة وثلاثة مستويات للمبتدئ.',
-    shopTitle: 'متجر العتاد والترقيات', charsTitle: 'الجلود وفئات الطليعة', achievTitle: 'العلامات والأرشيف', statsTitle: 'الإحصائيات التفصيلية',
-    settingsTitle: 'الإعدادات والهوية والبيانات', langLbl: 'اللغة', musicLbl: 'الموسيقى / اللحن', sfxLbl: 'المؤثرات', vibeLbl: 'الاهتزاز',
-    levelupTitle: 'ترقية فورية', levelupLead: 'اختر ميزة أو تآزراً قتالياً لهذه الجولة',
-    pauseTitle: 'إيقاف مؤقت', resumeBtn: 'استئناف', restartBtn: 'إعادة المستوى الحالي', exitBtn: 'القائمة الرئيسية',
-    overTitle: 'سقطت الطليعة', retryBtn: 'إعادة المستوى الحالي', overIslandsBtn: 'الجزر والمستويات', overMenuBtn: 'الرئيسية',
-    dlgContinue: 'متابعة ←', backBtn: '← رجوع',
-    hpLbl: '❤ الصحة', enLbl: '⚡ الطاقة', lvLbl: 'مستوى', comboLbl: 'التتابع',
-    ovScoreLbl: 'النقاط', ovWaveLbl: 'المستوى / الموجة', ovKillsLbl: 'الانتصارات', ovGainLbl: 'الغنائم'
-  },
-  GULF: {
-    dir: 'rtl', lang: 'ar',
-    continueStage: stg => stg > 1 ? `▶ كمل المستوى ${stg}` : '▶ ابدأ اللعب',
-    islandsBtn: 'الجزر والقصص',
-    shopBtn: 'المتجر', charsBtn: 'الجلود والطلائع', achievBtn: 'العلامات والأرشيف', statsBtn: 'الإحصائيات', settingsBtn: 'الإعدادات والهوية',
-    islandsTitle: 'مود الجزر • سكانها وقصصها',
-    islandsLead: 'اختر الجزيرة والقصة والمستوى وخلك صامل؛ تقدمك محفوظ وما يرجع من الصفر.',
-    shopTitle: 'متجر الطليعة', charsTitle: 'الجلود والطلائع', achievTitle: 'العلامات والأرشيف', statsTitle: 'الإحصائيات',
-    settingsTitle: 'الإعدادات والهوية والبيانات', langLbl: 'اللغة', musicLbl: 'الموسيقى / اللحن', sfxLbl: 'المؤثرات', vibeLbl: 'الاهتزاز',
-    levelupTitle: 'ترقية سريعة', levelupLead: 'اختر ميزة أو تآزر يشد حيلك هالجولة',
-    pauseTitle: 'توقف مؤقت', resumeBtn: 'كمل اللعب', restartBtn: 'إعادة المستوى', exitBtn: 'الرئيسية',
-    overTitle: 'طاحت الطليعة', retryBtn: 'إعادة المستوى', overIslandsBtn: 'الجزر والمستويات', overMenuBtn: 'الرئيسية',
-    dlgContinue: 'كمل ←', backBtn: '← رجوع',
-    hpLbl: '❤ صحة', enLbl: '⚡ طاقة', lvLbl: 'مستوى', comboLbl: 'كومبو',
-    ovScoreLbl: 'النتيجة', ovWaveLbl: 'المستوى / الجولة', ovKillsLbl: 'القتلات', ovGainLbl: 'المكتسبات'
-  },
-  EN: {
-    dir: 'ltr', lang: 'en',
-    continueStage: stg => stg > 1 ? `▶ Continue LEVEL ${stg}` : '▶ Start RUN',
-    islandsBtn: 'Islands & Lore',
-    shopBtn: 'Shop', charsBtn: 'Skins & Vanguards', achievBtn: 'Marks & Codex', statsBtn: 'Stats', settingsBtn: 'Settings & Identity',
-    islandsTitle: 'Islands Mode • Inhabitants & Lore',
-    islandsLead: 'Pick an island, story (3 per island), and level (9 beginner levels: 3×3).',
-    shopTitle: 'Vanguard Armory', charsTitle: 'Skins & Vanguards', achievTitle: 'Marks & Codex', statsTitle: 'Statistics & Log',
-    settingsTitle: 'Settings, Identity & Data', langLbl: 'Language', musicLbl: 'Music / Theme', sfxLbl: 'SFX', vibeLbl: 'Vibration',
-    levelupTitle: 'Instant Upgrade', levelupLead: 'Pick a perk or synergy for this run',
-    pauseTitle: 'Paused', resumeBtn: 'Resume', restartBtn: 'Restart Level', exitBtn: 'Main Menu',
-    overTitle: 'Vanguard Fallen', retryBtn: 'Restart Level', overIslandsBtn: 'Islands & Levels', overMenuBtn: 'Main Menu',
-    dlgContinue: 'Continue →', backBtn: '← Back',
-    hpLbl: '❤ HP', enLbl: '⚡ EN', lvLbl: 'LV', comboLbl: 'COMBO',
-    ovScoreLbl: 'Score', ovWaveLbl: 'Level / Wave', ovKillsLbl: 'Kills', ovGainLbl: 'Rewards'
-  }
-};
-
-const DEFAULT_CONTROL_LAYOUT = {
-  stick: { x: 14, y: -14, scale: 1.0, opacity: 0.92 },
-  parry: { x: -88, y: -14, scale: 1.0, opacity: 0.95 },
-  atk: { x: -14, y: -14, scale: 1.0, opacity: 0.96 },
-  jump: { x: -18, y: -88, scale: 1.0, opacity: 0.95 },
-  abilities: { x: 0, y: -14, scale: 1.0, opacity: 0.95 }
-};
-
 const DEFAULT_SAVE = {
   onboarded: false,
   profile: { name: 'طليعة', age: 'prime' },
@@ -135,8 +35,6 @@ const DEFAULT_SAVE = {
   bestScore: 0,
   bestWave: 1,
   highestStage: 1,
-  currentIsland: 'dawn_isle',
-  currentStory: 's1',
   currentStage: 1,
   totalKills: 0,
   totalParries: 0,
@@ -144,13 +42,7 @@ const DEFAULT_SAVE = {
   char: 'vanguard',
   weapon: 'blaster',
   ownedWeapons: ['blaster'],
-  unlockedAbilities: ['bomb', 'shield', 'slow', 'bolt'],
   upgrades: { hp: 0, dmg: 0, spd: 0, parry: 0 },
-  storyMemory: { secretUnlocked: false, betrayalTriggered: false, betrayalExposed: false },
-  controlLayout: JSON.parse(JSON.stringify(DEFAULT_CONTROL_LAYOUT)),
-  codex: {},
-  marks: {},
-  achievements: {},
   settings: { lang: 'SOUTH_IRAQI', music: 45, sfx: 75, vibe: 45 }
 };
 
@@ -158,143 +50,421 @@ const Save = {
   data: JSON.parse(JSON.stringify(DEFAULT_SAVE)),
   load() {
     try {
-      const raw = localStorage.getItem('nebula_vanguard_save_v5');
+      const raw = localStorage.getItem('nebula_vanguard_save_v6');
       if (raw) {
-        const parsed = JSON.parse(raw);
+        const p = JSON.parse(raw);
         this.data = {
           ...DEFAULT_SAVE,
-          ...parsed,
-          profile: { ...DEFAULT_SAVE.profile, ...(parsed.profile || {}) },
-          upgrades: { ...DEFAULT_SAVE.upgrades, ...(parsed.upgrades || {}) },
-          storyMemory: { ...DEFAULT_SAVE.storyMemory, ...(parsed.storyMemory || {}) },
-          controlLayout: { ...DEFAULT_CONTROL_LAYOUT, ...(parsed.controlLayout || {}) },
-          codex: { ...(parsed.codex || {}) },
-          marks: { ...(parsed.marks || {}) },
-          achievements: { ...(parsed.achievements || {}) },
-          settings: { ...DEFAULT_SAVE.settings, ...(parsed.settings || {}) }
+          ...p,
+          profile: { ...DEFAULT_SAVE.profile, ...(p.profile || {}) },
+          upgrades: { ...DEFAULT_SAVE.upgrades, ...(p.upgrades || {}) },
+          settings: { ...DEFAULT_SAVE.settings, ...(p.settings || {}) }
         };
       }
     } catch (_) {}
   },
   save() {
-    try { localStorage.setItem('nebula_vanguard_save_v5', JSON.stringify(this.data)); } catch (_) {}
+    try { localStorage.setItem('nebula_vanguard_save_v6', JSON.stringify(this.data)); } catch (_) {}
   },
   reset() {
-    try { localStorage.removeItem('nebula_vanguard_save_v5'); } catch (_) {}
-    location.reload();
+    try { localStorage.removeItem('nebula_vanguard_save_v6'); } catch (_) {}
+    Save.data = JSON.parse(JSON.stringify(DEFAULT_SAVE));
+    refreshMenu();
+    showOverlay('screenOnboarding');
+    toast('تم التصفير');
   }
 };
 Save.load();
 
-function getLang() {
-  return Save.data.settings.lang || 'SOUTH_IRAQI';
-}
+const ISLANDS = [
+  { id: 'dawn_isle', name: 'جزيرة الفجر', desc: 'مدار البداية وسكان الضوء الأول' },
+  { id: 'rift_isle', name: 'جزيرة الصدع', desc: 'عواصف النبض والاختبارات السريعة' },
+  { id: 'core_isle', name: 'جزيرة النواة', desc: 'قلب السديم ومواجهات الطليعة' }
+];
 
-function loc(mapObj) {
-  const lg = getLang();
-  return mapObj[lg] || mapObj.SOUTH_IRAQI || mapObj.MIX_ALL || mapObj.EN;
-}
+const SHOP_ITEMS = {
+  upgrades: [
+    { id: 'hp', name: 'درع الدم', desc: '+20 صحة قصوى', price: 60 },
+    { id: 'dmg', name: 'شحنة الهجوم', desc: '+15% ضرر', price: 70 },
+    { id: 'spd', name: 'اندفاع المحرك', desc: '+10% سرعة حركة', price: 55 },
+    { id: 'parry', name: 'انعكاس الصد', desc: '+15% كفاءة صد', price: 65 }
+  ],
+  weapons: [
+    { id: 'blaster', name: 'قاذف النبض', desc: 'سلاح الطليعة الأساسي', price: 0 },
+    { id: 'plasma', name: 'شعاع البلازما', desc: 'إطلاق سريع عالي الدقة', price: 120 },
+    { id: 'nova', name: 'قوس النوفا', desc: 'موجة طاقة واسعة', price: 200 }
+  ],
+  abilities: [
+    { id: 'ab_bomb', name: 'قنبلة نبضية', desc: 'تنظيف المحيط', price: 50 },
+    { id: 'ab_shield', name: 'درع طاقة', desc: 'حماية مؤقتة', price: 50 },
+    { id: 'ab_slow', name: 'إبطاء الزمن', desc: 'تهدئة الأعداء', price: 50 },
+    { id: 'ab_bolt', name: 'صاعقة سلسلة', desc: 'تفريغ كهربائي', price: 50 }
+  ]
+};
 
-function getAgeBanter(name, ageGroup) {
+const CHARS = [
+  { id: 'vanguard', name: 'طليعة السديم', role: 'متوازن وسريع' },
+  { id: 'warden', name: 'حارس المدار', role: 'دفاع عالي وتحمل' },
+  { id: 'striker', name: 'مهاجم الشفق', role: 'هجوم خاطف وكومبو' }
+];
+
+let gameState = {
+  playing: false,
+  paused: false,
+  stage: 1,
+  score: 0,
+  kills: 0,
+  hp: 110,
+  maxHp: 110,
+  energy: 100,
+  xp: 0,
+  lv: 1,
+  combo: 1,
+  px: 0,
+  py: 0,
+  vx: 0,
+  vy: 0,
+  enemies: [],
+  bullets: [],
+  spawnTimer: 0
+};
+
+function getBanter(name, age) {
   const n = (name || 'طليعة').trim();
-  const veteranRespect = Save.data.highestStage >= 4 || Save.data.totalKills >= 30;
-  if (ageGroup === 'young') {
-    return veteranRespect
-      ? `اي ${n} يا صغيّر، صرت تلعب بروح أكبر من عمرك — بس لا يغرك الحماس، المدار ما يرحم!`
-      : `ها ${n} يا صغيّر؟ بعدك غض وعظامك طرية وتركض للموجة بلهفة — خلّ نشوف إذا إيدك تتحمل لو بس حماس!`;
-  }
-  if (ageGroup === 'elder') {
-    return veteranRespect
-      ? `عمي ${n}، صح فقراتك تعبت بس ضربتك توجع وتخلي الصغار يصفنون — واصل هالنفس!`
-      : `هلا عمي ${n}، أضنك كبرت وفقراتك تعبت! لا توكع بنص الجولة وتدور كرسي — صدّ زين وخلّي الشباب يتعلمون!`;
-  }
-  return `يا هلا بيك ${n}! المستوى يعلّي إيدك، والجولة تمتحن قلبك — خلك صاحي وصدّ بوقته.`;
-}
-
-function applyLanguageToUI() {
-  const u = loc(LANG_UI);
-  document.documentElement.dir = u.dir;
-  document.documentElement.lang = u.lang;
-  if ($('lblHp')) $('lblHp').textContent = u.hpLbl;
-  if ($('lblEn')) $('lblEn').textContent = u.enLbl;
-  if ($('lblLv')) $('lblLv').textContent = u.lvLbl;
-  if ($('lblCombo')) $('lblCombo').textContent = u.comboLbl;
-  document.querySelectorAll('.back-btn').forEach(b => { b.textContent = u.backBtn; });
+  if (age === 'young') return `ها ${n} يا صغيّر؟ خلّ نشوف همتك بالموجة!`;
+  if (age === 'elder') return `هلا عمي ${n}، خلك صاحي وصدّ بوقته!`;
+  return `يا هلا بيك ${n}! استعد للموجة وخلك جاهز.`;
 }
 
 function refreshMenu() {
-  applyLanguageToUI();
   const stg = Save.data.currentStage || 1;
-  const pName = Save.data.profile.name || 'طليعة';
-  const pAge = Save.data.profile.age || 'prime';
-  if ($('playerIdentityBadge')) $('playerIdentityBadge').textContent = `${pName} • ${pAge.toUpperCase()} • LV ${stg}`;
+  const n = Save.data.profile.name || 'طليعة';
+  const a = Save.data.profile.age || 'prime';
+  if ($('playerIdentityBadge')) $('playerIdentityBadge').textContent = `${n} • ${a.toUpperCase()} • LV ${stg}`;
   if ($('menuCoins')) $('menuCoins').textContent = Save.data.coins;
   if ($('menuGems')) $('menuGems').textContent = Save.data.gems;
   if ($('menuBest')) $('menuBest').textContent = Save.data.bestScore;
-  if ($('mentorBanner')) $('mentorBanner').textContent = getAgeBanter(pName, pAge);
-  if ($('btnStartPlay')) $('btnStartPlay').textContent = loc(LANG_UI).continueStage(stg);
+  if ($('mentorBanner')) $('mentorBanner').textContent = getBanter(n, a);
+  if ($('btnStartPlay')) $('btnStartPlay').textContent = stg > 1 ? `▶ أكمل المستوى ${stg}` : '▶ ابدأ الجولة';
+  if ($('selLang')) $('selLang').value = Save.data.settings.lang || 'SOUTH_IRAQI';
+  if ($('rngMusic')) $('rngMusic').value = Save.data.settings.music ?? 45;
+  if ($('rngSfx')) $('rngSfx').value = Save.data.settings.sfx ?? 75;
+  if ($('rngVibe')) $('rngVibe').value = Save.data.settings.vibe ?? 45;
 }
 
-let _confirmLock = false;
-function confirmIdentityAndEnter(ev) {
-  if (ev) {
-    ev.preventDefault();
-    ev.stopPropagation();
-  }
-  if (_confirmLock) return;
-  _confirmLock = true;
-  setTimeout(() => { _confirmLock = false; }, 250);
-
-  try {
-    if (document.activeElement && typeof document.activeElement.blur === 'function') {
-      document.activeElement.blur();
-    }
-  } catch (_) {}
-
-  const rawName = ($('inpPlayerName') ? $('inpPlayerName').value : '').trim();
-  const chosenAge = ($('selPlayerAge') ? $('selPlayerAge').value : 'prime') || 'prime';
-  const chosenLang = ($('selObLang') ? $('selObLang').value : 'SOUTH_IRAQI') || 'SOUTH_IRAQI';
-
-  Save.data.profile.name = rawName || 'طليعة';
-  Save.data.profile.age = chosenAge;
-  Save.data.settings.lang = chosenLang;
-  Save.data.onboarded = true;
-  Save.save();
-
-  refreshMenu();
-  showOverlay('screenMenu');
-  setTimeout(() => toast(getAgeBanter(Save.data.profile.name, Save.data.profile.age)), 70);
-}
-
-const btnConfirm = $('btnConfirmIdentity');
-if (btnConfirm) {
-  ['click', 'pointerup', 'touchend'].forEach(evtName => {
-    btnConfirm.addEventListener(evtName, confirmIdentityAndEnter, { passive: false });
+function setHudActive(active) {
+  ['hud', 'pauseBtn', 'abilitiesBar', 'touchControls'].forEach(id => {
+    if (!$(id)) return;
+    if (active) $(id).classList.remove('hidden');
+    else $(id).classList.add('hidden');
   });
 }
 
-if ($('btnEditIdentity')) {
-  $('btnEditIdentity').onclick = () => {
-    if ($('inpPlayerName')) $('inpPlayerName').value = Save.data.profile.name === 'طليعة' ? '' : (Save.data.profile.name || '');
-    if ($('selPlayerAge')) $('selPlayerAge').value = Save.data.profile.age || 'prime';
-    if ($('selObLang')) $('selObLang').value = Save.data.settings.lang || 'SOUTH_IRAQI';
-    showOverlay('screenOnboarding');
+function startRun(stageNum) {
+  Save.data.currentStage = stageNum || Save.data.currentStage || 1;
+  Save.data.totalGames = (Save.data.totalGames || 0) + 1;
+  Save.save();
+
+  const maxHp = 110 + (Save.data.upgrades.hp || 0) * 20;
+  gameState = {
+    playing: true,
+    paused: false,
+    stage: Save.data.currentStage,
+    score: 0,
+    kills: 0,
+    hp: maxHp,
+    maxHp,
+    energy: 100,
+    xp: 0,
+    lv: 1,
+    combo: 1,
+    px: canvas.width * 0.5,
+    py: canvas.height * 0.65,
+    vx: 0,
+    vy: 0,
+    enemies: [],
+    bullets: [],
+    spawnTimer: 0.4
   };
+  showOverlay(null);
+  setHudActive(true);
+  updateHud();
+  toast(`بدء المستوى ${gameState.stage}`);
 }
 
+function finishRun() {
+  gameState.playing = false;
+  setHudActive(false);
+  const gain = Math.max(10, Math.floor(gameState.score / 10) + gameState.kills * 5);
+  Save.data.coins += gain;
+  Save.data.totalKills += gameState.kills;
+  if (gameState.score > Save.data.bestScore) Save.data.bestScore = gameState.score;
+  if (gameState.stage > Save.data.bestWave) Save.data.bestWave = gameState.stage;
+  Save.save();
+
+  if ($('ovScore')) $('ovScore').textContent = gameState.score;
+  if ($('ovWave')) $('ovWave').textContent = gameState.stage;
+  if ($('ovKills')) $('ovKills').textContent = gameState.kills;
+  if ($('ovGain')) $('ovGain').textContent = `+${gain} 🪙`;
+  showOverlay('screenOver');
+}
+
+function updateHud() {
+  if ($('hpVal')) $('hpVal').textContent = Math.max(0, Math.ceil(gameState.hp));
+  if ($('maxHpVal')) $('maxHpVal').textContent = gameState.maxHp;
+  if ($('hpBar')) $('hpBar').style.width = `${clamp((gameState.hp / gameState.maxHp) * 100, 0, 100)}%`;
+  if ($('energyVal')) $('energyVal').textContent = Math.floor(gameState.energy);
+  if ($('energyBar')) $('energyBar').style.width = `${clamp(gameState.energy, 0, 100)}%`;
+  if ($('lvVal')) $('lvVal').textContent = gameState.lv;
+  if ($('xpBar')) $('xpBar').style.width = `${clamp(gameState.xp, 0, 100)}%`;
+  if ($('waveVal')) $('waveVal').textContent = gameState.stage;
+  if ($('comboVal')) $('comboVal').textContent = `x${gameState.combo}`;
+  if ($('scoreVal')) $('scoreVal').textContent = gameState.score;
+  if ($('coinVal')) $('coinVal').textContent = Save.data.coins;
+  if ($('gemVal')) $('gemVal').textContent = Save.data.gems;
+}
+
+function renderIslands() {
+  const ig = $('islandsGrid');
+  const lg = $('levelsGrid');
+  if (ig) {
+    ig.innerHTML = '';
+    ISLANDS.forEach(isl => {
+      const card = document.createElement('div');
+      card.className = 'card owned';
+      card.innerHTML = `<div class="nm">${isl.name}</div><div class="ds">${isl.desc}</div>`;
+      card.onclick = () => toast(`${isl.name} — اختر مستوى للبدء`);
+      ig.appendChild(card);
+    });
+  }
+  if (lg) {
+    lg.innerHTML = '';
+    for (let i = 1; i <= 9; i++) {
+      const card = document.createElement('div');
+      card.className = 'card' + (i <= Save.data.highestStage ? ' owned' : '');
+      card.innerHTML = `<div class="nm">المستوى ${i}</div><div class="pr">ابدأ ▶</div>`;
+      card.onclick = () => startRun(i);
+      lg.appendChild(card);
+    }
+  }
+}
+
+function renderShop(tab = 'upgrades') {
+  const grid = $('shopGrid');
+  if ($('shopCoins')) $('shopCoins').textContent = Save.data.coins;
+  if ($('shopGems')) $('shopGems').textContent = Save.data.gems;
+  document.querySelectorAll('#screenShop .tab').forEach(t => {
+    t.classList.toggle('active', t.dataset.shop === tab);
+  });
+  if (!grid) return;
+  grid.innerHTML = '';
+  const list = SHOP_ITEMS[tab] || SHOP_ITEMS.upgrades;
+  list.forEach(item => {
+    const isEq = tab === 'weapons' && Save.data.weapon === item.id;
+    const isOwn = tab === 'weapons' && (Save.data.ownedWeapons || []).includes(item.id);
+    const card = document.createElement('div');
+    card.className = 'card' + (isEq ? ' equipped' : isOwn ? ' owned' : '');
+    const priceTxt = isEq ? 'مفعّل' : isOwn ? 'تفعيل' : `🪙 ${item.price}`;
+    card.innerHTML = `<div class="nm">${item.name}</div><div class="ds">${item.desc}</div><div class="pr">${priceTxt}</div>`;
+    card.onclick = () => {
+      if (tab === 'weapons') {
+        if (isOwn) {
+          Save.data.weapon = item.id;
+          Save.save();
+          toast(`تم تفعيل ${item.name}`);
+          renderShop(tab);
+          return;
+        }
+        if (Save.data.coins < item.price) { toast('العملات غير كافية'); return; }
+        Save.data.coins -= item.price;
+        Save.data.ownedWeapons.push(item.id);
+        Save.data.weapon = item.id;
+        Save.save();
+        toast(`تم شراء وتفعيل ${item.name}`);
+        renderShop(tab);
+        return;
+      }
+      if (Save.data.coins < item.price) { toast('العملات غير كافية'); return; }
+      Save.data.coins -= item.price;
+      if (tab === 'upgrades' && Save.data.upgrades[item.id] !== undefined) {
+        Save.data.upgrades[item.id] += 1;
+      }
+      Save.save();
+      toast(`تمت ترقية ${item.name}`);
+      renderShop(tab);
+    };
+    grid.appendChild(card);
+  });
+}
+
+function renderChars() {
+  const grid = $('charsGrid');
+  if (!grid) return;
+  grid.innerHTML = '';
+  CHARS.forEach(ch => {
+    const eq = Save.data.char === ch.id;
+    const card = document.createElement('div');
+    card.className = 'card owned' + (eq ? ' equipped' : '');
+    card.innerHTML = `<div class="nm">${ch.name}</div><div class="ds">${ch.role}</div><div class="pr">${eq ? 'مختار' : 'اختيار'}</div>`;
+    card.onclick = () => {
+      Save.data.char = ch.id;
+      Save.save();
+      toast(`تم اختيار ${ch.name}`);
+      renderChars();
+    };
+    grid.appendChild(card);
+  });
+}
+
+function renderAchiev() {
+  const mb = $('marksBar');
+  const ag = $('achievGrid');
+  if (mb) {
+    mb.innerHTML = `
+      <span class="mark-chip active">أعلى نتيجة: ${Save.data.bestScore}</span>
+      <span class="mark-chip active">أعلى مستوى: ${Save.data.bestWave}</span>
+      <span class="mark-chip active">إجمالي القتلات: ${Save.data.totalKills}</span>
+    `;
+  }
+  if (ag) {
+    ag.innerHTML = `
+      <div class="card owned"><div class="nm">بداية الطليعة</div><div class="ds">أكمل تأسيس الهوية ودخل المدار</div><div class="pr">مفتوح ✓</div></div>
+      <div class="card ${Save.data.totalKills >= 10 ? 'owned' : ''}"><div class="nm">صياد الموجات</div><div class="ds">اهزم 10 أعداء</div><div class="pr">${Save.data.totalKills}/10</div></div>
+    `;
+  }
+}
+
+function renderStats() {
+  const box = $('statsBox');
+  if (!box) return;
+  box.innerHTML = `
+    <div class="stat-item"><span>الاسم</span><strong>${Save.data.profile.name}</strong></div>
+    <div class="stat-item"><span>الجولات الملعوبة</span><strong>${Save.data.totalGames}</strong></div>
+    <div class="stat-item"><span>أعلى نتيجة</span><strong>${Save.data.bestScore}</strong></div>
+    <div class="stat-item"><span>أعلى مستوى</span><strong>${Save.data.bestWave}</strong></div>
+    <div class="stat-item"><span>إجمالي القتلات</span><strong>${Save.data.totalKills}</strong></div>
+    <div class="stat-item"><span>العملات</span><strong>${Save.data.coins}</strong></div>
+  `;
+}
+
+function bind(id, fn) {
+  const el = $(id);
+  if (el) el.onclick = fn;
+}
+
+bind('btnConfirmIdentity', () => {
+  const name = ($('inpPlayerName') ? $('inpPlayerName').value : '').trim() || 'طليعة';
+  const age = ($('selPlayerAge') ? $('selPlayerAge').value : 'prime') || 'prime';
+  const lang = ($('selObLang') ? $('selObLang').value : 'SOUTH_IRAQI') || 'SOUTH_IRAQI';
+  Save.data.profile.name = name;
+  Save.data.profile.age = age;
+  Save.data.settings.lang = lang;
+  Save.data.onboarded = true;
+  Save.save();
+  refreshMenu();
+  showOverlay('screenMenu');
+  toast(getBanter(name, age));
+});
+
+bind('btnStartPlay', () => startRun(Save.data.currentStage || 1));
+bind('btnOpenIslands', () => { renderIslands(); showOverlay('screenIslands'); });
+bind('btnOpenShop', () => { renderShop('upgrades'); showOverlay('screenShop'); });
+bind('btnOpenChars', () => { renderChars(); showOverlay('screenChars'); });
+bind('btnOpenAchiev', () => { renderAchiev(); showOverlay('screenAchiev'); });
+bind('btnOpenStats', () => { renderStats(); showOverlay('screenStats'); });
+bind('btnOpenSettings', () => { refreshMenu(); showOverlay('screenSettings'); });
+
+bind('btnEditIdentity', () => {
+  if ($('inpPlayerName')) $('inpPlayerName').value = Save.data.profile.name === 'طليعة' ? '' : Save.data.profile.name;
+  if ($('selPlayerAge')) $('selPlayerAge').value = Save.data.profile.age || 'prime';
+  showOverlay('screenOnboarding');
+});
+
+bind('btnCustomizeControls', () => {
+  if ($('layoutEditorBar')) $('layoutEditorBar').classList.toggle('hidden');
+  document.body.classList.toggle('editing-controls');
+  toast('وضع تعديل أزرار التحكم');
+});
+bind('btnSaveLayout', () => {
+  if ($('layoutEditorBar')) $('layoutEditorBar').classList.add('hidden');
+  document.body.classList.remove('editing-controls');
+  toast('تم حفظ التخطيط');
+});
+bind('btnResetLayout', () => {
+  if ($('rngCtrlScale')) $('rngCtrlScale').value = 100;
+  if ($('rngCtrlOpacity')) $('rngCtrlOpacity').value = 95;
+  toast('تمت استعادة الإعداد الافتراضي');
+});
+bind('btnResetSave', () => Save.reset());
+
+bind('pauseBtn', () => {
+  if (!gameState.playing) return;
+  gameState.paused = true;
+  showOverlay('screenPause');
+});
+bind('btnResume', () => {
+  gameState.paused = false;
+  showOverlay(null);
+});
+bind('btnRestartPause', () => startRun(gameState.stage));
+bind('btnExitToMenu', () => {
+  gameState.playing = false;
+  gameState.paused = false;
+  setHudActive(false);
+  refreshMenu();
+  showOverlay('screenMenu');
+});
+
+bind('btnRetryGame', () => startRun(gameState.stage));
+bind('btnOverIslands', () => { renderIslands(); showOverlay('screenIslands'); });
+bind('btnOverMenu', () => { refreshMenu(); showOverlay('screenMenu'); });
+
+bind('btnAtk', () => {
+  if (!gameState.playing || gameState.paused) return;
+  gameState.bullets.push({ x: gameState.px + 24, y: gameState.py, vx: 420, vy: 0, dmg: 25 + (Save.data.upgrades.dmg || 0) * 6 });
+});
+bind('btnJump', () => {
+  if (!gameState.playing || gameState.paused) return;
+  gameState.py = clamp(gameState.py - 36, 70, canvas.height - 80);
+});
+bind('btnDashParry', () => {
+  if (!gameState.playing || gameState.paused) return;
+  gameState.px = clamp(gameState.px + 50, 40, canvas.width - 40);
+  Save.data.totalParries += 1;
+  toast('صد / اندفاع سريع!');
+});
+
+document.querySelectorAll('#screenShop .tab').forEach(t => {
+  t.onclick = () => renderShop(t.dataset.shop);
+});
+
 document.querySelectorAll('.back-btn[data-back]').forEach(b => {
-  b.onclick = () => { refreshMenu(); showOverlay(b.dataset.back); };
+  b.onclick = () => {
+    refreshMenu();
+    showOverlay(b.dataset.back);
+  };
 });
 
 function resizeCanvas() {
   const rect = canvas.parentElement.getBoundingClientRect();
   canvas.width = Math.max(1, Math.floor(rect.width));
   canvas.height = Math.max(1, Math.floor(rect.height));
+  if (!gameState.playing) {
+    gameState.px = canvas.width * 0.5;
+    gameState.py = canvas.height * 0.65;
+  }
 }
 window.addEventListener('resize', resizeCanvas);
 resizeCanvas();
 
-function drawBackdrop(t) {
+let prevTs = performance.now();
+let elapsed = 0;
+
+function loop(ts) {
+  const dt = Math.min(0.05, Math.max(0.001, (ts - prevTs) / 1000));
+  prevTs = ts;
+  elapsed += dt;
+
   const w = canvas.width, h = canvas.height;
   const g = ctx.createLinearGradient(0, 0, 0, h);
   g.addColorStop(0, '#040614');
@@ -305,30 +475,82 @@ function drawBackdrop(t) {
 
   ctx.fillStyle = 'rgba(185,235,255,0.45)';
   for (let i = 0; i < 42; i++) {
-    const sx = (((i * 197 + t * 24) % w) + w) % w;
-    const sy = (((i * 131 + Math.sin(t + i) * 12) % h) + h) % h;
+    const sx = (((i * 197 + elapsed * 24) % w) + w) % w;
+    const sy = (((i * 131 + Math.sin(elapsed + i) * 12) % h) + h) % h;
     ctx.fillRect(sx, sy, 2, 2);
   }
-}
 
-let prevTs = performance.now();
-let elapsed = 0;
-function loop(ts) {
-  const dt = Math.min(0.05, Math.max(0.001, (ts - prevTs) / 1000));
-  prevTs = ts;
-  elapsed += dt;
-  drawBackdrop(elapsed);
+  if (gameState.playing && !gameState.paused) {
+    gameState.spawnTimer -= dt;
+    if (gameState.spawnTimer <= 0) {
+      gameState.spawnTimer = 1.2;
+      gameState.enemies.push({ x: w + 20, y: rand(90, h - 110), vx: -130 - gameState.stage * 10, hp: 30 });
+    }
+
+    for (let i = gameState.bullets.length - 1; i >= 0; i--) {
+      const b = gameState.bullets[i];
+      b.x += b.vx * dt;
+      ctx.fillStyle = '#38f8ff';
+      ctx.fillRect(b.x, b.y - 3, 14, 6);
+      if (b.x > w + 30) gameState.bullets.splice(i, 1);
+    }
+
+    for (let i = gameState.enemies.length - 1; i >= 0; i--) {
+      const e = gameState.enemies[i];
+      e.x += e.vx * dt;
+      ctx.fillStyle = '#ff5cf4';
+      ctx.beginPath();
+      ctx.arc(e.x, e.y, 16, 0, Math.PI * 2);
+      ctx.fill();
+
+      for (let j = gameState.bullets.length - 1; j >= 0; j--) {
+        const b = gameState.bullets[j];
+        if (Math.hypot(e.x - b.x, e.y - b.y) < 24) {
+          e.hp -= b.dmg;
+          gameState.bullets.splice(j, 1);
+        }
+      }
+
+      if (e.hp <= 0) {
+        gameState.enemies.splice(i, 1);
+        gameState.kills += 1;
+        gameState.score += 25;
+        gameState.xp += 20;
+        if (gameState.xp >= 100) {
+          gameState.xp = 0;
+          gameState.lv += 1;
+        }
+        updateHud();
+        continue;
+      }
+
+      if (Math.hypot(e.x - gameState.px, e.y - gameState.py) < 28) {
+        gameState.enemies.splice(i, 1);
+        gameState.hp -= 18;
+        updateHud();
+        if (gameState.hp <= 0) {
+          finishRun();
+          break;
+        }
+      } else if (e.x < -30) {
+        gameState.enemies.splice(i, 1);
+      }
+    }
+
+    ctx.fillStyle = '#4ade80';
+    ctx.beginPath();
+    ctx.arc(gameState.px, gameState.py, 18, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
 
+refreshMenu();
 if (Save.data.onboarded) {
-  refreshMenu();
   showOverlay('screenMenu');
 } else {
-  if ($('inpPlayerName')) $('inpPlayerName').value = Save.data.profile.name === 'طليعة' ? '' : (Save.data.profile.name || '');
-  if ($('selPlayerAge')) $('selPlayerAge').value = Save.data.profile.age || 'prime';
-  if ($('selObLang')) $('selObLang').value = Save.data.settings.lang || 'SOUTH_IRAQI';
   showOverlay('screenOnboarding');
 }
 })();
