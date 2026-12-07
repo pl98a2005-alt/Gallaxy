@@ -30,7 +30,10 @@ jobs:
         run: |
           mkdir -p "$ANDROID_HOME"
           SDKMANAGER=""
-          for cand in             "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"             "$ANDROID_HOME/cmdline-tools/20.0/bin/sdkmanager"             "$ANDROID_HOME/cmdline-tools/16.0/bin/sdkmanager"
+          for cand in \
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "$ANDROID_HOME/cmdline-tools/20.0/bin/sdkmanager" \
+            "$ANDROID_HOME/cmdline-tools/16.0/bin/sdkmanager"
           do
             if [ -x "$cand" ]; then
               SDKMANAGER="$cand"
@@ -48,14 +51,33 @@ jobs:
             SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           fi
 
-          echo "Using sdkmanager: $SDKMANAGER"
           yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses >/dev/null 2>&1 || true
-          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --install             "platform-tools"             "platforms;android-35"             "build-tools;35.0.0"
+          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --install \
+            "platform-tools" \
+            "platforms;android-35" \
+            "build-tools;35.0.0"
 
       - name: Install dependencies and build debug APK
         run: |
           npm install --no-audit --no-fund
-          npx cordova build android --debug
+          if ! npx cordova build android --debug; then
+            echo "=== Patching appcompat-1.7.0 values.xml in gradle cache ==="
+            python3 - <<'PY'
+import glob, os
+for path in glob.glob(os.path.expanduser("~/.gradle/caches/**/appcompat-1.7.0/res/values/values.xml"), recursive=True):
+    with open(path, "r", encoding="utf-8", errors="ignore") as f:
+        lines = f.readlines()
+    print("Found:", path, "Total lines:", len(lines))
+    for i in range(max(0, 24), min(len(lines), 32)):
+        print(f"  {i+1}: {lines[i].rstrip()}")
+    if len(lines) >= 27 and "<color" in lines[26]:
+        lines[26] = "    <!-- removed invalid color resource -->\n"
+        with open(path, "w", encoding="utf-8") as f:
+            f.writelines(lines)
+        print("Patched line 27 in:", path)
+PY
+            npx cordova build android --debug
+          fi
 
       - name: Upload Debug APK artifact
         uses: actions/upload-artifact@v4
