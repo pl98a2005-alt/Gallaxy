@@ -29,16 +29,8 @@ jobs:
       - name: Install dependencies and build Android Debug APK
         run: |
           npm install --no-audit --no-fund
-          rm -rf platforms/android
-          npx cordova platform add android@13.0.0 --nosave
-          mkdir -p platforms/android/app/src/main/res/values
-          cat > platforms/android/app/src/main/res/values/cdv_compat.xml << 'EOF'
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <integer name="cdvMinSdkVersion">24</integer>
-</resources>
-EOF
-          npx cordova build android --debug -- --gradleArg=--warning-mode=none
+          npx cordova prepare android
+          npx cordova build android --debug
 
       - name: Publish APK to GitHub Release
         uses: softprops/action-gh-release@v2
