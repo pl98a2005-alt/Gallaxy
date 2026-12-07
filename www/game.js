@@ -112,48 +112,52 @@ const Sound = {
     }
     if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
   },
-  play(freq, dur, type = 'triangle', gainPeak = 0.08, slideTo = null, channel = 'sfx') {
+  play(freq, dur, type = 'triangle', gainPeak = 0.08, slideTo = null, channel = 'sfx', cutoff = 2800) {
     if (!this.ctx || this.ctx.state !== 'running') return;
     const vol = channel === 'music' ? Save.data.settings.music / 100 * 0.28 : Save.data.settings.sfx / 100 * 0.5;
     if (vol <= 0.005) return;
     try {
       const now = this.ctx.currentTime;
       const osc = this.ctx.createOscillator();
+      const flt = this.ctx.createBiquadFilter();
       const g = this.ctx.createGain();
       osc.type = type;
       osc.frequency.setValueAtTime(freq, now);
       if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(30, slideTo), now + dur);
+      flt.type = 'lowpass';
+      flt.frequency.setValueAtTime(cutoff, now);
       g.gain.setValueAtTime(0.0001, now);
-      g.gain.linearRampToValueAtTime(gainPeak * vol, now + 0.01);
+      g.gain.linearRampToValueAtTime(gainPeak * vol, now + 0.012);
       g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-      osc.connect(g);
+      osc.connect(flt);
+      flt.connect(g);
       g.connect(this.ctx.destination);
       osc.start(now);
       osc.stop(now + dur + 0.02);
     } catch (_) {}
   },
-  slash() { this.play(480, 0.08, 'triangle', 0.12, 180); },
-  shoot() { this.play(820, 0.075, 'sawtooth', 0.12, 260); },
+  slash() { this.play(480, 0.085, 'triangle', 0.12, 180, 'sfx', 2200); },
+  shoot() { this.play(820, 0.08, 'sawtooth', 0.12, 260, 'sfx', 2600); },
   laser() {
-    this.play(1560, 0.12, 'sawtooth', 0.14, 340);
-    this.play(780, 0.09, 'sine', 0.1, 190);
+    this.play(1560, 0.12, 'sawtooth', 0.14, 340, 'sfx', 3200);
+    this.play(780, 0.1, 'sine', 0.1, 190, 'sfx', 1800);
   },
   parry() {
-    this.play(1046, 0.14, 'sine', 0.2, 1568);
-    this.play(1568, 0.16, 'triangle', 0.14, 2093);
+    this.play(1046, 0.14, 'sine', 0.2, 1568, 'sfx', 3600);
+    this.play(1568, 0.16, 'triangle', 0.14, 2093, 'sfx', 3800);
   },
-  hit() { this.play(165, 0.13, 'sawtooth', 0.18, 58); },
-  explode() { this.play(115, 0.28, 'sawtooth', 0.22, 34); },
-  bolt() { this.play(1680, 0.12, 'square', 0.12, 420); },
-  pickup() { this.play(698, 0.09, 'triangle', 0.14, 1318); },
+  hit() { this.play(165, 0.13, 'sawtooth', 0.18, 58, 'sfx', 1100); },
+  explode() { this.play(115, 0.28, 'sawtooth', 0.22, 34, 'sfx', 900); },
+  bolt() { this.play(1680, 0.12, 'square', 0.12, 420, 'sfx', 3400); },
+  pickup() { this.play(698, 0.09, 'triangle', 0.14, 1318, 'sfx', 3000); },
   levelup() {
-    this.play(523.25, 0.11, 'triangle', 0.15, null);
-    setTimeout(() => this.play(659.25, 0.11, 'triangle', 0.15, null), 75);
-    setTimeout(() => this.play(783.99, 0.16, 'triangle', 0.16, 1046.5), 150);
+    this.play(523.25, 0.11, 'triangle', 0.15, null, 'sfx', 2600);
+    setTimeout(() => this.play(659.25, 0.11, 'triangle', 0.15, null, 'sfx', 2800), 75);
+    setTimeout(() => this.play(783.99, 0.16, 'triangle', 0.16, 1046.5, 'sfx', 3200), 150);
   },
   gameover() {
-    this.play(392, 0.18, 'sawtooth', 0.15, 293.66);
-    setTimeout(() => this.play(261.63, 0.28, 'sawtooth', 0.15, 130.81), 150);
+    this.play(392, 0.18, 'sawtooth', 0.15, 293.66, 'sfx', 1500);
+    setTimeout(() => this.play(261.63, 0.28, 'sawtooth', 0.15, 130.81, 'sfx', 1100), 150);
   },
   startMusic() {
     this.stopMusic();
@@ -162,10 +166,10 @@ const Sound = {
     this.musicTimer = setInterval(() => {
       if (!State.running || State.paused) return;
       const n = lead[this.step % lead.length];
-      this.play(n, 0.2, 'triangle', 0.075, null, 'music');
+      this.play(n, 0.22, 'triangle', 0.075, null, 'music', 1500);
       if (this.step % 2 === 0) {
         const b = bass[(this.step / 2) % bass.length];
-        this.play(b, 0.36, 'sine', 0.11, null, 'music');
+        this.play(b, 0.38, 'sine', 0.11, null, 'music', 650);
       }
       this.step++;
     }, 290);
@@ -1154,11 +1158,20 @@ function drawEnemy(e) {
   ctx.fill();
 
   if (e.state === 'windup') {
+    const ratio = clamp(e.stateTimer / 0.42, 0, 1);
     ctx.strokeStyle = '#fde047';
     ctx.lineWidth = 2.8;
     ctx.beginPath();
-    ctx.arc(0, 0, e.r + 12 + Math.sin(State.time * 36) * 2.5, 0, Math.PI * 2);
+    ctx.arc(0, 0, e.r + 16 - ratio * 6, 0, Math.PI * 2);
     ctx.stroke();
+
+    ctx.fillStyle = '#fde047';
+    ctx.beginPath();
+    ctx.moveTo(0, -e.r - 36);
+    ctx.lineTo(-6, -e.r - 25);
+    ctx.lineTo(6, -e.r - 25);
+    ctx.closePath();
+    ctx.fill();
   } else if (e.state === 'recover') {
     ctx.strokeStyle = 'rgba(148,163,184,0.55)';
     ctx.lineWidth = 1.8;
@@ -1350,65 +1363,6 @@ function renderFrame() {
     ctx.fillRect(pl.x, pl.y, pl.w, 3.5);
   }
 
-  for (const bm of State.beams) {
-    ctx.save();
-    const alpha = clamp(bm.life / bm.maxLife, 0, 1);
-    ctx.globalAlpha = alpha;
-    ctx.strokeStyle = 'rgba(251, 113, 133, 0.25)';
-    ctx.lineWidth = 22 * alpha;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(bm.x1, bm.y1);
-    ctx.lineTo(bm.x2, bm.y2);
-    ctx.stroke();
-
-    ctx.strokeStyle = '#fb7185';
-    ctx.lineWidth = 10 * alpha;
-    ctx.beginPath();
-    ctx.moveTo(bm.x1, bm.y1);
-    ctx.lineTo(bm.x2, bm.y2);
-    ctx.stroke();
-
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 3.5 * alpha;
-    ctx.beginPath();
-    ctx.moveTo(bm.x1, bm.y1);
-    ctx.lineTo(bm.x2, bm.y2);
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  for (const bl of State.bolts) {
-    ctx.save();
-    const alpha = clamp(bl.life / bl.maxLife, 0, 1);
-    ctx.globalAlpha = alpha;
-    const segs = 5;
-    ctx.strokeStyle = '#fde047';
-    ctx.lineWidth = 3.2;
-    ctx.beginPath();
-    ctx.moveTo(bl.x1, bl.y1);
-    for (let i = 1; i < segs; i++) {
-      const t = i / segs;
-      const jx = lerp(bl.x1, bl.x2, t) + rand(-14, 14);
-      const jy = lerp(bl.y1, bl.y2, t) + rand(-14, 14);
-      ctx.lineTo(jx, jy);
-    }
-    ctx.lineTo(bl.x2, bl.y2);
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  for (const sw of State.shockwaves) {
-    ctx.save();
-    ctx.globalAlpha = clamp(sw.life / sw.maxLife, 0, 1) * 0.75;
-    ctx.strokeStyle = sw.color;
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.restore();
-  }
-
   for (const pk of State.pickups) {
     ctx.save();
     ctx.translate(pk.x, pk.y);
@@ -1442,28 +1396,92 @@ function renderFrame() {
     }
   }
 
+  // Additive lighting pass for beams, bolts, shockwaves, projectiles & sparks
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+
+  for (const bm of State.beams) {
+    const alpha = clamp(bm.life / bm.maxLife, 0, 1);
+    ctx.globalAlpha = alpha * 0.55;
+    ctx.strokeStyle = '#fb7185';
+    ctx.lineWidth = 20 * alpha;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(bm.x1, bm.y1);
+    ctx.lineTo(bm.x2, bm.y2);
+    ctx.stroke();
+
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = '#fda4af';
+    ctx.lineWidth = 8 * alpha;
+    ctx.beginPath();
+    ctx.moveTo(bm.x1, bm.y1);
+    ctx.lineTo(bm.x2, bm.y2);
+    ctx.stroke();
+
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 3 * alpha;
+    ctx.beginPath();
+    ctx.moveTo(bm.x1, bm.y1);
+    ctx.lineTo(bm.x2, bm.y2);
+    ctx.stroke();
+  }
+
+  for (const bl of State.bolts) {
+    const alpha = clamp(bl.life / bl.maxLife, 0, 1);
+    const segs = 5;
+    ctx.globalAlpha = alpha * 0.5;
+    ctx.strokeStyle = '#f59e0b';
+    ctx.lineWidth = 8;
+    ctx.beginPath();
+    ctx.moveTo(bl.x1, bl.y1);
+    for (let i = 1; i < segs; i++) {
+      const t = i / segs;
+      ctx.lineTo(lerp(bl.x1, bl.x2, t) + rand(-14, 14), lerp(bl.y1, bl.y2, t) + rand(-14, 14));
+    }
+    ctx.lineTo(bl.x2, bl.y2);
+    ctx.stroke();
+
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = '#fef08a';
+    ctx.lineWidth = 2.6;
+    ctx.stroke();
+  }
+
+  for (const sw of State.shockwaves) {
+    const alpha = clamp(sw.life / sw.maxLife, 0, 1);
+    ctx.globalAlpha = alpha * 0.45;
+    ctx.strokeStyle = sw.color;
+    ctx.lineWidth = 5 * alpha;
+    ctx.beginPath();
+    ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
   for (const pr of State.projectiles) {
     if (pr.trail && pr.trail.length > 1) {
       for (let i = 0; i < pr.trail.length; i++) {
         const tPt = pr.trail[i];
         const ratio = (i + 1) / pr.trail.length;
-        ctx.globalAlpha = ratio * 0.45;
+        ctx.globalAlpha = ratio * 0.35;
         ctx.fillStyle = pr.color;
         ctx.beginPath();
-        ctx.arc(tPt.x, tPt.y, pr.r * ratio * 0.85, 0, Math.PI * 2);
+        ctx.arc(tPt.x, tPt.y, pr.r * ratio * 0.9, 0, Math.PI * 2);
         ctx.fill();
       }
-      ctx.globalAlpha = 1;
     }
+    ctx.globalAlpha = 0.34;
     ctx.fillStyle = pr.color;
     ctx.beginPath();
-    ctx.arc(pr.x, pr.y, pr.r * 1.35, 0, Math.PI * 2);
-    ctx.globalAlpha = 0.28;
+    ctx.arc(pr.x, pr.y, pr.r * 1.55, 0, Math.PI * 2);
     ctx.fill();
-    ctx.globalAlpha = 1;
+
+    ctx.globalAlpha = 0.92;
     ctx.beginPath();
     ctx.arc(pr.x, pr.y, pr.r, 0, Math.PI * 2);
     ctx.fill();
+
+    ctx.globalAlpha = 1;
     ctx.fillStyle = '#ffffff';
     ctx.beginPath();
     ctx.arc(pr.x, pr.y, pr.r * 0.42, 0, Math.PI * 2);
@@ -1471,11 +1489,12 @@ function renderFrame() {
   }
 
   for (const pt of State.particles) {
-    ctx.globalAlpha = clamp(pt.life / pt.maxLife, 0, 1);
+    ctx.globalAlpha = clamp(pt.life / pt.maxLife, 0, 1) * 0.85;
     ctx.fillStyle = pt.color;
     ctx.fillRect(pt.x - pt.size / 2, pt.y - pt.size / 2, pt.size, pt.size);
   }
-  ctx.globalAlpha = 1;
+
+  ctx.restore();
 
   ctx.font = 'bold 14px sans-serif';
   ctx.textAlign = 'center';
