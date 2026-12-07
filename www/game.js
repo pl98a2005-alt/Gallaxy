@@ -300,13 +300,23 @@ function triggerDashOrParry() {
 
   let parriedAny = false;
   for (const pr of State.projectiles) {
-    if (pr.fromEnemy && Math.hypot(pr.x - p.x, pr.y - p.y) <= 100) {
+    if (pr.fromEnemy && Math.hypot(pr.x - p.x, pr.y - p.y) <= 105) {
       pr.fromEnemy = false;
       pr.color = '#4ade80';
-      pr.vx = -pr.vx * 1.45;
-      pr.vy = -pr.vy * 1.45;
-      pr.dmg = p.baseDmg * (1.8 + Save.data.upgrades.parry * 0.25);
+      pr.vx = -pr.vx * 1.5;
+      pr.vy = -pr.vy * 1.5;
+      pr.dmg = p.baseDmg * (1.85 + Save.data.upgrades.parry * 0.25);
       pr.life = 2.0;
+      parriedAny = true;
+    }
+  }
+
+  for (const e of State.enemies) {
+    if ((e.state === 'windup' || e.state === 'attack') && Math.hypot(e.x - p.x, e.y - p.y) <= 95) {
+      e.state = 'recover';
+      e.stateTimer = 0;
+      e.vx = (e.x >= p.x ? 1 : -1) * 260;
+      damageEnemy(e, p.baseDmg * (1.25 + Save.data.upgrades.parry * 0.25), (e.x >= p.x ? 1 : -1) * 260);
       parriedAny = true;
     }
   }
@@ -314,10 +324,10 @@ function triggerDashOrParry() {
   if (parriedAny) {
     Save.data.totalParries++;
     State.score += 120 * State.combo;
-    p.energy = Math.min(100, p.energy + 25);
+    p.energy = Math.min(100, p.energy + 28);
     State.hitstop = 0.045;
     State.shake = 10;
-    addShockwave(p.x, p.y, 72, '#4ade80');
+    addShockwave(p.x, p.y, 76, '#4ade80');
     Sound.parry();
     addPopup(p.x, p.y - 38, 'PARRY!', '#4ade80');
     spawnParticles(p.x, p.y, '#4ade80', 14, 280);
@@ -339,7 +349,7 @@ function triggerAttack() {
   if (!p || !State.running || State.paused) return;
 
   if (p.slashCd <= 0) {
-    p.slashCd = 0.26;
+    p.slashCd = 0.25;
     p.slashArc = { x: p.x, y: p.y, dir: p.facing, r: p.slashRadius, life: 0.16 };
     Sound.slash();
     const meleeDmg = p.baseDmg * p.dmgMult * (State.combo >= 6 ? 1.35 : 1);
@@ -348,7 +358,7 @@ function triggerAttack() {
       const dy = e.y - p.y;
       if (Math.hypot(dx, dy) <= p.slashRadius + e.r && dx * p.facing >= -18) {
         damageEnemy(e, meleeDmg, p.facing * 240);
-        p.energy = Math.min(100, p.energy + 8);
+        p.energy = Math.min(100, p.energy + 10);
       }
     }
   }
@@ -437,17 +447,18 @@ function spawnEnemy() {
 
   let kind = 'rusher';
   if (isBossWave) kind = 'boss';
+  else if (State.wave % 2 === 0 && roll > 0.45) kind = 'shooter';
   else if (roll > 0.65) kind = 'shooter';
   else if (roll > 0.35) kind = 'jumper';
 
   const scale = 1 + (State.wave - 1) * 0.22;
   const cfg = kind === 'boss'
-    ? { hp: 260 * scale, r: 36, spd: 155, color: '#ff2a55', dmg: 22 }
+    ? { hp: 280 * scale, r: 36, spd: 160, color: '#ff2a55', dmg: 22 }
     : kind === 'shooter'
-    ? { hp: 48 * scale, r: 20, spd: 120, color: '#e879f9', dmg: 14 }
+    ? { hp: 50 * scale, r: 20, spd: 125, color: '#e879f9', dmg: 14 }
     : kind === 'jumper'
-    ? { hp: 55 * scale, r: 20, spd: 210, color: '#fb923c', dmg: 16 }
-    : { hp: 42 * scale, r: 20, spd: 230 * Math.min(1.5, 1 + State.wave * 0.04), color: '#f43f5e', dmg: 13 };
+    ? { hp: 56 * scale, r: 20, spd: 215, color: '#fb923c', dmg: 16 }
+    : { hp: 44 * scale, r: 20, spd: 235 * Math.min(1.5, 1 + State.wave * 0.04), color: '#f43f5e', dmg: 13 };
 
   State.enemies.push({
     kind,
@@ -461,6 +472,7 @@ function spawnEnemy() {
     color: cfg.color,
     state: 'chase',
     stateTimer: 0,
+    bossPattern: 0,
     hitFlash: 0
   });
 }
@@ -607,24 +619,32 @@ function stepSimulation(dt) {
   State.spawnTimer -= enemyDt;
   if (State.spawnTimer <= 0 && State.enemies.length < 6 + Math.min(6, State.wave)) {
     spawnEnemy();
-    State.spawnTimer = Math.max(0.75, 1.9 - State.wave * 0.08);
+    State.spawnTimer = Math.max(0.7, 1.85 - State.wave * 0.08);
   }
 
   for (const e of State.enemies) {
     e.hitFlash = Math.max(0, e.hitFlash - dt);
     e.stateTimer += enemyDt;
     const dx = p.x - e.x;
+    const dy = p.y - e.y;
     const distX = Math.abs(dx);
 
     if (e.state === 'chase') {
       const dir = dx >= 0 ? 1 : -1;
-      e.vx = lerp(e.vx, dir * e.spd, Math.min(1, enemyDt * 8));
-      if (e.kind === 'jumper' && e.stateTimer > 1.3 && distX < 360) {
-        e.vy = -580;
+      const spdMult = e.kind === 'shooter' && distX < 180 ? -0.65 : 1;
+      e.vx = lerp(e.vx, dir * e.spd * spdMult, Math.min(1, enemyDt * 8));
+
+      if ((e.kind === 'jumper' || e.kind === 'shooter') && dy < -70 && distX < 320 && e.stateTimer > 1.25 && e.y >= State.worldH - 80 - e.r - 4) {
+        e.vy = -610;
         e.stateTimer = 0;
       }
-      if ((e.kind === 'shooter' && distX < 460 && e.stateTimer > 1.5) ||
-          ((e.kind === 'rusher' || e.kind === 'boss') && distX < 250 && e.stateTimer > 1.4)) {
+
+      if (e.kind === 'boss' && e.stateTimer > 1.35) {
+        e.bossPattern = (e.bossPattern + 1) % 3;
+        e.state = 'windup';
+        e.stateTimer = 0;
+      } else if ((e.kind === 'shooter' && distX < 470 && e.stateTimer > 1.45) ||
+                 ((e.kind === 'rusher' || e.kind === 'jumper') && distX < 255 && e.stateTimer > 1.35)) {
         e.state = 'windup';
         e.stateTimer = 0;
       }
@@ -633,25 +653,56 @@ function stepSimulation(dt) {
       if (e.stateTimer >= 0.42) {
         e.state = 'attack';
         e.stateTimer = 0;
+        const dir = dx >= 0 ? 1 : -1;
         if (e.kind === 'shooter') {
           const ang = Math.atan2(p.y - e.y, p.x - e.x);
           State.projectiles.push({
             x: e.x, y: e.y,
-            vx: Math.cos(ang) * 330,
-            vy: Math.sin(ang) * 330,
+            vx: Math.cos(ang) * 340,
+            vy: Math.sin(ang) * 340,
             r: 6.5,
             dmg: e.dmg,
             fromEnemy: true,
             color: '#f472b6',
             life: 2.6
           });
+        } else if (e.kind === 'boss') {
+          if (e.bossPattern === 0) {
+            e.vx = dir * (e.spd * 2.65);
+          } else if (e.bossPattern === 1) {
+            e.vy = -620;
+            e.vx = dir * (e.spd * 1.4);
+            addShockwave(e.x, e.y + e.r, 85, '#ff2a55');
+          } else {
+            for (const spread of [-0.22, 0, 0.22]) {
+              const ang = Math.atan2(p.y - e.y, p.x - e.x) + spread;
+              State.projectiles.push({
+                x: e.x, y: e.y - 6,
+                vx: Math.cos(ang) * 310,
+                vy: Math.sin(ang) * 310,
+                r: 7,
+                dmg: e.dmg * 0.85,
+                fromEnemy: true,
+                color: '#ff2a55',
+                life: 2.8
+              });
+            }
+          }
+        } else if (e.kind === 'jumper') {
+          e.vy = -560;
+          e.vx = dir * (e.spd * 1.9);
         } else {
-          const dir = dx >= 0 ? 1 : -1;
-          e.vx = dir * (e.spd * 2.4);
+          e.vx = dir * (e.spd * 2.45);
         }
       }
     } else if (e.state === 'attack') {
-      if (e.stateTimer >= 0.28) {
+      if (e.stateTimer >= 0.3) {
+        e.state = 'recover';
+        e.stateTimer = 0;
+      }
+    } else if (e.state === 'recover') {
+      e.vx = lerp(e.vx, 0, Math.min(1, enemyDt * 9));
+      if (e.stateTimer >= (e.kind === 'boss' ? 0.55 : 0.45)) {
         e.state = 'chase';
         e.stateTimer = 0;
       }
@@ -772,7 +823,6 @@ function drawVanguard(p) {
   ctx.translate(p.x, p.y + 4);
   if (p.invuln > 0 && Math.floor(State.time * 24) % 2 === 0) ctx.globalAlpha = 0.5;
 
-  // ظل أرضي متدرج تحت القدمين
   const shGrad = ctx.createRadialGradient(0, 22, 2, 0, 22, 24);
   shGrad.addColorStop(0, 'rgba(0,0,0,0.52)');
   shGrad.addColorStop(1, 'rgba(0,0,0,0)');
@@ -784,7 +834,6 @@ function drawVanguard(p) {
   ctx.rotate(lean);
   ctx.scale(p.facing, 1);
 
-  // وشاح / أجنحة خلفية حسب الفئة
   const trailLen = p.dashTimer > 0 ? 46 : (moving ? 28 : 15) + Math.sin(State.time * 22) * 4;
   ctx.strokeStyle = p.dashTimer > 0 ? '#fde047' : p.accent;
   ctx.lineWidth = p.id === 'warden' ? 5.5 : 4.5;
@@ -806,7 +855,6 @@ function drawVanguard(p) {
     ctx.globalAlpha = (p.invuln > 0 && Math.floor(State.time * 24) % 2 === 0) ? 0.5 : 1;
   }
 
-  // الساق الخلفية + مفاصل
   const bHipX = -4, bHipY = 7;
   const bKneeX = bHipX - hipSwing * 0.65, bKneeY = bHipY + 8 + liftAir * 0.4;
   const bFootX = bKneeX - hipSwing * 0.55 - kneeSwing * 0.25, bFootY = 21 + liftAir;
@@ -822,7 +870,6 @@ function drawVanguard(p) {
   ctx.fillStyle = '#64748b';
   ctx.fillRect(bFootX - 3, bFootY - 2, 11, 5);
 
-  // الذراع الخلفية + مفصل كوع
   const bShX = -4, bShY = -8;
   const bElbX = bShX + hipSwing * 0.45, bElbY = bShY + 7;
   const bHandX = bElbX + hipSwing * 0.35, bHandY = bElbY + 6;
@@ -835,7 +882,6 @@ function drawVanguard(p) {
   ctx.stroke();
   drawJoint(bElbX, bElbY, 2.2, '#64748b');
 
-  // الجذع المدرّع بتدرج وتفاصيل
   const torsoGrad = ctx.createLinearGradient(-12, -11, 12, 8);
   torsoGrad.addColorStop(0, '#1e293b');
   torsoGrad.addColorStop(1, '#090f1e');
@@ -851,7 +897,6 @@ function drawVanguard(p) {
   ctx.fill();
   ctx.stroke();
 
-  // نواة الطاقة على الصدر
   ctx.fillStyle = p.color;
   ctx.beginPath();
   ctx.moveTo(2, -6.5);
@@ -862,7 +907,6 @@ function drawVanguard(p) {
   ctx.fill();
   drawJoint(2, -1.5, 2, '#ffffff');
 
-  // الساق الأمامية + مفصل ركبة وحذاء
   const fHipX = 4, fHipY = 7;
   const fKneeX = fHipX + hipSwing * 0.65, fKneeY = fHipY + 8 + liftAir * 0.4;
   const fFootX = fKneeX + hipSwing * 0.55, fFootY = 21 + liftAir;
@@ -877,7 +921,6 @@ function drawVanguard(p) {
   ctx.fillStyle = p.color;
   ctx.fillRect(fFootX - 3, fFootY - 2, 12, 5);
 
-  // الرأس والخوذة وقناع الرؤية
   ctx.fillStyle = '#e2f8ff';
   ctx.strokeStyle = p.color;
   ctx.lineWidth = 2;
@@ -901,7 +944,6 @@ function drawVanguard(p) {
   ctx.fillStyle = p.color;
   ctx.fillRect(4, -19.5, 7, 3);
 
-  // الذراع الأمامية + مفصل كتف/كوع + السلاح / النصل الضوئي
   ctx.save();
   ctx.translate(3, -6);
   ctx.rotate(-0.4 + slashSwing);
@@ -965,6 +1007,12 @@ function drawEnemy(e) {
     ctx.lineWidth = 2.8;
     ctx.beginPath();
     ctx.arc(0, 0, e.r + 12 + Math.sin(State.time * 36) * 2.5, 0, Math.PI * 2);
+    ctx.stroke();
+  } else if (e.state === 'recover') {
+    ctx.strokeStyle = 'rgba(148,163,184,0.55)';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.arc(0, -e.r - 10, 4, 0, Math.PI * 2);
     ctx.stroke();
   }
 
@@ -1054,7 +1102,7 @@ function drawEnemy(e) {
     ctx.fillStyle = e.state === 'windup' ? '#fde047' : bodyCol;
     ctx.fillRect(5 * s, -18 * s, 4 * s, 2 * s);
 
-    const armAngle = e.state === 'windup' ? -0.95 : -0.15;
+    const armAngle = e.state === 'windup' ? -0.95 : (e.state === 'recover' ? 0.35 : -0.15);
     ctx.save();
     ctx.translate(3 * s, -5 * s);
     ctx.rotate(armAngle);
@@ -1091,7 +1139,6 @@ function renderFrame() {
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, State.width, State.height);
 
-  // سديم كوني ناعم في العمق
   const neb1 = ctx.createRadialGradient(State.width * 0.25, State.height * 0.28, 12, State.width * 0.25, State.height * 0.28, State.width * 0.45);
   neb1.addColorStop(0, 'rgba(56, 248, 255, 0.08)');
   neb1.addColorStop(1, 'rgba(56, 248, 255, 0)');
@@ -1121,7 +1168,6 @@ function renderFrame() {
   ctx.scale(State.zoom, State.zoom);
   ctx.translate(-State.camX + shX, -State.camY + shY);
 
-  // هياكل خلفية ذات عمق وتفاصيل معمارية
   for (let gx = 180; gx < State.worldW; gx += 380) {
     ctx.fillStyle = 'rgba(24, 40, 82, 0.42)';
     ctx.fillRect(gx, State.worldH - 260, 28, 180);
@@ -1144,7 +1190,6 @@ function renderFrame() {
     ctx.fillRect(pl.x, pl.y, pl.w, 3.5);
   }
 
-  // موجات الصدمة عند الضرب والاندفاع والانفجار
   for (const sw of State.shockwaves) {
     ctx.save();
     ctx.globalAlpha = clamp(sw.life / sw.maxLife, 0, 1) * 0.75;
