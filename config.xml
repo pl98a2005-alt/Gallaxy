@@ -1,14 +1,13 @@
 <?xml version='1.0' encoding='utf-8'?>
-<widget xmlns="http://www.w3.org/ns/widgets" id="com.galaxyrunner.v3" version="1.0.0">
+<widget id="com.galaxyrunner.v3" version="1.0.0" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
     <name>Galaxy Runner V3</name>
-    <description>لعبة أوفلاين احترافية</description>
+    <description>NEBULA VANGUARD</description>
+    <author email="dev@example.com">NEBULA VANGUARD</author>
     <content src="index.html" />
-    <preference name="Orientation" value="landscape" />
-    <preference name="Fullscreen" value="true" />
-    <preference name="BackgroundColor" value="0xff05050f" />
-    <platform name="android">
-        <preference name="android-minSdkVersion" value="22" />
-        <preference name="android-targetSdkVersion" value="35" />
-        <preference name="AndroidInsecureFileModeEnabled" value="true" />
-    <preference name="android-compileSdkVersion" value="35" /><preference name="android-buildToolsVersion" value="35.0.0" /></platform>
-<preference name="android-minSdkVersion" value="22" /><preference name="android-targetSdkVersion" value="35" /><preference name="android-compileSdkVersion" value="35" /><preference name="android-buildToolsVersion" value="35.0.0" /></widget>
+    <allow-intent href="http://*/*" />
+    <allow-intent href="https://*/*" />
+    <preference name="DisallowOverscroll" value="true" />
+    <preference name="AndroidPersistentFileLocation" value="Compatibility" />
+    <preference name="android-targetSdkVersion" value="34" />
+    <preference name="android-compileSdkVersion" value="34" />
+</widget>
