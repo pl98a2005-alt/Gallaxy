@@ -2,19 +2,17 @@
 set -euo pipefail
 
 export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
-export ANDROID_SDK_ROOT="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+unset ANDROID_SDK_ROOT || true
 
-section() {
+log_step() {
   echo ""
   echo "=================================================="
-  echo ">>> $1"
+  echo "▶ $1"
   echo "=================================================="
 }
 
-ensure_sdk() {
-  local api_ver="${1:-35}"
-  local bt_ver="${2:-35.0.0}"
-  section "Ensuring SDK android-${api_ver} & build-tools;${bt_ver}"
+setup_sdk_35() {
+  log_step "Ensuring Android SDK 35 & Build-Tools 35.0.0"
   mkdir -p "$ANDROID_HOME"
 
   SDKMANAGER=""
@@ -42,154 +40,119 @@ ensure_sdk() {
   yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses >/dev/null 2>&1 || true
   "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --install \
     "platform-tools" \
-    "platforms;android-${api_ver}" \
-    "build-tools;${bt_ver}"
+    "platforms;android-35" \
+    "build-tools;35.0.0"
 }
 
-patch_line_27_xml() {
-  section "Smart XML Element Fix around Line 27"
+enforce_sdk_35_in_project() {
+  log_step "Enforcing API 35 & Build-Tools >= 35.0.0 across project files"
   python3 - << 'PY'
-import glob, os, re
+import glob, json, os, re
 
-patterns = [
-    os.path.expanduser("~/.gradle/caches/**/appcompat-*/res/values/values.xml"),
-    "platforms/android/app/build/intermediates/**/values/values.xml"
-]
+if os.path.isfile("config.xml"):
+    with open("config.xml", "r", encoding="utf-8", errors="ignore") as f:
+        c = f.read()
+    for pref in ("android-targetSdkVersion", "android-compileSdkVersion"):
+        if pref in c:
+            c = re.sub(rf'name="{pref}"\s+value="[^"]*"', f'name="{pref}" value="35"', c)
+        else:
+            c = c.replace("</widget>", f'    <preference name="{pref}" value="35" />\n</widget>')
+    if "android-buildToolsVersion" in c:
+        c = re.sub(r'name="android-buildToolsVersion"\s+value="[^"]*"', 'name="android-buildToolsVersion" value="35.0.0"', c)
+    else:
+        c = c.replace("</widget>", '    <preference name="android-buildToolsVersion" value="35.0.0" />\n</widget>')
+    with open("config.xml", "w", encoding="utf-8") as f:
+        f.write(c)
 
-seen = set()
-modified = 0
+for cfg_path in glob.glob("platforms/android/**/cdvGradleConfig.json", recursive=True):
+    with open(cfg_path, "r", encoding="utf-8", errors="ignore") as f:
+        data = json.load(f)
+    data["SDK_VERSION"] = 35
+    data["ANDROID_TARGET_SDK_VERSION"] = 35
+    data["ANDROID_BUILD_TOOLS_VERSION"] = "35.0.0"
+    with open(cfg_path, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2)
+    print("Updated:", cfg_path)
 
-for pat in patterns:
-    for p in glob.glob(pat, recursive=True):
-        real = os.path.abspath(p)
-        if real in seen or not os.path.isfile(real):
+for gradle_path in glob.glob("platforms/android/**/build.gradle", recursive=True):
+    with open(gradle_path, "r", encoding="utf-8", errors="ignore") as f:
+        g = f.read()
+    g = re.sub(r'buildToolsVersion\s+["\']34\.[^"\']*["\']', 'buildToolsVersion "35.0.0"', g)
+    g = re.sub(r'compileSdkVersion\s+34\b', 'compileSdkVersion 35', g)
+    g = re.sub(r'targetSdkVersion\s+34\b', 'targetSdkVersion 35', g)
+    with open(gradle_path, "w", encoding="utf-8") as f:
+        f.write(g)
+PY
+}
+
+tune_gradle_props() {
+  log_step "Writing stable gradle.properties"
+  python3 - << 'PY'
+import glob, os
+
+for props in glob.glob("platforms/android/**/gradle.properties", recursive=True):
+    with open(props, "r", encoding="utf-8", errors="ignore") as f:
+        lines = f.read().splitlines()
+    kv = {}
+    for ln in lines:
+        s = ln.strip()
+        if not s or s.startswith("#") or "=" not in s:
             continue
-        seen.add(real)
+        k, v = s.split("=", 1)
+        kv[k.strip()] = v.strip()
 
-        with open(real, "rb") as fb:
-            raw_bytes = fb.read()
-        text = raw_bytes.decode("utf-8", errors="replace")
-        lines = text.splitlines()
+    kv["android.enableResourceOptimizations"] = "false"
+    kv["android.enableR8.fullMode"] = "false"
+    kv["org.gradle.jvmargs"] = "-Xmx3g -Dfile.encoding=UTF-8"
 
-        if len(lines) >= 27:
-            print(f"[Target] {real} (total={len(lines)})")
-            for idx in range(max(0, 23), min(len(lines), 31)):
-                mark = " <-- LINE 27" if idx == 26 else ""
-                print(f"  {idx+1:3d}: {ascii(lines[idx])}{mark}")
-
-            # حساب إزاحة السطر 27 وحذف الكتلة XML المحيطة به إن أمكن
-            line_starts = []
-            pos = 0
-            for ln in lines:
-                line_starts.append(pos)
-                pos += len(ln) + 1  # account for \n
-
-            target_pos = line_starts[26]
-            # ابحث عن أقرب بداية عنصر (<color أو <item أو <declare-styleable أو <dimen أو <style) قبل السطر 27
-            tag_match = None
-            for m in re.finditer(r"<(color|item|declare-styleable|dimen|string|bool|integer|style)\b", text[:target_pos + len(lines[26])]):
-                tag_match = m
-
-            new_text = text
-            if tag_match:
-                tag_name = tag_match.group(1)
-                start_idx = tag_match.start()
-                close_pat = re.compile(rf"</{re.escape(tag_name)}>|/>")
-                end_m = close_pat.search(text, pos=start_idx)
-                if end_m:
-                    end_idx = end_m.end()
-                    # إذا كان هناك فاصل أسطر بعد الوسم مباشرة، احذفه أيضاً
-                    while end_idx < len(text) and text[end_idx] in ("\r", "\n"):
-                        end_idx += 1
-                    print(f"[Remove Node] <{tag_name}> span=({start_idx}..{end_idx})")
-                    new_text = text[:start_idx] + text[end_idx:]
-
-            if new_text == text:
-                lines[26] = ""
-                new_text = "\n".join(lines) + "\n"
-                print("[Fallback Line Blanked] Line 27 cleared")
-
-            with open(real, "w", encoding="utf-8") as fw:
-                fw.write(new_text)
-            modified += 1
-
-print(f"Modified XML files count: {modified}")
+    out = [f"{k}={v}" for k, v in kv.items()]
+    with open(props, "w", encoding="utf-8") as f:
+        f.write("\n".join(out) + "\n")
+    print("Tuned:", props)
 PY
 }
 
-force_sdk_level() {
-  local api_ver="$1"
-  local bt_ver="$2"
-  section "Forcing SDK ${api_ver} & Build-Tools ${bt_ver} in Cordova/Gradle"
-  if [ -f "config.xml" ]; then
-    python3 - << PY
-import re
-with open("config.xml", "r", encoding="utf-8", errors="ignore") as f:
-    c = f.read()
-c = re.sub(r'name="android-targetSdkVersion"\s+value="[^"]*"', f'name="android-targetSdkVersion" value="${api_ver}"', c)
-c = re.sub(r'name="android-compileSdkVersion"\s+value="[^"]*"', f'name="android-compileSdkVersion" value="${api_ver}"', c)
-c = re.sub(r'name="android-buildToolsVersion"\s+value="[^"]*"', f'name="android-buildToolsVersion" value="${bt_ver}"', c)
-with open("config.xml", "w", encoding="utf-8") as f:
-    f.write(c)
+diagnose_merged_values() {
+  log_step "Diagnosing merged values.xml & project resources"
+  python3 - << 'PY'
+import glob, os
+
+merged = "platforms/android/app/build/intermediates/incremental/debug/mergeDebugResources/merged.dir/values/values.xml"
+if os.path.isfile(merged):
+    with open(merged, "r", encoding="utf-8", errors="ignore") as f:
+        lines = f.read().splitlines()
+    print(f"Merged values.xml lines: {len(lines)}")
+    for idx in range(min(len(lines), 45)):
+        print(f"  {idx+1:3d}: {lines[idx]}")
+
+for res_file in glob.glob("platforms/android/app/src/main/res/values/*.xml"):
+    print("=== Project resource file:", res_file)
+    with open(res_file, "r", encoding="utf-8", errors="ignore") as f:
+        print(f.read())
 PY
-  fi
-  if [ -f "platforms/android/cdvGradleConfig.json" ]; then
-    python3 - << PY
-import json
-p = "platforms/android/cdvGradleConfig.json"
-with open(p, "r", encoding="utf-8") as f:
-    d = json.load(f)
-d["SDK_VERSION"] = ${api_ver}
-d["ANDROID_TARGET_SDK_VERSION"] = ${api_ver}
-d["ANDROID_BUILD_TOOLS_VERSION"] = "${bt_ver}"
-with open(p, "w", encoding="utf-8") as f:
-    json.dump(d, f, indent=2)
-PY
-  fi
 }
 
-clean_gradle_build() {
-  if [ -x "platforms/android/gradlew" ]; then
-    (cd platforms/android && chmod +x gradlew && ./gradlew clean --no-daemon >/dev/null 2>&1 || true)
-  fi
-}
+setup_sdk_35
 
-ensure_sdk "35" "35.0.0"
-
-section "Installing NPM Dependencies & Preparing Android"
+log_step "Installing NPM Dependencies & Preparing Android"
 npm install --no-audit --no-fund
 npx cordova prepare android
+enforce_sdk_35_in_project
+tune_gradle_props
 
-if [ -f "platforms/android/gradle.properties" ]; then
-  grep -q "android.enableResourceOptimizations=" "platforms/android/gradle.properties" || echo "android.enableResourceOptimizations=false" >> "platforms/android/gradle.properties"
-  grep -q "org.gradle.jvmargs=" "platforms/android/gradle.properties" || echo "org.gradle.jvmargs=-Xmx3g -Dfile.encoding=UTF-8" >> "platforms/android/gradle.properties"
-fi
-
-section "Strategy 1: Clean Build with SDK 35"
-clean_gradle_build
+log_step "Path 1: Cordova Debug Build with SDK 35 & Build-Tools 35.0.0"
 if npx cordova build android --debug; then
   exit 0
 fi
 
-patch_line_27_xml
-clean_gradle_build
+diagnose_merged_values
 
-section "Strategy 2: Rebuild after Line-27 XML Patch"
-if npx cordova build android --debug; then
-  exit 0
-fi
-
-section "Strategy 3: Direct Gradle assembleDebug with --rerun-tasks"
+log_step "Path 2: Direct Gradle assembleDebug with --rerun-tasks"
 if [ -x "platforms/android/gradlew" ]; then
-  if (cd platforms/android && ./gradlew assembleDebug --rerun-tasks --stacktrace); then
+  if (cd platforms/android && chmod +x gradlew && ./gradlew clean assembleDebug --rerun-tasks --stacktrace); then
     exit 0
   fi
 fi
 
-section "Strategy 4: Fallback to Android SDK 34 & Build-Tools 34.0.0"
-ensure_sdk "34" "34.0.0"
-force_sdk_level "34" "34.0.0"
-npx cordova prepare android
-patch_line_27_xml
-clean_gradle_build
+log_step "Path 3: Cordova Debug Build with --stacktrace"
 npx cordova build android --debug -- --stacktrace
