@@ -236,6 +236,71 @@ const Save = {
 };
 Save.load();
 
+
+// ===== REAL AUDIO ASSETS PLAYER =====
+const AudioAssets = {
+  paths: {},
+  bgmEl: null,
+  pool: {},
+  getAudio(key) {
+    const src = this.paths[key];
+    if (!src) return null;
+    if (!this.pool[key]) {
+      const a = new Audio(src);
+      a.preload = 'auto';
+      this.pool[key] = a;
+    }
+    return this.pool[key];
+  },
+  playSfx(key, fallbackFn) {
+    const vol = (Save.data.settings.sfx || 0) / 100;
+    if (vol <= 0.005) return;
+    const base = this.getAudio(key);
+    if (base) {
+      try {
+        const clone = base.cloneNode(true);
+        clone.volume = Math.min(1, vol * 0.9);
+        clone.play().catch(() => {});
+        return;
+      } catch (_) {}
+    }
+    if (typeof fallbackFn === 'function') fallbackFn();
+  },
+  startBgm() {
+    const src = this.paths.bgm_space;
+    const vol = ((Save.data.settings.music || 0) / 100) * 0.65;
+    if (!src) return false;
+    try {
+      if (!this.bgmEl) {
+        this.bgmEl = new Audio(src);
+        this.bgmEl.loop = true;
+      }
+      this.bgmEl.volume = Math.min(1, vol);
+      if (vol > 0.005) {
+        this.bgmEl.play().catch(() => {});
+      } else {
+        this.bgmEl.pause();
+      }
+      return true;
+    } catch (_) {
+      return false;
+    }
+  },
+  stopBgm() {
+    if (this.bgmEl) {
+      try { this.bgmEl.pause(); } catch (_) {}
+    }
+  },
+  syncVolumes() {
+    if (this.bgmEl) {
+      const vol = ((Save.data.settings.music || 0) / 100) * 0.65;
+      this.bgmEl.volume = Math.min(1, vol);
+      if (vol <= 0.005) this.bgmEl.pause();
+      else if (State.running && !State.paused) this.bgmEl.play().catch(() => {});
+    }
+  }
+};
+
 // ===== OFFLINE WEB AUDIO SYNTH =====
 const Sound = {
   ctx: null, musicTimer: null, step: 0,
@@ -646,7 +711,7 @@ function triggerDashOrParry() {
     State.hitstop = 0.045;
     State.shake = 10;
     addShockwave(p.x, p.y, 76, '#4ade80');
-    Sound.parry();
+    AudioAssets.playSfx('dash', () => Sound.parry());
     addPopup(p.x, p.y - 38, 'PARRY!', '#4ade80');
     spawnParticles(p.x, p.y, '#4ade80', 14, 280);
     showMentorTip('ارتداد رائع! أعد الهجمة أو اضغط أثناء فترة استشفاء العدو.', 3.2);
@@ -673,7 +738,7 @@ function triggerAttack() {
   if (p.slashCd <= 0 && !isLaser) {
     p.slashCd = 0.28;
     p.slashArc = { x: p.x, y: p.y, dir: p.facing, r: p.slashRadius * 0.88, life: 0.12 };
-    Sound.slash();
+    AudioAssets.playSfx('dash', () => Sound.slash());
     const meleeDmg = p.baseDmg * p.dmgMult * (State.combo >= 6 ? 1.35 : 1);
     for (const e of [...State.enemies]) {
       const dx = e.x - p.x;
@@ -691,7 +756,7 @@ function triggerAttack() {
     const startY = p.y - 4;
 
     if (isLaser) {
-      Sound.laser();
+      AudioAssets.playSfx('laser', () => Sound.laser());
       const maxLen = 580;
       const endX = clamp(startX + p.facing * maxLen, 20, State.worldW - 20);
       const beamOffsets = p.extraShots > 0 ? [-7, 7] : [0];
@@ -710,9 +775,9 @@ function triggerAttack() {
       return;
     }
 
-    if (w.id === 'meteor') Sound.meteor();
-    else if (w.id === 'volt') Sound.volt();
-    else Sound.shoot();
+    if (w.id === 'meteor') AudioAssets.playSfx('shoot', () => Sound.meteor());
+    else if (w.id === 'volt') AudioAssets.playSfx('laser', () => Sound.volt());
+    else AudioAssets.playSfx('shoot', () => Sound.shoot());
 
     const baseAngle = p.facing > 0 ? 0 : Math.PI;
     const orbColor = w.id === 'shotgun' ? '#fbbf24' : w.id === 'meteor' ? '#fb923c' : w.id === 'volt' ? '#fde047' : p.color;
@@ -754,7 +819,7 @@ function useAbility(id) {
     State.hitstop = 0.045;
     addShockwave(p.x, p.y, 195, '#fbbf24');
     addShockwave(p.x, p.y, 130, '#fb7185');
-    Sound.explode();
+    AudioAssets.playSfx('explode', () => Sound.explode());
     spawnParticles(p.x, p.y, '#fde047', 28, 380);
     spawnParticles(p.x, p.y, '#fb7185', 16, 260);
     for (const e of [...State.enemies]) {
@@ -768,7 +833,7 @@ function useAbility(id) {
     p.invuln = Math.max(p.invuln, 1.0);
     addShockwave(p.x, p.y, 76, '#38f8ff');
     spawnParticles(p.x, p.y, '#38f8ff', 16, 210);
-    Sound.parry();
+    AudioAssets.playSfx('dash', () => Sound.parry());
     toast('درع الطاقة نشط');
   } else if (id === 'slow') {
     State.cd.slow = 10;
@@ -779,7 +844,7 @@ function useAbility(id) {
     toast('تباطؤ الزمن مفعل');
   } else if (id === 'bolt') {
     State.cd.bolt = 6;
-    Sound.bolt();
+    AudioAssets.playSfx('laser', () => Sound.bolt());
     const near = [...State.enemies]
       .sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))
       .slice(0, 5);
@@ -913,7 +978,7 @@ function damageEnemy(e, amount, knockX) {
     if (e.kind === 'boss' || Math.random() < 0.08) State.runGems++;
     State.xp += e.kind === 'boss' ? 45 : 14;
     addShockwave(e.x, e.y, e.kind === 'boss' ? 110 : 52, e.color);
-    Sound.explode();
+    AudioAssets.playSfx('explode', () => Sound.explode());
     spawnParticles(e.x, e.y, e.color, e.kind === 'boss' ? 32 : 14, 290);
 
     if (Math.random() < 0.35) {
@@ -955,7 +1020,7 @@ function damagePlayer(dmg) {
   State.shake = 12;
   State.hitstop = 0.035;
   addShockwave(p.x, p.y, 48, '#ff4d6d');
-  Sound.hit();
+  AudioAssets.playSfx('hit', () => Sound.hit());
   spawnParticles(p.x, p.y, '#ff4d6d', 12, 220);
   if (p.hp < p.maxHp * 0.35) {
     showMentorTip('صحتك منخفضة! اجمع كرات الشفاء أو فعّل درع الطاقة.', 3.4);
@@ -1286,7 +1351,7 @@ function stepSimulation(dt) {
     if (Math.hypot(pk.x - p.x, pk.y - p.y) < p.r + 18) {
       if (pk.kind === 'coin') { State.runCoins += 10; addPopup(p.x, p.y - 30, '+10 🪙', '#fde047'); }
       else { p.hp = Math.min(p.maxHp, p.hp + 25); addPopup(p.x, p.y - 30, '+25 ❤', '#4ade80'); }
-      Sound.pickup();
+      AudioAssets.playSfx('pickup', () => Sound.pickup());
       return false;
     }
     return pk.life > 0;
@@ -2161,7 +2226,7 @@ function beginStage(lv) {
   $('abilitiesBar').classList.remove('hidden');
   $('touchControls').classList.remove('hidden');
   showMentorTip(isl.mentorTip, 4.2);
-  Sound.startMusic();
+  if (!AudioAssets.startBgm()) Sound.startMusic();
 }
 
 function startRunFromLv(lv) {
@@ -2177,9 +2242,9 @@ function startRunFromLv(lv) {
 function endRunScreen(won, stars = 0) {
   State.running = false;
   State.paused = false;
-  Sound.stopMusic();
+  AudioAssets.stopBgm(); Sound.stopMusic();
   $('mentorBanner').classList.add('hidden');
-  if (won) Sound.levelup(); else Sound.gameover();
+  if (won) AudioAssets.playSfx('levelup', () => Sound.levelup()); else Sound.gameover();
   hideToast();
 
   Save.data.coins += State.runCoins;
@@ -2211,7 +2276,7 @@ function endRunScreen(won, stars = 0) {
 
 function openLevelup() {
   State.paused = true;
-  Sound.levelup();
+  AudioAssets.playSfx('levelup', () => Sound.levelup());
   const grid = $('levelupGrid');
   grid.innerHTML = '';
   const charPicks = [...CHAR_DRAFT_CARDS].sort(() => Math.random() - 0.5).slice(0, 2);
@@ -2254,7 +2319,7 @@ function renderShop() {
         Save.data.coins -= cost;
         Save.data.upgrades[u.id] = lvl + 1;
         Save.save();
-        Sound.pickup();
+        AudioAssets.playSfx('pickup', () => Sound.pickup());
         renderShop();
       };
       grid.appendChild(div);
@@ -2279,7 +2344,7 @@ function renderShop() {
         Save.data.ownedWeapons.push(w.id);
         Save.data.weapon = w.id;
         Save.save();
-        Sound.pickup();
+        AudioAssets.playSfx('pickup', () => Sound.pickup());
         renderShop();
       };
       grid.appendChild(div);
@@ -2296,7 +2361,7 @@ function renderShop() {
         Save.data.coins -= ab.price;
         Save.data.unlockedAbilities.push(ab.id);
         Save.save();
-        Sound.pickup();
+        AudioAssets.playSfx('pickup', () => Sound.pickup());
         renderShop();
       };
       grid.appendChild(div);
@@ -2407,7 +2472,7 @@ $('btnExitToMenu').onclick = () => {
   State.running = false;
   State.paused = false;
   State.stageCleared = false;
-  Sound.stopMusic();
+  AudioAssets.stopBgm(); Sound.stopMusic();
   $('mentorBanner').classList.add('hidden');
   $('hud').classList.add('hidden');
   $('pauseBtn').classList.add('hidden');
@@ -2426,7 +2491,7 @@ $('btnOverWorlds').onclick = () => {
 };
 $('btnOverMenu').onclick = () => { refreshMenu(); showOverlay('screenMenu'); };
 
-$('rngMusic').oninput = e => { Save.data.settings.music = +e.target.value; Save.save(); };
+$('rngMusic').oninput = e => { Save.data.settings.music = +e.target.value; Save.save(); AudioAssets.syncVolumes(); }; // e => { Save.data.settings.music = +e.target.value; Save.save(); };
 $('rngSfx').oninput = e => { Save.data.settings.sfx = +e.target.value; Save.save(); };
 $('rngVibe').oninput = e => { Save.data.settings.vibe = +e.target.value; Save.save(); };
 
