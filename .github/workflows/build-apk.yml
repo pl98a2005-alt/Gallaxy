@@ -34,16 +34,12 @@ jobs:
           ls -lh platforms/android/app/build/outputs/apk/debug/
 
       - name: Upload Debug APK Artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: GalaxyRunner-Debug-APK
-          path: platforms/android/app/build/outputs/apk/debug/app-debug.apk
 
-      - name: Publish APK to GitHub Release
+- name: Publish latest-debug release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          APK_PATH: platforms/android/app/build/outputs/apk/debug/app-debug.apk
         run: |
-          APK_PATH="platforms/android/app/build/outputs/apk/debug/app-debug.apk"
-          if [ -f "$APK_PATH" ]; then
-            gh release create latest-debug "$APK_PATH#NEBULA-VANGUARD-debug.apk" --title "NEBULA VANGUARD Debug APK" --notes "Latest debug build" || gh release upload latest-debug "$APK_PATH#NEBULA-VANGUARD-debug.apk" --clobber
-          fi
+          set -e
+          gh release delete latest-debug --yes --cleanup-tag || true
+          gh release create latest-debug "$APK_PATH#NEBULA-VANGUARD-debug.apk" --title "Latest Debug Build" --notes "Automated debug APK build for NEBULA VANGUARD"
