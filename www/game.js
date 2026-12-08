@@ -11,7 +11,6 @@ const rand = (a, b) => a + Math.random() * (b - a);
 
 function toast(msg) {
   const t = $('toast');
-  if (!t) return;
   t.textContent = msg;
   t.classList.add('show');
   clearTimeout(toast._tm);
@@ -20,23 +19,8 @@ function toast(msg) {
 
 function hideToast() {
   const t = $('toast');
-  if (!t) return;
   t.classList.remove('show');
   clearTimeout(toast._tm);
-}
-
-function setGameplayHudVisible(visible) {
-  ['hud', 'pauseBtn', 'abilitiesBar', 'touchControls'].forEach(id => {
-    const el = $(id);
-    if (!el) return;
-    if (visible) {
-      el.classList.remove('hidden');
-      el.style.display = '';
-    } else {
-      el.classList.add('hidden');
-      el.style.display = 'none';
-    }
-  });
 }
 
 // ===== LOCALIZATION & LANGUAGE SYSTEM =====
@@ -45,11 +29,11 @@ const LANG_UI = {
     dir: 'rtl', lang: 'ar',
     continueStage: stg => stg > 1 ? `▶ أكمل المستوى ${stg}` : '▶ ابدأ الجولة',
     islandsBtn: 'مود الجزر والقصص',
-    shopBtn: 'المتجر', charsBtn: 'الجلود والطلائع', achievBtn: 'العلامات والأرشيف', statsBtn: 'الإحصائيات', settingsBtn: 'الإعدادات والهوية',
+    shopBtn: 'المتجر', charsBtn: 'الجلود والطلائع', achievBtn: 'العلامات والأرشيف', statsBtn: 'الإحصائيات', settingsBtn: 'الإعدادات والتحكم',
     islandsTitle: 'مود الجزر • سكانها وقصصها',
     islandsLead: 'اختر الجزيرة، ثم القصة (3 قصص بكل جزيرة)، ثم المستوى (9 مستويات للمبتدئ: 3×3).',
     shopTitle: 'متجر الطليعة', charsTitle: 'الجلود وفئات الطليعة', achievTitle: 'العلامات والأرشيف', statsTitle: 'الإحصائيات والسجل',
-    settingsTitle: 'الإعدادات والهوية والبيانات', langLbl: 'اللغة', musicLbl: 'الموسيقى / اللحن', sfxLbl: 'المؤثرات', vibeLbl: 'الاهتزاز',
+    settingsTitle: 'الإعدادات والتحكم والبيانات', langLbl: 'اللغة', musicLbl: 'الموسيقى / اللحن', sfxLbl: 'المؤثرات', vibeLbl: 'الاهتزاز',
     levelupTitle: 'ترقية فورية', levelupLead: 'اختر ميزة أو تآزراً إضافياً لهذه الجولة',
     pauseTitle: 'إيقاف مؤقت', resumeBtn: 'استئناف', restartBtn: 'إعادة المستوى الحالي', exitBtn: 'القائمة الرئيسية',
     overTitle: 'سقطت الطليعة', retryBtn: 'إعادة المستوى الحالي', overIslandsBtn: 'الجزر والمستويات', overMenuBtn: 'الرئيسية',
@@ -61,11 +45,11 @@ const LANG_UI = {
     dir: 'rtl', lang: 'ar',
     continueStage: stg => stg > 1 ? `▶ Continue LEVEL ${stg}` : '▶ ابدأ RUN',
     islandsBtn: 'ISLANDS & LORE',
-    shopBtn: 'المتجر • SHOP', charsBtn: 'الجلود • SKINS', achievBtn: 'MARKS & CODEX', statsBtn: 'الإحصائيات • STATS', settingsBtn: 'الضبط والهوية',
+    shopBtn: 'المتجر • SHOP', charsBtn: 'الجلود • SKINS', achievBtn: 'MARKS & CODEX', statsBtn: 'الإحصائيات • STATS', settingsBtn: 'الضبط والتحكم',
     islandsTitle: 'ISLANDS MODE • سكان الجزر وقصصها',
     islandsLead: 'اختر الجزيرة والقصة والمستوى — كل جزيرة 3 قصص وكل قصة 3 مستويات للمبتدئ.',
     shopTitle: 'متجر الطليعة • ARMORY', charsTitle: 'الجلود وفئات الطليعة', achievTitle: 'العلامات والأرشيف • CODEX', statsTitle: 'الإحصائيات • STATS',
-    settingsTitle: 'الإعدادات والهوية • SETTINGS', langLbl: 'اللغة • LANG', musicLbl: 'الموسيقى / اللحن', sfxLbl: 'المؤثرات', vibeLbl: 'الاهتزاز',
+    settingsTitle: 'الإعدادات والتحكم • SETTINGS', langLbl: 'اللغة • LANG', musicLbl: 'الموسيقى / اللحن', sfxLbl: 'المؤثرات', vibeLbl: 'الاهتزاز',
     levelupTitle: 'ترقية فورية • SYNERGY', levelupLead: 'اختر ميزة أو تآزراً إضافياً لهذه الجولة',
     pauseTitle: 'إيقاف مؤقت • PAUSED', resumeBtn: 'استئناف • RESUME', restartBtn: 'إعادة المستوى', exitBtn: 'القائمة الرئيسية',
     overTitle: 'سقطت الطليعة • RUN ENDED', retryBtn: 'إعادة المستوى', overIslandsBtn: 'الجزر • ISLANDS', overMenuBtn: 'الرئيسية',
@@ -77,11 +61,11 @@ const LANG_UI = {
     dir: 'rtl', lang: 'ar',
     continueStage: stg => stg > 1 ? `▶ متابعة المستوى ${stg}` : '▶ بدء الجولة',
     islandsBtn: 'طور الجزر والقصص',
-    shopBtn: 'المتجر', charsBtn: 'الجلود والطلائع', achievBtn: 'العلامات والأرشيف', statsBtn: 'الإحصائيات', settingsBtn: 'الإعدادات والهوية',
+    shopBtn: 'المتجر', charsBtn: 'الجلود والطلائع', achievBtn: 'العلامات والأرشيف', statsBtn: 'الإحصائيات', settingsBtn: 'الإعدادات والتحكم',
     islandsTitle: 'طور الجزر • سكانها وقصصها',
     islandsLead: 'اختر الجزيرة ثم القصة ثم المستوى؛ ثلاث قصص لكل جزيرة وثلاثة مستويات للمبتدئ.',
     shopTitle: 'متجر العتاد والترقيات', charsTitle: 'الجلود وفئات الطليعة', achievTitle: 'العلامات والأرشيف', statsTitle: 'الإحصائيات التفصيلية',
-    settingsTitle: 'الإعدادات والهوية والبيانات', langLbl: 'اللغة', musicLbl: 'الموسيقى / اللحن', sfxLbl: 'المؤثرات', vibeLbl: 'الاهتزاز',
+    settingsTitle: 'الإعدادات والتحكم والبيانات', langLbl: 'اللغة', musicLbl: 'الموسيقى / اللحن', sfxLbl: 'المؤثرات', vibeLbl: 'الاهتزاز',
     levelupTitle: 'ترقية فورية', levelupLead: 'اختر ميزة أو تآزراً قتالياً لهذه الجولة',
     pauseTitle: 'إيقاف مؤقت', resumeBtn: 'استئناف', restartBtn: 'إعادة المستوى الحالي', exitBtn: 'القائمة الرئيسية',
     overTitle: 'سقطت الطليعة', retryBtn: 'إعادة المستوى الحالي', overIslandsBtn: 'الجزر والمستويات', overMenuBtn: 'الرئيسية',
@@ -93,11 +77,11 @@ const LANG_UI = {
     dir: 'rtl', lang: 'ar',
     continueStage: stg => stg > 1 ? `▶ كمل المستوى ${stg}` : '▶ ابدأ اللعب',
     islandsBtn: 'الجزر والقصص',
-    shopBtn: 'المتجر', charsBtn: 'الجلود والطلائع', achievBtn: 'العلامات والأرشيف', statsBtn: 'الإحصائيات', settingsBtn: 'الإعدادات والهوية',
+    shopBtn: 'المتجر', charsBtn: 'الجلود والطلائع', achievBtn: 'العلامات والأرشيف', statsBtn: 'الإحصائيات', settingsBtn: 'الإعدادات والتحكم',
     islandsTitle: 'مود الجزر • سكانها وقصصها',
     islandsLead: 'اختر الجزيرة والقصة والمستوى وخلك صامل؛ تقدمك محفوظ وما يرجع من الصفر.',
     shopTitle: 'متجر الطليعة', charsTitle: 'الجلود والطلائع', achievTitle: 'العلامات والأرشيف', statsTitle: 'الإحصائيات',
-    settingsTitle: 'الإعدادات والهوية والبيانات', langLbl: 'اللغة', musicLbl: 'الموسيقى / اللحن', sfxLbl: 'المؤثرات', vibeLbl: 'الاهتزاز',
+    settingsTitle: 'الإعدادات والتحكم والبيانات', langLbl: 'اللغة', musicLbl: 'الموسيقى / اللحن', sfxLbl: 'المؤثرات', vibeLbl: 'الاهتزاز',
     levelupTitle: 'ترقية سريعة', levelupLead: 'اختر ميزة أو تآزر يشد حيلك هالجولة',
     pauseTitle: 'توقف مؤقت', resumeBtn: 'كمل اللعب', restartBtn: 'إعادة المستوى', exitBtn: 'الرئيسية',
     overTitle: 'طاحت الطليعة', retryBtn: 'إعادة المستوى', overIslandsBtn: 'الجزر والمستويات', overMenuBtn: 'الرئيسية',
@@ -109,11 +93,11 @@ const LANG_UI = {
     dir: 'ltr', lang: 'en',
     continueStage: stg => stg > 1 ? `▶ Continue LEVEL ${stg}` : '▶ Start RUN',
     islandsBtn: 'Islands & Lore',
-    shopBtn: 'Shop', charsBtn: 'Skins & Vanguards', achievBtn: 'Marks & Codex', statsBtn: 'Stats', settingsBtn: 'Settings & Identity',
+    shopBtn: 'Shop', charsBtn: 'Skins & Vanguards', achievBtn: 'Marks & Codex', statsBtn: 'Stats', settingsBtn: 'Settings & Controls',
     islandsTitle: 'Islands Mode • Inhabitants & Lore',
     islandsLead: 'Pick an island, story (3 per island), and level (9 beginner levels: 3×3).',
     shopTitle: 'Vanguard Armory', charsTitle: 'Skins & Vanguards', achievTitle: 'Marks & Codex', statsTitle: 'Statistics & Log',
-    settingsTitle: 'Settings, Identity & Data', langLbl: 'Language', musicLbl: 'Music / Theme', sfxLbl: 'SFX', vibeLbl: 'Vibration',
+    settingsTitle: 'Settings, Controls & Data', langLbl: 'Language', musicLbl: 'Music / Theme', sfxLbl: 'SFX', vibeLbl: 'Vibration',
     levelupTitle: 'Instant Upgrade', levelupLead: 'Pick a perk or synergy for this run',
     pauseTitle: 'Paused', resumeBtn: 'Resume', restartBtn: 'Restart Level', exitBtn: 'Main Menu',
     overTitle: 'Vanguard Fallen', retryBtn: 'Restart Level', overIslandsBtn: 'Islands & Levels', overMenuBtn: 'Main Menu',
@@ -141,6 +125,7 @@ const ISLANDS = [
     scale: 1.0,
     accent: '#22f6ff',
     platFill: '#182852',
+    weather: 'calm',
     inhabitants: 'سكانها: حراس المنارات وبناة المراسي؛ انقسموا بين صامد ومنسحب يوم اضطرب المدار.',
     desc: 'سكان السواحل والمنارات؛ مستويات تمهيدية وقصص تأسيسية بطابع جنوبي ونداءات PARRY.',
     stories: [
@@ -156,6 +141,7 @@ const ISLANDS = [
     scale: 1.28,
     accent: '#c084fc',
     platFill: '#241848',
+    weather: 'storm',
     inhabitants: 'سكانها: صيادو العواصف وأصحاب أبراج البرق اللي تحولت تجاربهم إلى صواعق دائمة.',
     desc: 'صيادو العواصف وأبراج البرق؛ رماة وقافزون ومناورات أسرع.',
     stories: [
@@ -171,6 +157,7 @@ const ISLANDS = [
     scale: 1.56,
     accent: '#ff5cf4',
     platFill: '#2f1232',
+    weather: 'abyss',
     inhabitants: 'سكانها: حرس العرش وأمناء السجلات والمنفيون الذين عرفوا أسرار الغدر والنهايات.',
     desc: 'حرس العرش وأمناء السجلات؛ أقسى الموجات والزعماء وتلميحات الغدر والنهايات.',
     stories: [
@@ -196,8 +183,8 @@ const REWARD_MARKS = {
   enemy_eye: { name: 'عين السجل', icon: '◎', desc: 'اكتشاف قصة عدو أو سر قديم' }
 };
 
-function recordCodex(key, title, body) {
-  Save.data.codex[key] = { title, body, unlockedAt: Date.now() };
+function recordCodex(key, cat, title, body) {
+  Save.data.codex[key] = { cat, title, body, unlockedAt: Date.now() };
 }
 
 function grantRewardMark(markKey, bonusCoins = 60, bonusGems = 0, label = '') {
@@ -307,7 +294,7 @@ function pickMentor(bucket) {
 
 function openStoryOrSecretDialogue(isl, sItem) {
   const name = Save.data.profile.name || 'طليعة';
-  recordCodex(`island_${isl.id}`, isl.name, `${isl.inhabitants} — ${sItem.lore}`);
+  recordCodex(`island_${isl.id}_${sItem.id}`, 'island', `${isl.name} • ${sItem.title}`, `${isl.inhabitants} — ${sItem.lore}`);
   Save.save();
 
   const choices = [
@@ -322,7 +309,7 @@ function openStoryOrSecretDialogue(isl, sItem) {
       onPick: () => {
         Save.data.storyMemory.secretUnlocked = true;
         Save.data.storyMemory.betrayalExposed = true;
-        recordCodex(`secret_${isl.id}_${sItem.id}`, `سرّ ${isl.name} • ${sItem.title}`,
+        recordCodex(`secret_${isl.id}_${sItem.id}`, 'secret', `سرّ ${isl.name} • ${sItem.title}`,
           `يا ${name}، سكان الجزيرة چانوا حراس مدار قبل أن يغدر بيهم أحد أمناء السجلات ويفتح الصدع.`);
         grantRewardMark('mystery_star', 75, 1, 'قصة سرية');
         if (Save.data.storyMemory.betrayalTriggered) {
@@ -425,52 +412,24 @@ function hydrateAbilityIcons() {
   }
 }
 
-// ===== CONTROL LAYOUT BUILDER (POSITION, SCALE, OPACITY) =====
-const DEFAULT_CONTROL_LAYOUT = {
-  stick: { x: 14, y: -14, scale: 1.0, opacity: 0.92 },
-  parry: { x: -88, y: -14, scale: 1.0, opacity: 0.95 },
-  atk: { x: -14, y: -14, scale: 1.0, opacity: 0.96 },
-  jump: { x: -18, y: -88, scale: 1.0, opacity: 0.95 },
-  abilities: { x: 0, y: -14, scale: 1.0, opacity: 0.95 }
+// ===== CUSTOMIZABLE CONTROLS LAYOUT =====
+const DEFAULT_CTRL_LAYOUT = {
+  stick: { x: 0.14, y: 0.84, scale: 1.0, label: 'عصا الحركة' },
+  parry: { x: 0.63, y: 0.87, scale: 1.0, label: 'صد / اندفاع' },
+  atk: { x: 0.78, y: 0.86, scale: 1.0, label: 'زر الهجوم' },
+  jump: { x: 0.91, y: 0.87, scale: 1.0, label: 'زر القفز' },
+  abilities: { x: 0.50, y: 0.93, scale: 1.0, label: 'شريط القدرات' }
 };
 
-const CTRL_LABELS = {
-  stick: 'عصا الحركة',
-  parry: 'زر الصد / الاندفاع',
-  atk: 'زر الهجوم',
-  jump: 'زر القفز',
-  abilities: 'شريط القدرات'
-};
-
-function applyControlLayout() {
-  const layout = Save.data.controlLayout || DEFAULT_CONTROL_LAYOUT;
-  const w = window.innerWidth;
-  const h = window.innerHeight;
-
-  document.querySelectorAll('[data-ctrl-id]').forEach(el => {
-    const id = el.dataset.ctrlId;
-    const cfg = { ...(DEFAULT_CONTROL_LAYOUT[id] || { x: 0, y: 0, scale: 1, opacity: 0.95 }), ...(layout[id] || {}) };
-    const leftPx = cfg.x >= 0 ? cfg.x : (w + cfg.x - el.offsetWidth);
-    const topPx = cfg.y >= 0 ? cfg.y : (h + cfg.y - el.offsetHeight);
-
-    if (id === 'abilities') {
-      el.style.left = '0px';
-      el.style.right = 'auto';
-      el.style.bottom = 'auto';
-      el.style.top = '0px';
-      el.style.transform = `translate3d(${Math.round(cfg.x)}px, ${Math.round(cfg.y)}px, 0) scale(${cfg.scale})`;
-    } else {
-      el.style.left = '0px';
-      el.style.right = 'auto';
-      el.style.bottom = 'auto';
-      el.style.top = '0px';
-      el.style.transform = `translate3d(${Math.round(leftPx)}px, ${Math.round(topPx)}px, 0) scale(${cfg.scale})`;
-    }
-    el.style.opacity = String(clamp(cfg.opacity, 0.2, 1));
-  });
+function cloneLayout(src) {
+  const out = {};
+  for (const k of Object.keys(DEFAULT_CTRL_LAYOUT)) {
+    out[k] = { ...DEFAULT_CTRL_LAYOUT[k], ...(src && src[k] ? src[k] : {}) };
+  }
+  return out;
 }
 
-// ===== SAVE SYSTEM WITH IDENTITY, CODEX, STORY MEMORY & CONTROL LAYOUT =====
+// ===== SAVE SYSTEM =====
 const DEFAULT_SAVE = {
   onboarded: false,
   profile: { name: 'طليعة', age: 'prime' },
@@ -491,10 +450,10 @@ const DEFAULT_SAVE = {
   unlockedAbilities: ['bomb', 'shield', 'slow', 'bolt'],
   upgrades: { hp: 0, dmg: 0, spd: 0, parry: 0 },
   storyMemory: { secretUnlocked: false, betrayalTriggered: false, betrayalExposed: false },
-  controlLayout: structuredClone ? structuredClone(DEFAULT_CONTROL_LAYOUT) : JSON.parse(JSON.stringify(DEFAULT_CONTROL_LAYOUT)),
   codex: {},
   marks: {},
   achievements: {},
+  ctrlLayout: cloneLayout(DEFAULT_CTRL_LAYOUT),
   settings: { lang: 'SOUTH_IRAQI', music: 45, sfx: 75, vibe: 45 }
 };
 
@@ -511,10 +470,10 @@ const Save = {
           profile: { ...DEFAULT_SAVE.profile, ...(parsed.profile || {}) },
           upgrades: { ...DEFAULT_SAVE.upgrades, ...(parsed.upgrades || {}) },
           storyMemory: { ...DEFAULT_SAVE.storyMemory, ...(parsed.storyMemory || {}) },
-          controlLayout: { ...DEFAULT_CONTROL_LAYOUT, ...(parsed.controlLayout || {}) },
           codex: { ...(parsed.codex || {}) },
           marks: { ...(parsed.marks || {}) },
           achievements: { ...(parsed.achievements || {}) },
+          ctrlLayout: cloneLayout(parsed.ctrlLayout),
           settings: { ...DEFAULT_SAVE.settings, ...(parsed.settings || {}) }
         };
       }
@@ -529,6 +488,34 @@ const Save = {
   }
 };
 Save.load();
+
+function getCtrlElement(key) {
+  if (key === 'stick') return $('stickZone');
+  if (key === 'parry') return $('btnDashParry');
+  if (key === 'atk') return $('btnAtk');
+  if (key === 'jump') return $('btnJump');
+  if (key === 'abilities') return $('abilitiesBar');
+  return null;
+}
+
+function applyControlLayout() {
+  const layout = Save.data.ctrlLayout || cloneLayout(DEFAULT_CTRL_LAYOUT);
+  const w = Math.max(300, window.innerWidth);
+  const h = Math.max(300, window.innerHeight);
+
+  for (const [key, cfg] of Object.entries(layout)) {
+    const el = getCtrlElement(key);
+    if (!el) continue;
+    const px = clamp(cfg.x, 0.06, 0.94) * w;
+    const py = clamp(cfg.y, 0.14, 0.95) * h;
+    const sc = clamp(cfg.scale || 1, 0.7, 1.5);
+    el.style.left = `${px}px`;
+    el.style.top = `${py}px`;
+    el.style.right = 'auto';
+    el.style.bottom = 'auto';
+    el.style.transform = `translate(-50%, -50%) scale(${sc})`;
+  }
+}
 
 // ===== OFFLINE WEB AUDIO SYNTH & ADAPTIVE THEME =====
 const Sound = {
@@ -646,20 +633,35 @@ const ACHIEVEMENTS = [
 ];
 
 const DRAFT_CARDS = [
-  { name: 'شفرة واسعة', tag: 'هجومي', art: 'slash', desc: '+30% مدى هجوم قريب', apply: p => { p.slashRadius *= 1.3; } },
-  { name: 'طاقة متفجرة', tag: 'هجومي', art: 'fire', desc: '+25% ضرر أسلحة', apply: p => { p.dmgMult += 0.25; } },
-  { name: 'خفة مدار', tag: 'حركي', art: 'feather', desc: '+15% سرعة واندفاع أسرع', apply: p => { p.spd *= 1.15; p.dashCdMax = Math.max(0.45, p.dashCdMax * 0.8); } },
-  { name: 'تآزر الصد والصاعقة', tag: 'تآزر SYNERGY', art: 'bolt', desc: 'الـ PARRY يطلق موجة صدمة أوسع ويشحن 35 طاقة', apply: p => { p.parrySynergy = true; p.dmgMult += 0.12; } },
-  { name: 'تآزر الاندفاع والبرق', tag: 'تآزر SYNERGY', art: 'parry', desc: 'الاندفاع يفرّغ صاعقة صغيرة على أقرب عدو', apply: p => { p.dashBolt = true; p.spd *= 1.08; } },
-  { name: 'ترميم فوري', tag: 'علاجي', art: 'heal', desc: 'استعادة 40 صحة + 15 طاقة', apply: p => { p.hp = Math.min(p.maxHp, p.hp + 40); p.energy = Math.min(100, p.energy + 15); } }
+  { id: 'wide_blade', name: 'شفرة واسعة', tag: 'هجومي', art: 'slash', desc: '+30% مدى هجوم قريب', apply: p => { p.slashRadius *= 1.3; } },
+  { id: 'nova_power', name: 'طاقة متفجرة', tag: 'هجومي', art: 'fire', desc: '+25% ضرر أسلحة', apply: p => { p.dmgMult += 0.25; } },
+  { id: 'orbit_light', name: 'خفة مدار', tag: 'حركي', art: 'feather', desc: '+15% سرعة واندفاع أسرع', apply: p => { p.spd *= 1.15; p.dashCdMax = Math.max(0.45, p.dashCdMax * 0.8); } },
+  { id: 'parry_bolt', name: 'تآزر الصد والصاعقة', tag: 'تآزر SYNERGY', art: 'bolt', desc: 'الـ PARRY يطلق موجة صدمة أوسع ويشحن 35 طاقة', apply: p => { p.parrySynergy = true; p.dmgMult += 0.12; } },
+  { id: 'dash_bolt', name: 'تآزر الاندفاع والبرق', tag: 'تآزر SYNERGY', art: 'parry', desc: 'الاندفاع يفرّغ صاعقة صغيرة على أقرب عدو', apply: p => { p.dashBolt = true; p.spd *= 1.08; } },
+  { id: 'repair', name: 'ترميم فوري', tag: 'علاجي', art: 'heal', desc: 'استعادة 40 صحة + 15 طاقة', apply: p => { p.hp = Math.min(p.maxHp, p.hp + 40); p.energy = Math.min(100, p.energy + 15); } }
 ];
+
+function evaluateCompoundSynergy(p) {
+  if (!p) return;
+  if (p.parrySynergy && p.dashBolt && !p.stormOverload) {
+    p.stormOverload = true;
+    p.dmgMult += 0.18;
+    const pill = $('activeSynergyPill');
+    if (pill) {
+      pill.textContent = '⚡ عاصفة الارتداد';
+      pill.classList.remove('hidden');
+    }
+    toast('تآزر مركّب: عاصفة الارتداد (+18% ضرر وصواعق مضاعفة)!');
+  }
+}
 
 // ===== ENGINE STATE =====
 const State = {
   running: false,
   paused: false,
   editingControls: false,
-  selectedCtrlId: 'atk',
+  selectedCtrl: 'jump',
+  returnOverlayAfterEdit: 'screenSettings',
   width: 360,
   height: 640,
   dpr: Math.min(window.devicePixelRatio || 1, 2),
@@ -770,6 +772,7 @@ function createPlayer() {
     dmgMult: 1,
     parrySynergy: false,
     dashBolt: false,
+    stormOverload: false,
     spd: ch.spd + u.spd * 25,
     slashCd: 0,
     shootCd: 0,
@@ -818,40 +821,42 @@ function spawnParticles(x, y, color, count = 10, speed = 220) {
 }
 
 function triggerDashOrParry() {
+  if (State.editingControls) return;
   const p = State.player;
-  if (!p || !State.running || State.paused || State.editingControls) return;
+  if (!p || !State.running || State.paused) return;
   if (p.dashCd > 0) return;
 
   let parriedAny = false;
   for (const pr of State.projectiles) {
-    if (pr.fromEnemy && Math.hypot(pr.x - p.x, pr.y - p.y) <= 105) {
+    if (pr.fromEnemy && Math.hypot(pr.x - p.x, pr.y - p.y) <= 108) {
       pr.fromEnemy = false;
       pr.color = '#4ade80';
-      pr.vx = -pr.vx * 1.5;
-      pr.vy = -pr.vy * 1.5;
-      pr.dmg = p.baseDmg * (1.85 + Save.data.upgrades.parry * 0.25);
+      pr.vx = -pr.vx * 1.55;
+      pr.vy = -pr.vy * 1.55;
+      pr.dmg = p.baseDmg * (1.9 + Save.data.upgrades.parry * 0.25);
       pr.life = 2.0;
       parriedAny = true;
     }
   }
 
   for (const e of State.enemies) {
-    if ((e.state === 'windup' || e.state === 'attack') && Math.hypot(e.x - p.x, e.y - p.y) <= 95) {
-      e.state = 'recover';
+    if ((e.state === 'windup' || e.state === 'attack') && Math.hypot(e.x - p.x, e.y - p.y) <= 100) {
+      e.state = 'stagger';
       e.stateTimer = 0;
-      e.vx = (e.x >= p.x ? 1 : -1) * 260;
-      damageEnemy(e, p.baseDmg * (1.25 + Save.data.upgrades.parry * 0.25), (e.x >= p.x ? 1 : -1) * 260);
+      e.vx = (e.x >= p.x ? 1 : -1) * 280;
+      damageEnemy(e, p.baseDmg * (1.35 + Save.data.upgrades.parry * 0.25), (e.x >= p.x ? 1 : -1) * 280);
+      addPopup(e.x, e.y - e.r - 40, 'STAGGER!', '#4ade80');
       parriedAny = true;
     }
   }
 
   if (parriedAny) {
     Save.data.totalParries++;
-    State.score += 120 * State.combo;
-    p.energy = Math.min(100, p.energy + (p.parrySynergy ? 35 : 28));
-    State.hitstop = 0.045;
-    State.shake = 10;
-    addShockwave(p.x, p.y, p.parrySynergy ? 115 : 76, '#4ade80');
+    State.score += 130 * State.combo;
+    p.energy = Math.min(100, p.energy + (p.parrySynergy ? 38 : 28));
+    State.hitstop = 0.048;
+    State.shake = 11;
+    addShockwave(p.x, p.y, p.parrySynergy ? 120 : 80, '#4ade80');
     Sound.parry();
     addPopup(p.x, p.y - 38, 'PARRY!', '#4ade80');
     spawnParticles(p.x, p.y, '#4ade80', 14, 280);
@@ -868,17 +873,22 @@ function triggerDashOrParry() {
   spawnParticles(p.x, p.y, p.color, 8, 160);
 
   if (p.dashBolt && State.enemies.length > 0) {
-    const nearest = [...State.enemies].sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0];
-    if (nearest && Math.hypot(nearest.x - p.x, nearest.y - p.y) <= 260) {
-      addChainBolt(p.x, p.y, nearest.x, nearest.y);
-      damageEnemy(nearest, p.baseDmg * 0.75, p.facing * 120);
+    const targets = [...State.enemies]
+      .sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))
+      .slice(0, p.stormOverload ? 2 : 1);
+    for (const t of targets) {
+      if (Math.hypot(t.x - p.x, t.y - p.y) <= 270) {
+        addChainBolt(p.x, p.y, t.x, t.y);
+        damageEnemy(t, p.baseDmg * (p.stormOverload ? 0.95 : 0.75), p.facing * 120);
+      }
     }
   }
 }
 
 function triggerAttack() {
+  if (State.editingControls) return;
   const p = State.player;
-  if (!p || !State.running || State.paused || State.editingControls) return;
+  if (!p || !State.running || State.paused) return;
 
   const w = WEAPONS.find(item => item.id === Save.data.weapon) || WEAPONS[0];
   const isLaser = w.id === 'laser';
@@ -946,14 +956,16 @@ function triggerAttack() {
 }
 
 function triggerJump() {
+  if (State.editingControls) return;
   const p = State.player;
-  if (!p || !State.running || State.paused || State.editingControls) return;
+  if (!p || !State.running || State.paused) return;
   p.jumpBuffer = 0.14;
 }
 
 function useAbility(id) {
+  if (State.editingControls) return;
   const p = State.player;
-  if (!p || !State.running || State.paused || State.editingControls) return;
+  if (!p || !State.running || State.paused) return;
   if (!Save.data.unlockedAbilities.includes(id) || State.cd[id] > 0) return;
 
   if (id === 'bomb') {
@@ -1029,6 +1041,8 @@ function spawnEnemy(forceKind = null, customX = null) {
   let kind = forceKind || 'rusher';
   if (!forceKind) {
     if (isBossWave) kind = 'boss';
+    else if (isl.id === 'storm_isle' && roll > 0.35) kind = Math.random() < 0.5 ? 'shooter' : 'jumper';
+    else if (isl.id === 'abyss_isle' && roll > 0.52) kind = 'brute';
     else if (State.waveType === 'مدفعية' && roll > 0.32) kind = 'shooter';
     else if (State.waveType === 'سرب' && roll > 0.35) kind = 'jumper';
     else if (roll > 0.76) kind = 'brute';
@@ -1069,10 +1083,12 @@ function spawnEnemy(forceKind = null, customX = null) {
 
 function damageEnemy(e, amount, knockX) {
   const kMult = e.kind === 'brute' ? 0.45 : 1;
-  e.hp -= amount;
+  const staggerMult = e.state === 'stagger' ? 1.35 : 1;
+  const finalDmg = amount * staggerMult;
+  e.hp -= finalDmg;
   e.hitFlash = 0.09;
   e.vx += knockX * kMult;
-  addPopup(e.x, e.y - e.r - 22, Math.round(amount), '#fde047');
+  addPopup(e.x, e.y - e.r - 22, Math.round(finalDmg), e.state === 'stagger' ? '#4ade80' : '#fde047');
   spawnParticles(e.x, e.y, e.color, 6, 170);
 
   if (e.kind === 'boss' && !e.summonedAdds && e.hp > 0 && e.hp <= e.maxHp * 0.5) {
@@ -1086,7 +1102,7 @@ function damageEnemy(e, amount, knockX) {
   if (e.hp <= 0) {
     const loreObj = ENEMY_LORE.find(item => item.id === e.kind);
     if (loreObj && !Save.data.codex['enemy_' + loreObj.id]) {
-      recordCodex('enemy_' + loreObj.id, loreObj.title, loreObj.story);
+      recordCodex('enemy_' + loreObj.id, 'enemy', loreObj.title, loreObj.story);
     }
 
     const idx = State.enemies.indexOf(e);
@@ -1135,23 +1151,27 @@ function damageEnemy(e, amount, knockX) {
         Save.data.currentStage = State.stage;
         Save.data.highestStage = Math.max(Save.data.highestStage, State.stage);
         Save.save();
-        if (Math.random() < 0.42) {
+        if (Math.random() < 0.45) {
           const st = getCurrentStory();
-          const betrayRoll = Math.random() < 0.35;
+          const betrayRoll = Math.random() < 0.38;
           if (betrayRoll) {
             Save.data.storyMemory.betrayalTriggered = true;
             const stolen = Math.min(State.runCoins, 15);
             State.runCoins = Math.max(0, State.runCoins - stolen);
-            recordCodex('betrayal_event', 'واقعة الغدر في المدار',
-              `حليف المدار أخلّ بالوعد وسحب ${stolen} عملة قبل أن يختفي في الظلال.`);
+            if (State.player) {
+              spawnEnemy('jumper', State.player.x - 150);
+              spawnEnemy('rusher', State.player.x + 150);
+            }
+            recordCodex('betrayal_event', 'secret', 'واقعة الغدر في المدار',
+              `حليف المدار أخلّ بالوعد، سحب ${stolen} عملة، ونصب كميناً في قلب الموجة.`);
             Save.save();
-            grantRewardMark('betrayal_blade', 55, 0, 'لمحة غدر');
+            grantRewardMark('betrayal_blade', 55, 0, 'كمين غدر');
           }
           showDialogueModal(
-            betrayRoll ? `BETRAYAL • نصل الغدر` : `LEVEL ${State.stage} • STORY LORE`,
-            betrayRoll ? 'همسة الغدر في المدار' : st.title,
+            betrayRoll ? `BETRAYAL • كمين الغدر` : `LEVEL ${State.stage} • STORY LORE`,
+            betrayRoll ? 'كمين الغدر في ساحة القتال' : st.title,
             betrayRoll
-              ? `أحد حلفاء المدار خان الوعد وسحب جزءاً من الغنيمة بالسر، بس انتبه: ${pickMentor('waveUp')}`
+              ? `أحد حلفاء المدار خان الوعد وسحب جزءاً من الغنيمة ونصب كميناً خلفك! ${pickMentor('waveUp')}`
               : `${st.lore} — ${pickMentor('waveUp')}`
           );
           return;
@@ -1282,7 +1302,13 @@ function stepSimulation(dt) {
     const bossPhase2 = e.kind === 'boss' && e.hp <= e.maxHp * 0.5;
     const bossFactor = bossPhase2 ? 1.22 : 1.0;
 
-    if (e.state === 'chase') {
+    if (e.state === 'stagger') {
+      e.vx = lerp(e.vx, 0, Math.min(1, enemyDt * 12));
+      if (e.stateTimer >= 0.85) {
+        e.state = 'chase';
+        e.stateTimer = 0;
+      }
+    } else if (e.state === 'chase') {
       const dir = dx >= 0 ? 1 : -1;
       const spdMult = e.kind === 'shooter' && distX < 180 ? -0.65 : 1;
       e.vx = lerp(e.vx, dir * e.spd * spdMult * bossFactor, Math.min(1, enemyDt * 8));
@@ -1304,7 +1330,7 @@ function stepSimulation(dt) {
       }
     } else if (e.state === 'windup') {
       e.vx = lerp(e.vx, 0, Math.min(1, enemyDt * 14));
-      if (e.stateTimer >= 0.42) {
+      if (e.stateTimer >= 0.44) {
         e.state = 'attack';
         e.stateTimer = 0;
         const dir = dx >= 0 ? 1 : -1;
@@ -1383,7 +1409,7 @@ function stepSimulation(dt) {
       }
     }
 
-    if (Math.hypot(e.x - p.x, e.y - p.y) < e.r + p.r) {
+    if (e.state !== 'stagger' && Math.hypot(e.x - p.x, e.y - p.y) < e.r + p.r) {
       damagePlayer(e.dmg);
     }
   }
@@ -1738,15 +1764,35 @@ function drawEnemy(e) {
     ctx.stroke();
   }
 
-  if (e.state === 'windup') {
-    const ratio = clamp(e.stateTimer / 0.42, 0, 1);
-    ctx.strokeStyle = '#fde047';
+  if (e.state === 'stagger') {
+    ctx.strokeStyle = '#4ade80';
+    ctx.lineWidth = 2.4;
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    ctx.arc(0, 0, e.r + 12, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  } else if (e.state === 'windup') {
+    const ratio = clamp(e.stateTimer / 0.44, 0, 1);
+    const isRanged = e.kind === 'shooter' || (e.kind === 'boss' && e.bossPattern === 2);
+    if (isRanged && State.player) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(244,114,182,0.55)';
+      ctx.lineWidth = 1.8;
+      ctx.setLineDash([6, 6]);
+      ctx.beginPath();
+      ctx.moveTo(0, -4);
+      ctx.lineTo(State.player.x - e.x, State.player.y - e.y);
+      ctx.stroke();
+      ctx.restore();
+    }
+    ctx.strokeStyle = isRanged ? '#f472b6' : '#fde047';
     ctx.lineWidth = 2.8;
     ctx.beginPath();
     ctx.arc(0, 0, e.r + 16 - ratio * 6, 0, Math.PI * 2);
     ctx.stroke();
 
-    ctx.fillStyle = '#fde047';
+    ctx.fillStyle = isRanged ? '#f472b6' : '#fde047';
     ctx.beginPath();
     ctx.moveTo(0, -e.r - 36);
     ctx.lineTo(-6, -e.r - 25);
@@ -1914,6 +1960,28 @@ function renderFrame() {
       ctx.fillStyle = `rgba(185,235,255,${twinkle})`;
       ctx.beginPath();
       ctx.arc(sx, sy, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  if (isl.weather === 'storm') {
+    ctx.strokeStyle = 'rgba(192,132,252,0.16)';
+    ctx.lineWidth = 1.2;
+    for (let i = 0; i < 14; i++) {
+      const rx = ((i * 97 + State.time * 320) % (State.width + 80)) - 40;
+      const ry = ((i * 61 + State.time * 520) % (State.height + 60)) - 30;
+      ctx.beginPath();
+      ctx.moveTo(rx, ry);
+      ctx.lineTo(rx - 14, ry + 26);
+      ctx.stroke();
+    }
+  } else if (isl.weather === 'abyss') {
+    ctx.fillStyle = 'rgba(255,92,244,0.16)';
+    for (let i = 0; i < 12; i++) {
+      const px = ((i * 113 + Math.sin(State.time + i) * 30) % State.width + State.width) % State.width;
+      const py = State.height - (((i * 79 + State.time * 48) % State.height));
+      ctx.beginPath();
+      ctx.arc(px, py, 2.2, 0, Math.PI * 2);
       ctx.fill();
     }
   }
@@ -2104,7 +2172,7 @@ function tick(now) {
 
   if (!State.running) {
     State.time += rawDt;
-  } else if (!State.paused && !State.editingControls) {
+  } else if (!State.paused) {
     if (State.hitstop > 0) {
       State.hitstop = Math.max(0, State.hitstop - rawDt);
     } else {
@@ -2117,156 +2185,107 @@ function tick(now) {
 }
 requestAnimationFrame(tick);
 
-// ===== CONTROL LAYOUT BUILDER ACTIONS =====
-function selectEditableControl(id) {
-  State.selectedCtrlId = id;
-  document.querySelectorAll('[data-ctrl-id]').forEach(el => {
-    el.classList.toggle('ctrl-selected', el.dataset.ctrlId === id);
+// ===== CONTROLS LAYOUT EDITOR =====
+function selectEditorCtrl(key) {
+  State.selectedCtrl = key;
+  document.querySelectorAll('[data-ctrl]').forEach(el => {
+    el.classList.toggle('ctrl-selected', el.dataset.ctrl === key);
   });
-  const cfg = { ...(DEFAULT_CONTROL_LAYOUT[id] || { x: 0, y: 0, scale: 1, opacity: 0.95 }), ...((Save.data.controlLayout || {})[id] || {}) };
-  $('editorTargetLabel').textContent = `العنصر: ${CTRL_LABELS[id] || id}`;
-  $('rngCtrlScale').value = String(Math.round((cfg.scale || 1) * 100));
-  $('lblCtrlScale').textContent = `${Math.round((cfg.scale || 1) * 100)}%`;
-  $('rngCtrlOpacity').value = String(Math.round((cfg.opacity ?? 0.95) * 100));
-  $('lblCtrlOpacity').textContent = `${Math.round((cfg.opacity ?? 0.95) * 100)}%`;
+  const cfg = Save.data.ctrlLayout[key] || DEFAULT_CTRL_LAYOUT[key];
+  const pct = Math.round((cfg.scale || 1) * 100);
+  $('selectedCtrlLabel').textContent = `المحدد: ${cfg.label}`;
+  $('rngCtrlScale').value = pct;
+  $('ctrlScaleVal').textContent = `${pct}%`;
 }
 
-function enterControlBuilder() {
+function enterControlsEditor(returnOverlay = 'screenSettings') {
   State.editingControls = true;
-  State.paused = true;
-  document.body.classList.add('editing-controls');
+  State.returnOverlayAfterEdit = returnOverlay;
   showOverlay(null);
-  setGameplayHudVisible(true);
+  document.body.classList.add('editing-layout');
+  $('touchControls').classList.remove('hidden');
+  $('abilitiesBar').classList.remove('hidden');
   $('layoutEditorBar').classList.remove('hidden');
+  $('abilitiesBar').dataset.ctrl = 'abilities';
   applyControlLayout();
-  selectEditableControl(State.selectedCtrlId || 'atk');
-  toast('اسحب أي زر لمكانه وعدّل حجمه وشفافيته');
+  selectEditorCtrl(State.selectedCtrl || 'jump');
 }
 
-function exitControlBuilder() {
+function exitControlsEditor(saveChanges = true) {
   State.editingControls = false;
-  document.body.classList.remove('editing-controls');
+  document.body.classList.remove('editing-layout');
   $('layoutEditorBar').classList.add('hidden');
-  document.querySelectorAll('[data-ctrl-id]').forEach(el => el.classList.remove('ctrl-selected'));
-  Save.save();
-  applyControlLayout();
-
-  if (State.running) {
-    State.paused = false;
-    setGameplayHudVisible(true);
-  } else {
-    setGameplayHudVisible(false);
-    refreshMenu();
-    showOverlay('screenSettings');
+  document.querySelectorAll('[data-ctrl]').forEach(el => el.classList.remove('ctrl-selected'));
+  if (saveChanges) {
+    Save.save();
+    toast('تم حفظ أماكن وحجم أزرار التحكم ✓');
   }
-  toast('تم حفظ إعدادات أزرار التحكم');
+  if (!State.running) {
+    $('touchControls').classList.add('hidden');
+    $('abilitiesBar').classList.add('hidden');
+  }
+  showOverlay(State.returnOverlayAfterEdit);
 }
 
-$('btnCustomizeControls').onclick = enterControlBuilder;
-$('btnPauseEditLayout').onclick = enterControlBuilder;
-$('btnSaveLayout').onclick = exitControlBuilder;
+let dragCtrlKey = null;
+let dragPointerId = null;
 
-$('btnResetLayout').onclick = () => {
-  Save.data.controlLayout = structuredClone ? structuredClone(DEFAULT_CONTROL_LAYOUT) : JSON.parse(JSON.stringify(DEFAULT_CONTROL_LAYOUT));
-  Save.save();
-  applyControlLayout();
-  selectEditableControl(State.selectedCtrlId || 'atk');
-  toast('تمت استعادة التخطيط الافتراضي');
-};
-
-$('rngCtrlScale').oninput = e => {
-  const pct = +e.target.value;
-  $('lblCtrlScale').textContent = `${pct}%`;
-  const id = State.selectedCtrlId || 'atk';
-  Save.data.controlLayout[id] = {
-    ...(DEFAULT_CONTROL_LAYOUT[id] || {}),
-    ...(Save.data.controlLayout[id] || {}),
-    scale: pct / 100
-  };
-  applyControlLayout();
-};
-
-$('rngCtrlOpacity').oninput = e => {
-  const pct = +e.target.value;
-  $('lblCtrlOpacity').textContent = `${pct}%`;
-  const id = State.selectedCtrlId || 'atk';
-  Save.data.controlLayout[id] = {
-    ...(DEFAULT_CONTROL_LAYOUT[id] || {}),
-    ...(Save.data.controlLayout[id] || {}),
-    opacity: pct / 100
-  };
-  applyControlLayout();
-};
-
-document.querySelectorAll('[data-ctrl-id]').forEach(el => {
-  let dragId = null;
-  let startX = 0, startY = 0, origX = 0, origY = 0;
-
+function wireDraggableControl(key) {
+  const el = getCtrlElement(key);
+  if (!el) return;
   el.addEventListener('pointerdown', e => {
     if (!State.editingControls) return;
     e.preventDefault();
     e.stopPropagation();
-    dragId = el.dataset.ctrlId;
-    selectEditableControl(dragId);
+    dragCtrlKey = key;
+    dragPointerId = e.pointerId;
     el.setPointerCapture(e.pointerId);
-    const cur = Save.data.controlLayout[dragId] || DEFAULT_CONTROL_LAYOUT[dragId] || { x: 0, y: 0, scale: 1, opacity: 0.95 };
-    startX = e.clientX;
-    startY = e.clientY;
-    origX = cur.x;
-    origY = cur.y;
-  }, true);
-
+    selectEditorCtrl(key);
+  });
   el.addEventListener('pointermove', e => {
-    if (!State.editingControls || !dragId || el.dataset.ctrlId !== dragId) return;
+    if (!State.editingControls || dragCtrlKey !== key || e.pointerId !== dragPointerId) return;
     e.preventDefault();
-    e.stopPropagation();
-    const dx = e.clientX - startX;
-    const dy = e.clientY - startY;
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-    let nx = origX + dx;
-    let ny = origY + dy;
-
-    if (dragId === 'abilities') {
-      nx = clamp(nx, 16, Math.max(16, w - el.offsetWidth - 16));
-      ny = clamp(ny, 76, Math.max(76, h - el.offsetHeight - 10));
-    } else {
-      const leftPx = origX >= 0 ? origX + dx : (w + origX - el.offsetWidth) + dx;
-      const topPx = origY >= 0 ? origY + dy : (h + origY - el.offsetHeight) + dy;
-      const cLeft = clamp(leftPx, 8, Math.max(8, w - el.offsetWidth - 8));
-      const cTop = clamp(topPx, 76, Math.max(76, h - el.offsetHeight - 8));
-      nx = origX >= 0 ? cLeft : (cLeft + el.offsetWidth - w);
-      ny = origY >= 0 ? cTop : (cTop + el.offsetHeight - h);
-    }
-
-    Save.data.controlLayout[dragId] = {
-      ...(DEFAULT_CONTROL_LAYOUT[dragId] || {}),
-      ...(Save.data.controlLayout[dragId] || {}),
-      x: nx,
-      y: ny
-    };
+    const w = Math.max(300, window.innerWidth);
+    const h = Math.max(300, window.innerHeight);
+    Save.data.ctrlLayout[key].x = clamp(e.clientX / w, 0.06, 0.94);
+    Save.data.ctrlLayout[key].y = clamp(e.clientY / h, 0.14, 0.95);
     applyControlLayout();
-  }, true);
+  });
+  const endDrag = e => {
+    if (dragCtrlKey === key && e.pointerId === dragPointerId) {
+      dragCtrlKey = null;
+      dragPointerId = null;
+    }
+  };
+  el.addEventListener('pointerup', endDrag);
+  el.addEventListener('pointercancel', endDrag);
+}
 
-  el.addEventListener('pointerup', e => {
-    if (!State.editingControls || !dragId) return;
-    e.stopPropagation();
-    dragId = null;
-    Save.save();
-  }, true);
-});
+for (const k of Object.keys(DEFAULT_CTRL_LAYOUT)) {
+  wireDraggableControl(k);
+}
+
+$('rngCtrlScale').oninput = e => {
+  if (!State.editingControls) return;
+  const pct = +e.target.value;
+  $('ctrlScaleVal').textContent = `${pct}%`;
+  Save.data.ctrlLayout[State.selectedCtrl].scale = pct / 100;
+  applyControlLayout();
+};
+
+$('btnResetLayout').onclick = () => {
+  Save.data.ctrlLayout = cloneLayout(DEFAULT_CTRL_LAYOUT);
+  applyControlLayout();
+  selectEditorCtrl(State.selectedCtrl);
+  toast('تمت إعادة التخطيط الافتراضي');
+};
+
+$('btnSaveLayout').onclick = () => exitControlsEditor(true);
 
 // ===== SCREENS & UI =====
 function showOverlay(id) {
-  document.querySelectorAll('.overlay').forEach(s => {
-    s.classList.add('hidden');
-    s.style.display = 'none';
-  });
-  if (id && $(id)) {
-    const target = $(id);
-    target.classList.remove('hidden');
-    target.style.display = 'flex';
-  }
+  document.querySelectorAll('.overlay').forEach(s => s.classList.add('hidden'));
+  if (id) $(id).classList.remove('hidden');
 }
 
 function applyLanguageToUI() {
@@ -2443,12 +2462,15 @@ function startRun(overrideStage = null) {
   State.cd = { bomb: 0, shield: 0, slow: 0, bolt: 0 };
   State.running = true;
   State.paused = false;
-  State.editingControls = false;
   Save.data.totalGames++;
   Save.save();
 
   showOverlay(null);
-  setGameplayHudVisible(true);
+  $('activeSynergyPill').classList.add('hidden');
+  $('hud').classList.remove('hidden');
+  $('pauseBtn').classList.remove('hidden');
+  $('abilitiesBar').classList.remove('hidden');
+  $('touchControls').classList.remove('hidden');
   toast(pickMentor('intro'));
   Sound.startMusic();
 }
@@ -2456,7 +2478,6 @@ function startRun(overrideStage = null) {
 function finishRun() {
   State.running = false;
   State.paused = false;
-  State.editingControls = false;
   Sound.stopMusic();
   Sound.gameover();
   hideToast();
@@ -2470,7 +2491,10 @@ function finishRun() {
   evaluateAchievements();
   Save.save();
 
-  setGameplayHudVisible(false);
+  $('hud').classList.add('hidden');
+  $('pauseBtn').classList.add('hidden');
+  $('abilitiesBar').classList.add('hidden');
+  $('touchControls').classList.add('hidden');
   $('overMentorLine').textContent = pickMentor('gameOver');
   $('ovScore').textContent = State.score;
   $('ovWave').textContent = `م ${State.stage} / موجة ${State.wave}`;
@@ -2490,7 +2514,10 @@ function openLevelup() {
     div.className = 'card';
     div.innerHTML = `<div class="art-box">${artSvg(c.art)}</div><div class="nm">${c.name}</div><span class="meta-pill">${c.tag}</span><div class="ds">${c.desc}</div>`;
     div.onclick = () => {
-      if (State.player) c.apply(State.player);
+      if (State.player) {
+        c.apply(State.player);
+        evaluateCompoundSynergy(State.player);
+      }
       State.paused = false;
       showOverlay(null);
       toast(c.name);
@@ -2589,6 +2616,7 @@ function renderChars() {
   }
 }
 
+let currentCodexFilter = 'all';
 function renderAchiev() {
   const mBar = $('marksBar');
   mBar.innerHTML = '';
@@ -2601,11 +2629,15 @@ function renderAchiev() {
   }
 
   const cBox = $('codexBox');
-  const entries = Object.values(Save.data.codex || {});
-  if (entries.length === 0) {
+  const allEntries = Object.values(Save.data.codex || {});
+  const filtered = currentCodexFilter === 'all'
+    ? allEntries
+    : allEntries.filter(e => (e.cat || 'island') === currentCodexFilter);
+
+  if (filtered.length === 0) {
     cBox.innerHTML = `<div class="codex-entry"><strong>أرشيف السكان والقصص والأعداء</strong><span>افتح القصص من مود الجزر أو اهزم فئات الأعداء لتسجيل قصصهم هنا تلقائياً.</span></div>`;
   } else {
-    cBox.innerHTML = entries.slice(-6).reverse().map(e =>
+    cBox.innerHTML = filtered.slice(-8).reverse().map(e =>
       `<div class="codex-entry"><strong>${e.title}</strong><span>${e.body}</span></div>`
     ).join('');
   }
@@ -2662,6 +2694,9 @@ $('btnEditIdentity').onclick = () => {
   showOverlay('screenOnboarding');
 };
 
+$('btnOpenControlsEditor').onclick = () => enterControlsEditor('screenSettings');
+$('btnPauseEditControls').onclick = () => enterControlsEditor('screenPause');
+
 $('btnStartPlay').onclick = () => startRun(Save.data.currentStage || 1);
 $('btnOpenIslands').onclick = () => { renderIslandsScreen(); showOverlay('screenIslands'); };
 $('btnOpenShop').onclick = () => { renderShop(); showOverlay('screenShop'); };
@@ -2697,6 +2732,15 @@ document.querySelectorAll('.tab[data-shop]').forEach(t => {
   };
 });
 
+document.querySelectorAll('.tab[data-codex]').forEach(t => {
+  t.onclick = () => {
+    document.querySelectorAll('.tab[data-codex]').forEach(x => x.classList.remove('active'));
+    t.classList.add('active');
+    currentCodexFilter = t.dataset.codex;
+    renderAchiev();
+  };
+});
+
 $('pauseBtn').onclick = () => {
   if (!State.running || State.editingControls) return;
   State.paused = !State.paused;
@@ -2707,11 +2751,11 @@ $('btnRestartPause').onclick = () => { showOverlay(null); startRun(State.stage);
 $('btnExitToMenu').onclick = () => {
   State.running = false;
   State.paused = false;
-  State.editingControls = false;
-  document.body.classList.remove('editing-controls');
-  $('layoutEditorBar').classList.add('hidden');
   Sound.stopMusic();
-  setGameplayHudVisible(false);
+  $('hud').classList.add('hidden');
+  $('pauseBtn').classList.add('hidden');
+  $('abilitiesBar').classList.add('hidden');
+  $('touchControls').classList.add('hidden');
   refreshMenu();
   showOverlay('screenMenu');
 };
@@ -2741,7 +2785,7 @@ $('btnImportSave').onclick = () => {
     const r = new FileReader();
     r.onload = () => {
       try {
-        Save.data = { ...DEFAULT_SAVE, ...JSON.parse(r.result) };
+        Save.data = { ...DEFAULT_SAVE, ...JSON.parse(r.result), ctrlLayout: cloneLayout(JSON.parse(r.result).ctrlLayout) };
         Save.save();
         applyLanguageToUI();
         applyControlLayout();
@@ -2801,7 +2845,6 @@ function updateStick(cx, cy) {
 }
 
 window.addEventListener('keydown', e => {
-  if (State.editingControls) return;
   const k = e.key.toLowerCase();
   if (k === 'arrowleft' || k === 'a') State.input.left = true;
   if (k === 'arrowright' || k === 'd') State.input.right = true;
@@ -2823,7 +2866,6 @@ window.addEventListener('keyup', e => {
 
 hydrateAbilityIcons();
 applyControlLayout();
-setGameplayHudVisible(false);
 if (Save.data.onboarded) {
   refreshMenu();
   showOverlay('screenMenu');
