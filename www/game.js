@@ -766,7 +766,6 @@ const Save = {
 Save.load();
 
 // ══════ PROCEDURAL AUDIO (Web Audio API — صفر ملفات) ══════
-// مستوحى من METAL ASSAULT [citation:15]
 const Sound = {
   ctx: null, musicTimer: null, step: 0,
   ensure() {
@@ -950,7 +949,6 @@ function createPlayer() {
     dashTimer:0, parryWindow:0, invuln:0,
     slashRadius:74, slashArc:null, landSquash:0,
     color: ch.palette === 'vanguard' ? '#38f8ff' : ch.palette === 'striker' ? '#ff5cf4' : '#4ade80',
-    // State Machine
     state:'idle', stateTimer:0
   };
 }
@@ -992,7 +990,6 @@ function triggerDashOrParry() {
       e.state = 'recover'; e.stateTimer = 0;
       e.vx = (e.x >= p.x ? 1 : -1) * 260;
       damageEnemy(e, p.baseDmg * (1.25 + Save.data.upgrades.parry*0.25 + p.parryBonus), (e.x >= p.x ? 1 : -1) * 260);
-      // Break gauge fill
       e.breakGauge = (e.breakGauge || 0) + 34;
       if (e.breakGauge >= 100) {
         e.broken = true; e.breakGauge = 0;
@@ -1201,7 +1198,7 @@ function completeStage() {
 }
 function damageEnemy(e, amount, knockX) {
   e.hp -= amount; e.hitFlash = 0.09; e.vx += knockX;
-  if (e.broken) { e.hp -= amount * 0.5; } // ضرر مضاعف عند الكسر
+  if (e.broken) { e.hp -= amount * 0.5; }
   if (e.kind === 'boss' && !e.enraged && e.hp > 0 && e.hp <= e.maxHp*0.5) {
     e.enraged = true; e.spd *= 1.24;
     addShockwave(e.x, e.y, 120, '#ff4d6d');
@@ -1393,7 +1390,6 @@ function stepSimulation(dt) {
     e.stridePhase += enemyDt * (Math.abs(e.vx) > 15 ? 14 : 4);
     const dx = p.x - e.x, dy = p.y - e.y, distX = Math.abs(dx);
 
-    // Break gauge decay
     if (e.breakGauge > 0) e.breakGauge = Math.max(0, e.breakGauge - dt * 8);
     if (e.broken) { e.broken = false; e.breakGauge = 0; }
 
@@ -1480,7 +1476,6 @@ function stepSimulation(dt) {
       for (const e of [...State.enemies]) {
         if (Math.hypot(pr.x-e.x, pr.y-e.y) < pr.r + e.r) {
           if (e.hasShield && !e.broken && pr.vx * (e.x - p.x) > 0) {
-            // الدرع يصد المقذوفات الأمامية
             addPopup(e.x, e.y - e.r - 20, 'BLOCK', '#3b82f6');
             return false;
           }
@@ -1555,14 +1550,12 @@ function drawEnemy(e) {
   const palKey = e.kind === 'boss' ? 'boss' + e.islandId : e.kind;
   const palette = PALETTES[palKey] || PALETTES.rusher;
 
-  // هالة
   if (e.enraged) {
     ctx.strokeStyle = 'rgba(255,77,109,0.75)';
     ctx.lineWidth = 2.4;
     ctx.beginPath(); ctx.arc(e.x, e.y, e.r + 13 + Math.sin(State.time*18)*2.5, 0, Math.PI*2); ctx.stroke();
   }
 
-  // وميض التحضير
   if (e.state === 'windup') {
     const ratio = clamp(e.stateTimer / 0.42, 0, 1);
     ctx.strokeStyle = '#fde047'; ctx.lineWidth = 3;
@@ -1573,7 +1566,6 @@ function drawEnemy(e) {
     ctx.closePath(); ctx.fill();
   }
 
-  // Break gauge bar
   if (e.breakGauge > 0) {
     const bw = e.r * 1.9;
     ctx.fillStyle = 'rgba(0,0,0,0.6)';
@@ -1582,7 +1574,6 @@ function drawEnemy(e) {
     ctx.fillRect(e.x - bw/2, e.y - e.r - 30, bw * (e.breakGauge/100), 4);
   }
 
-  // Sprite
   if (map) {
     const px = e.x - (map[0].length * s) / 2;
     const py = e.y - (map.length * s) / 2 + 4;
@@ -1595,7 +1586,6 @@ function drawEnemy(e) {
     }
   }
 
-  // شريط الصحة
   const bw = e.r * 1.9;
   ctx.fillStyle = 'rgba(0,0,0,0.7)';
   ctx.fillRect(e.x - bw/2, e.y - e.r - 22, bw, 4.8);
@@ -1615,7 +1605,6 @@ function drawPlayer(p) {
   drawSprite(map, palette, px, py, s, p.facing < 0);
   ctx.globalAlpha = 1;
 
-  // السلاح في اليد
   if (p.shootCd > 0 || p.state === 'idle' || p.state === 'run') {
     const w = WEAPONS.find(i => i.id === Save.data.weapon) || WEAPONS[0];
     const ws = WEAPON_SPRITES[w.sprite];
@@ -1627,7 +1616,6 @@ function drawPlayer(p) {
     }
   }
 
-  // درع
   if (State.shieldTimer > 0) {
     ctx.save();
     ctx.strokeStyle = 'rgba(56,248,255,0.9)';
@@ -1645,7 +1633,6 @@ function drawMentor(m) {
   const px = m.x - (map[0].length * s) / 2;
   const py = m.y - (map.length * s) / 2 + 4;
 
-  // هالة الدرع
   if (m.guardPulse > 0) {
     ctx.strokeStyle = 'rgba(134,239,172,0.55)';
     ctx.lineWidth = 2.8;
@@ -1658,8 +1645,6 @@ function drawMentor(m) {
 function renderFrame() {
   const isl = getIslandByLevel(State.running ? State.levelStage : Save.data.unlockedLevel);
 
-  // ═══ PARALLAX 3 LAYERS ═══
-  // Layer 1: تدرج + سديم
   const bg = ctx.createLinearGradient(0, 0, 0, State.height);
   bg.addColorStop(0, isl.bgTop); bg.addColorStop(0.55, isl.bgMid); bg.addColorStop(1, isl.bgTop);
   ctx.fillStyle = bg; ctx.fillRect(0, 0, State.width, State.height);
@@ -1669,7 +1654,6 @@ function renderFrame() {
   neb.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = neb; ctx.fillRect(0, 0, State.width, State.height);
 
-  // Layer 2: نجوم بعيدة (parallax 0.15)
   const driftX = State.running ? State.camX * 0.15 : State.time * 8;
   const driftY = State.running ? State.camY * 0.15 : Math.sin(State.time * 0.5) * 6;
   for (const layer of [State.stars[0]]) {
@@ -1682,7 +1666,6 @@ function renderFrame() {
     }
   }
 
-  // Layer 3: نجوم قريبة (parallax 0.4 + 0.65) — داخل الكاميرا
   ctx.save();
   const shX = State.shake > 0 ? rand(-State.shake, State.shake) : 0;
   const shY = State.shake > 0 ? rand(-State.shake, State.shake) : 0;
@@ -1699,7 +1682,6 @@ function renderFrame() {
     }
   }
 
-  // خلفية معمارية
   for (let gx = 180; gx < State.worldW; gx += 360) {
     ctx.fillStyle = 'rgba(24, 40, 82, 0.42)';
     ctx.fillRect(gx, State.worldH - 260, 28, 180);
@@ -1708,7 +1690,6 @@ function renderFrame() {
     ctx.fillRect(gx + 11, State.worldH - 245, 6, 150);
   }
 
-  // منصات
   for (const pl of State.platforms) {
     ctx.fillStyle = isl.platBody; ctx.fillRect(pl.x, pl.y, pl.w, pl.h);
     ctx.fillStyle = 'rgba(255,255,255,0.06)'; ctx.fillRect(pl.x, pl.y + pl.h - 4, pl.w, 4);
@@ -1730,7 +1711,6 @@ function renderFrame() {
   for (const e of State.enemies) drawEnemy(e);
   if (State.player) drawPlayer(State.player);
 
-  // مؤثرات
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
 
@@ -1785,7 +1765,6 @@ function renderFrame() {
   ctx.globalAlpha = 1;
   ctx.restore();
 
-  // Vignette
   if (State.running && State.player && State.player.hp > 0 && State.player.hp < State.player.maxHp*0.3) {
     const pulse = 0.14 + 0.08 * Math.sin(State.time * 7);
     const vig = ctx.createRadialGradient(State.width*0.5, State.height*0.5, Math.min(State.width, State.height)*0.25, State.width*0.5, State.height*0.5, Math.max(State.width, State.height)*0.72);
@@ -1810,7 +1789,7 @@ function tick(now) {
 }
 requestAnimationFrame(tick);
 
-// ══════ UI (مختصر — نفس المنطق السابق) ══════
+// ══════ UI ══════
 function toast(msg) {
   const t = $('toast'); if (!t) return;
   t.textContent = msg; t.classList.add('show');
@@ -2245,7 +2224,6 @@ window.addEventListener('keyup', e => {
   if (k === 'arrowup' || k === 'w' || k === ' ') State.input.jump = false;
 });
 
-// visibilitychange — إيقاف تلقائي
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && State.running && !State.paused) {
     State.paused = true;
