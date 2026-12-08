@@ -156,7 +156,6 @@ function buildStorySceneSvg(isl) {
     <circle cx="420" cy="44" r="40" fill="${isl.bossColor}" opacity="0.22"/>
     <rect x="0" y="106" width="520" height="40" fill="${isl.platBody}"/>
     <line x1="0" y1="106" x2="520" y2="106" stroke="${isl.platTop}" stroke-width="3"/>
-    <!-- Mentor -->
     <g transform="translate(152,84)">
       <path d="M-8 -11 L-24 -3 L-11 4 Z" fill="#4ade80" opacity="0.78"/>
       <line x1="-4" y1="7" x2="-8" y2="22" stroke="#86efac" stroke-width="4.5" stroke-linecap="round"/>
@@ -165,7 +164,6 @@ function buildStorySceneSvg(isl) {
       <circle cx="0" cy="-18" r="7" fill="#dcfce7" stroke="#4ade80" stroke-width="1.8"/>
       <path d="M16 -16 C26 -12 26 4 16 10" fill="none" stroke="#4ade80" stroke-width="3" stroke-linecap="round"/>
     </g>
-    <!-- Vanguard -->
     <g transform="translate(232,84)">
       <path d="M-10 -11 L-28 -18 L-15 -3 Z" fill="#c084fc" opacity="0.82"/>
       <line x1="-4" y1="7" x2="-9" y2="22" stroke="#64748b" stroke-width="5" stroke-linecap="round"/>
@@ -174,7 +172,6 @@ function buildStorySceneSvg(isl) {
       <path d="M-9 -14 Q0 -31 12 -20 L10 -12 Z" fill="#e0f2fe" stroke="${isl.accent}" stroke-width="2"/>
       <line x1="10" y1="-4" x2="29" y2="-4" stroke="${isl.accent}" stroke-width="4" stroke-linecap="round"/>
     </g>
-    <!-- Boss -->
     <g transform="translate(396,76)">
       <polygon points="0,-28 26,6 15,30 -15,30 -26,6" fill="#180c24" stroke="${isl.bossColor}" stroke-width="2.6"/>
       <polygon points="0,-14 11,-2 0,10 -11,-2" fill="${isl.bossColor}"/>
@@ -366,7 +363,6 @@ const ACHIEVEMENTS = [
   { id: 's2000', name: 'نجم الطليعة', desc: 'اجمع 2000 نقطة', fn: d => d.bestScore >= 2000 }
 ];
 
-// Tactical Draft Cards: Character vs Equipped Weapon
 const CHAR_DRAFT_CARDS = [
   { kind: 'char', tag: 'بطاقة شخصية', name: 'نبض الحياة', art: 'hp', desc: '+25 صحة قصوى وترميم 45 دم فوراً', apply: p => { p.maxHp += 25; p.hp = Math.min(p.maxHp, p.hp + 45); } },
   { kind: 'char', tag: 'بطاقة شخصية', name: 'خفة مدار', art: 'feather', desc: '+15% سرعة حركة واندفاع أسرع', apply: p => { p.spd *= 1.15; p.dashCdMax = Math.max(0.42, p.dashCdMax * 0.8); } },
@@ -779,6 +775,7 @@ function spawnEnemy(forceBoss = false) {
 
   State.enemies.push({
     kind,
+    islandId: isl.id,
     x, y,
     vx: 0, vy: 0,
     r: cfg.r,
@@ -1282,54 +1279,54 @@ function drawEquippedWeaponInHand(wId, color) {
   if (wId === 'shotgun') {
     ctx.fillStyle = '#1e293b';
     ctx.strokeStyle = '#fb923c';
-    ctx.lineWidth = 1.6;
-    ctx.fillRect(14, -4, 18, 8);
-    ctx.strokeRect(14, -4, 18, 8);
+    ctx.lineWidth = 1.8;
+    ctx.fillRect(14, -4.5, 19, 9);
+    ctx.strokeRect(14, -4.5, 19, 9);
     ctx.fillStyle = '#fde047';
-    ctx.fillRect(31, -3, 6, 2.2);
-    ctx.fillRect(31, 0.8, 6, 2.2);
+    ctx.fillRect(32, -3.5, 7, 2.3);
+    ctx.fillRect(32, 1.2, 7, 2.3);
   } else if (wId === 'laser') {
     ctx.fillStyle = '#18181b';
     ctx.strokeStyle = '#fb7185';
-    ctx.lineWidth = 1.6;
-    ctx.fillRect(14, -3.5, 16, 7);
-    ctx.strokeRect(14, -3.5, 16, 7);
+    ctx.lineWidth = 1.8;
+    ctx.fillRect(14, -4, 17, 8);
+    ctx.strokeRect(14, -4, 17, 8);
     ctx.fillStyle = '#ffe4e6';
-    ctx.fillRect(30, -2, 8, 4);
+    ctx.fillRect(31, -2.2, 9, 4.4);
   } else if (wId === 'meteor') {
     ctx.fillStyle = '#7c2d12';
     ctx.strokeStyle = '#fb923c';
     ctx.lineWidth = 1.8;
     ctx.beginPath();
-    ctx.arc(24, 0, 6.5, 0, Math.PI * 2);
+    ctx.arc(24, 0, 7, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = '#fde047';
     ctx.beginPath();
-    ctx.arc(25, -1, 3, 0, Math.PI * 2);
+    ctx.arc(25, -1, 3.2, 0, Math.PI * 2);
     ctx.fill();
   } else if (wId === 'volt') {
     ctx.fillStyle = '#1e1b4b';
     ctx.strokeStyle = '#fde047';
-    ctx.lineWidth = 1.6;
-    ctx.fillRect(14, -3.5, 15, 7);
-    ctx.strokeRect(14, -3.5, 15, 7);
+    ctx.lineWidth = 1.8;
+    ctx.fillRect(14, -4, 16, 8);
+    ctx.strokeRect(14, -4, 16, 8);
     ctx.fillStyle = '#fef08a';
     ctx.beginPath();
-    ctx.moveTo(29, -5);
-    ctx.lineTo(37, 0);
-    ctx.lineTo(30, 1);
-    ctx.lineTo(38, 6);
+    ctx.moveTo(30, -5.5);
+    ctx.lineTo(39, 0);
+    ctx.lineTo(31, 1.2);
+    ctx.lineTo(40, 6.5);
     ctx.closePath();
     ctx.fill();
   } else {
     ctx.fillStyle = '#1e293b';
     ctx.strokeStyle = color;
-    ctx.lineWidth = 1.6;
-    ctx.fillRect(15, -3.5, 15, 7);
-    ctx.strokeRect(15, -3.5, 15, 7);
-    ctx.fillStyle = color;
-    ctx.fillRect(29, -2, 6, 4);
+    ctx.lineWidth = 1.8;
+    ctx.fillRect(15, -4, 16, 8);
+    ctx.strokeRect(15, -4, 16, 8);
+    ctx.fillStyle = '#e0f2fe';
+    ctx.fillRect(29, -2, 7, 4);
   }
 }
 
@@ -1339,13 +1336,13 @@ function drawMentor(m) {
   ctx.translate(m.x, m.y + 4);
   ctx.scale(m.facing, 1);
 
-  const capeGrad = ctx.createLinearGradient(-8, -10, -24, 6);
+  const capeGrad = ctx.createLinearGradient(-8, -10, -25, 7);
   capeGrad.addColorStop(0, '#4ade80');
   capeGrad.addColorStop(1, 'rgba(22,163,74,0.18)');
   ctx.fillStyle = capeGrad;
   ctx.beginPath();
   ctx.moveTo(-8, -10);
-  ctx.lineTo(-24 - Math.sin(State.time * 12) * 3, -3);
+  ctx.lineTo(-25 - Math.sin(State.time * 12) * 3, -3);
   ctx.lineTo(-14, 7);
   ctx.closePath();
   ctx.fill();
@@ -1361,11 +1358,11 @@ function drawMentor(m) {
   ctx.stroke();
 
   const chestGrad = ctx.createLinearGradient(-10, -11, 10, 8);
-  chestGrad.addColorStop(0, '#14532d');
+  chestGrad.addColorStop(0, '#166534');
   chestGrad.addColorStop(1, '#052e16');
   ctx.fillStyle = chestGrad;
   ctx.strokeStyle = '#86efac';
-  ctx.lineWidth = 2.2;
+  ctx.lineWidth = 2.3;
   ctx.beginPath();
   ctx.moveTo(-10, -11);
   ctx.lineTo(10, -11);
@@ -1386,9 +1383,9 @@ function drawMentor(m) {
 
   ctx.fillStyle = '#dcfce7';
   ctx.strokeStyle = '#4ade80';
-  ctx.lineWidth = 1.8;
+  ctx.lineWidth = 1.9;
   ctx.beginPath();
-  ctx.arc(0, -17, 7, 0, Math.PI * 2);
+  ctx.arc(0, -17, 7.2, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
   ctx.fillStyle = '#052e16';
@@ -1398,10 +1395,10 @@ function drawMentor(m) {
 
   ctx.save();
   ctx.strokeStyle = '#86efac';
-  ctx.fillStyle = m.guardPulse > 0 ? 'rgba(134,239,172,0.42)' : 'rgba(74,222,128,0.16)';
-  ctx.lineWidth = 2.6;
+  ctx.fillStyle = m.guardPulse > 0 ? 'rgba(134,239,172,0.45)' : 'rgba(74,222,128,0.18)';
+  ctx.lineWidth = 2.8;
   ctx.beginPath();
-  ctx.arc(13, -3, 14, -0.95, 0.95);
+  ctx.arc(13, -3, 14.5, -0.95, 0.95);
   ctx.fill();
   ctx.stroke();
   ctx.restore();
@@ -1486,7 +1483,7 @@ function drawVanguard(p) {
   torsoGrad.addColorStop(1, '#090f1e');
   ctx.fillStyle = torsoGrad;
   ctx.strokeStyle = p.color;
-  ctx.lineWidth = p.id === 'warden' ? 3.2 : 2.5;
+  ctx.lineWidth = p.id === 'warden' ? 3.2 : 2.6;
   ctx.beginPath();
   ctx.moveTo(-12, -11);
   ctx.lineTo(12, -11);
@@ -1525,7 +1522,7 @@ function drawVanguard(p) {
   helmGrad.addColorStop(1, '#94a3b8');
   ctx.fillStyle = helmGrad;
   ctx.strokeStyle = p.color;
-  ctx.lineWidth = 2.2;
+  ctx.lineWidth = 2.3;
   ctx.beginPath();
   ctx.moveTo(-11, -13);
   ctx.quadraticCurveTo(0, -32, 13, -20);
@@ -1573,6 +1570,45 @@ function drawVanguard(p) {
   }
 }
 
+function drawBossSignature(e, s, bodyCol) {
+  const id = e.islandId || 1;
+  ctx.save();
+  ctx.strokeStyle = bodyCol;
+  ctx.lineWidth = 2.4;
+  if (id === 1) {
+    ctx.beginPath();
+    ctx.arc(0, 0, e.r + 9, -0.8, 0.8);
+    ctx.stroke();
+  } else if (id === 2 || id === 8) {
+    ctx.fillStyle = bodyCol;
+    for (let i = -1; i <= 1; i++) {
+      ctx.beginPath();
+      ctx.moveTo(i * 11 * s, -22 * s);
+      ctx.lineTo(i * 14 * s, -34 * s);
+      ctx.lineTo((i * 11 + 6) * s, -22 * s);
+      ctx.closePath();
+      ctx.fill();
+    }
+  } else if (id === 3 || id === 7) {
+    ctx.strokeStyle = '#e0f2fe';
+    ctx.beginPath();
+    ctx.moveTo(0, -e.r - 12);
+    ctx.lineTo(e.r + 10, 0);
+    ctx.lineTo(0, e.r + 10);
+    ctx.lineTo(-e.r - 10, 0);
+    ctx.closePath();
+    ctx.stroke();
+  } else {
+    ctx.beginPath();
+    ctx.moveTo(-12 * s, -22 * s);
+    ctx.lineTo(-22 * s, -34 * s);
+    ctx.moveTo(12 * s, -22 * s);
+    ctx.lineTo(22 * s, -34 * s);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 function drawEnemy(e) {
   const dir = State.player && State.player.x < e.x ? -1 : 1;
   const step = Math.sin(State.time * 15 + e.x * 0.02) * 10;
@@ -1616,14 +1652,7 @@ function drawEnemy(e) {
   ctx.scale(dir, 1);
 
   if (e.kind === 'boss') {
-    ctx.strokeStyle = bodyCol;
-    ctx.lineWidth = 3.2;
-    ctx.beginPath();
-    ctx.moveTo(-12 * s, -22 * s);
-    ctx.lineTo(-22 * s, -34 * s);
-    ctx.moveTo(12 * s, -22 * s);
-    ctx.lineTo(22 * s, -34 * s);
-    ctx.stroke();
+    drawBossSignature(e, s, bodyCol);
   }
 
   if (e.kind === 'shooter') {
@@ -1721,7 +1750,7 @@ function renderFrame() {
   ctx.fillRect(0, 0, State.width, State.height);
 
   const neb1 = ctx.createRadialGradient(State.width * 0.25, State.height * 0.28, 12, State.width * 0.25, State.height * 0.28, State.width * 0.48);
-  neb1.addColorStop(0, `${isl.accent}26`);
+  neb1.addColorStop(0, `${isl.accent}28`);
   neb1.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = neb1;
   ctx.fillRect(0, 0, State.width, State.height);
@@ -1747,17 +1776,25 @@ function renderFrame() {
   ctx.translate(-State.camX + shX, -State.camY + shY);
 
   for (let gx = 180; gx < State.worldW; gx += 360) {
-    ctx.fillStyle = 'rgba(24, 40, 82, 0.36)';
+    ctx.fillStyle = 'rgba(24, 40, 82, 0.42)';
     ctx.fillRect(gx, State.worldH - 260, 28, 180);
-    ctx.fillStyle = `${isl.accent}26`;
+    ctx.fillRect(gx - 12, State.worldH - 268, 52, 10);
+    ctx.fillStyle = `${isl.accent}28`;
     ctx.fillRect(gx + 11, State.worldH - 245, 6, 150);
   }
 
   for (const pl of State.platforms) {
     ctx.fillStyle = isl.platBody;
     ctx.fillRect(pl.x, pl.y, pl.w, pl.h);
+    ctx.fillStyle = 'rgba(255,255,255,0.06)';
+    ctx.fillRect(pl.x, pl.y + pl.h - 4, pl.w, 4);
     ctx.fillStyle = isl.platTop;
-    ctx.fillRect(pl.x, pl.y, pl.w, 3.5);
+    ctx.fillRect(pl.x, pl.y, pl.w, 4);
+    if (!pl.main) {
+      ctx.fillStyle = isl.platBody;
+      ctx.fillRect(pl.x + 28, pl.y + pl.h, 14, 16);
+      ctx.fillRect(pl.x + pl.w - 42, pl.y + pl.h, 14, 16);
+    }
   }
 
   for (const pk of State.pickups) {
