@@ -335,12 +335,9 @@ const Sound = {
       osc.stop(now + dur + 0.02);
     } catch (_) {}
   },
-  slash() { this.play(480, 0.085, 'triangle', 0.12, 180, 'sfx', 2200); },
-  shoot() { this.play(820, 0.08, 'sawtooth', 0.12, 260, 'sfx', 2600); },
-  laser() {
-    this.play(1560, 0.12, 'sawtooth', 0.14, 340, 'sfx', 3200);
-    this.play(780, 0.1, 'sine', 0.1, 190, 'sfx', 1800);
-  },
+  slash() { AudioBank.playSfx('hit', () => this.play(480, 0.085, 'triangle', 0.12, 180, 'sfx', 2200)); },
+  shoot() { AudioBank.playSfx('shoot', () => this.play(820, 0.08, 'sawtooth', 0.12, 260, 'sfx', 2600)); },
+  laser() { AudioBank.playSfx('laser', () => { this.play(1560, 0.12, 'sawtooth', 0.14, 340, 'sfx', 3200); }); },
   meteor() {
     this.play(310, 0.16, 'sawtooth', 0.15, 95, 'sfx', 1500);
     this.play(620, 0.1, 'triangle', 0.1, 220, 'sfx', 2400);
@@ -350,7 +347,7 @@ const Sound = {
     this.play(1046, 0.14, 'sine', 0.2, 1568, 'sfx', 3600);
     this.play(1568, 0.16, 'triangle', 0.14, 2093, 'sfx', 3800);
   },
-  hit() { this.play(165, 0.13, 'sawtooth', 0.18, 58, 'sfx', 1100); },
+  hit() { AudioBank.playSfx('hit', () => this.play(165, 0.13, 'sawtooth', 0.18, 58, 'sfx', 1100)); },
   explode() { this.play(115, 0.28, 'sawtooth', 0.22, 34, 'sfx', 900); },
   bolt() { this.play(1680, 0.12, 'square', 0.12, 420, 'sfx', 3400); },
   pickup() { this.play(698, 0.09, 'triangle', 0.14, 1318, 'sfx', 3000); },
@@ -365,29 +362,68 @@ const Sound = {
   },
   startMusic() {
     this.stopMusic();
-    const isl = getIslandByLevel(State.levelStage || 1);
-    const scales = [
-      [293.66, 349.23, 440.00, 523.25, 440.00, 392.00, 349.23, 329.63],
-      [220.00, 261.63, 329.63, 392.00, 440.00, 392.00, 329.63, 293.66],
-      [329.63, 392.00, 493.88, 587.33, 493.88, 440.00, 392.00, 329.63],
-      [246.94, 293.66, 369.99, 440.00, 493.88, 440.00, 369.99, 329.63]
-    ];
-    const lead = scales[(isl.id - 1) % scales.length];
-    const bass = [73.42, 73.42, 87.31, 98.00];
-    const tempo = Math.max(210, 295 - isl.id * 7);
-    this.musicTimer = setInterval(() => {
-      if (!State.running || State.paused) return;
-      const n = lead[this.step % lead.length];
-      this.play(n, 0.21, isl.id % 2 === 0 ? 'sawtooth' : 'triangle', 0.07, null, 'music', 1450);
-      if (this.step % 2 === 0) {
-        const b = bass[(this.step / 2) % bass.length];
-        this.play(b, 0.36, 'sine', 0.11, null, 'music', 640);
-      }
-      this.step++;
-    }, tempo);
+    AudioBank.playBgm();
   },
   stopMusic() {
     if (this.musicTimer) { clearInterval(this.musicTimer); this.musicTimer = null; }
+    AudioBank.stopBgm();
+  }
+  }
+};
+
+// ===== REAL AUDIO ASSETS PLAYBACK =====
+const AUDIO_PATHS = {"bgm_space": "assets/audio/bgm_space.mp3", "shoot": "assets/audio/shoot.wav", "laser": "assets/audio/laser.wav", "hit": "assets/audio/hit.wav", "dash": "assets/audio/dash.wav"};
+const AudioBank = {
+  bgm: null,
+  sfx: {},
+  init() {
+    if (AUDIO_PATHS.bgm_space && !this.bgm) {
+      this.bgm = new Audio(AUDIO_PATHS.bgm_space);
+      this.bgm.loop = true;
+      this.bgm.preload = 'auto';
+    }
+    for (const [k, src] of Object.entries(AUDIO_PATHS)) {
+      if (k !== 'bgm_space' && !this.sfx[k]) {
+        const a = new Audio(src);
+        a.preload = 'auto';
+        this.sfx[k] = a;
+      }
+    }
+    this.applyVolumes();
+  },
+  applyVolumes() {
+    const mVol = clamp((Save.data.settings.music || 0) / 100 * 0.7, 0, 0.85);
+    const sVol = clamp((Save.data.settings.sfx || 0) / 100 * 0.9, 0, 1);
+    if (this.bgm) this.bgm.volume = mVol;
+    for (const a of Object.values(this.sfx)) {
+      a.volume = sVol;
+    }
+  },
+  playBgm() {
+    this.init();
+    this.applyVolumes();
+    if (!this.bgm || Save.data.settings.music <= 0) return;
+    this.bgm.play().catch(() => {});
+  },
+  stopBgm() {
+    if (this.bgm) {
+      try { this.bgm.pause(); } catch (_) {}
+    }
+  },
+  playSfx(key, fallbackFn) {
+    this.init();
+    this.applyVolumes();
+    const base = this.sfx[key];
+    if (base && Save.data.settings.sfx > 0) {
+      try {
+        const node = base.cloneNode(true);
+        node.volume = base.volume;
+        node.currentTime = 0;
+        node.play().then(() => {}).catch(() => { if (fallbackFn) fallbackFn(); });
+        return;
+      } catch (_) {}
+    }
+    if (fallbackFn) fallbackFn();
   }
 };
 
@@ -724,7 +760,7 @@ function triggerDashOrParry() {
   p.vx = p.facing * (p.spd * 2.55);
   p.vy = -80;
   addShockwave(p.x, p.y, 44, p.color);
-  Sound.play(640, 0.08, 'sine', 0.12, 920);
+  AudioBank.playSfx('dash', () => Sound.play(640, 0.08, 'sine', 0.12, 920));
   spawnParticles(p.x, p.y, p.color, 8, 160);
 }
 
@@ -2492,7 +2528,7 @@ $('btnOverWorlds').onclick = () => {
 $('btnOverMenu').onclick = () => { refreshMenu(); showOverlay('screenMenu'); };
 
 $('rngMusic').oninput = e => { Save.data.settings.music = +e.target.value; Save.save(); AudioAssets.syncVolumes(); }; // e => { Save.data.settings.music = +e.target.value; Save.save(); };
-$('rngSfx').oninput = e => { Save.data.settings.sfx = +e.target.value; Save.save(); };
+$('rngSfx').oninput = e => { Save.data.settings.sfx = +e.target.value; Save.save(); AudioBank.applyVolumes(); };
 $('rngVibe').oninput = e => { Save.data.settings.vibe = +e.target.value; Save.save(); };
 
 $('btnExportSave').onclick = () => {
