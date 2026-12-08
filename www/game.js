@@ -80,7 +80,6 @@ function artSvg(kind) {
       <path d="M14 29 L9 39 L19 39 L23 29 Z" fill="#0f172a" stroke="#fbbf24" stroke-width="1.3"/>
     </svg>`,
     laser: `<svg viewBox="0 0 68 46">
-      <defs><linearGradient id="gLa" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#fb7185"/><stop offset="100%" stop-color="#ffe4e6"/></linearGradient></defs>
       <path d="M8 17 L32 16 L42 19 L42 27 L32 29 L9 29 Z" fill="#18181b" stroke="#fb7185" stroke-width="1.8"/>
       <rect x="16" y="20" width="16" height="5" rx="2" fill="#e11d48"/>
       <line x1="42" y1="22.5" x2="63" y2="22.5" stroke="#fb7185" stroke-width="5" stroke-linecap="round" opacity="0.55"/>
@@ -145,21 +144,21 @@ function artSvg(kind) {
 }
 
 function buildStorySceneSvg(isl) {
-  return `<svg viewBox="0 0 520 142">
+  return `<svg viewBox="0 0 520 146">
     <defs>
       <linearGradient id="scBg" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0%" stop-color="${isl.bgTop}"/>
         <stop offset="100%" stop-color="${isl.bgMid}"/>
       </linearGradient>
     </defs>
-    <rect width="520" height="142" fill="url(#scBg)"/>
-    <circle cx="100" cy="38" r="32" fill="${isl.accent}" opacity="0.22"/>
-    <circle cx="420" cy="44" r="38" fill="${isl.bossColor}" opacity="0.22"/>
-    <rect x="0" y="104" width="520" height="38" fill="${isl.platBody}"/>
-    <line x1="0" y1="104" x2="520" y2="104" stroke="${isl.platTop}" stroke-width="3"/>
+    <rect width="520" height="146" fill="url(#scBg)"/>
+    <circle cx="100" cy="38" r="34" fill="${isl.accent}" opacity="0.22"/>
+    <circle cx="420" cy="44" r="40" fill="${isl.bossColor}" opacity="0.22"/>
+    <rect x="0" y="106" width="520" height="40" fill="${isl.platBody}"/>
+    <line x1="0" y1="106" x2="520" y2="106" stroke="${isl.platTop}" stroke-width="3"/>
     <!-- Mentor -->
-    <g transform="translate(152,82)">
-      <path d="M-8 -11 L-24 -3 L-11 4 Z" fill="#4ade80" opacity="0.75"/>
+    <g transform="translate(152,84)">
+      <path d="M-8 -11 L-24 -3 L-11 4 Z" fill="#4ade80" opacity="0.78"/>
       <line x1="-4" y1="7" x2="-8" y2="22" stroke="#86efac" stroke-width="4.5" stroke-linecap="round"/>
       <line x1="4" y1="7" x2="8" y2="22" stroke="#dcfce7" stroke-width="4.5" stroke-linecap="round"/>
       <polygon points="-10,-12 10,-12 8,8 -8,8" fill="#064e3b" stroke="#4ade80" stroke-width="2.2"/>
@@ -167,8 +166,8 @@ function buildStorySceneSvg(isl) {
       <path d="M16 -16 C26 -12 26 4 16 10" fill="none" stroke="#4ade80" stroke-width="3" stroke-linecap="round"/>
     </g>
     <!-- Vanguard -->
-    <g transform="translate(232,82)">
-      <path d="M-10 -11 L-28 -18 L-15 -3 Z" fill="#c084fc" opacity="0.8"/>
+    <g transform="translate(232,84)">
+      <path d="M-10 -11 L-28 -18 L-15 -3 Z" fill="#c084fc" opacity="0.82"/>
       <line x1="-4" y1="7" x2="-9" y2="22" stroke="#64748b" stroke-width="5" stroke-linecap="round"/>
       <line x1="4" y1="7" x2="9" y2="22" stroke="#e2e8f0" stroke-width="5" stroke-linecap="round"/>
       <polygon points="-11,-12 11,-12 8,8 -8,8" fill="#0f172a" stroke="${isl.accent}" stroke-width="2.4"/>
@@ -176,7 +175,7 @@ function buildStorySceneSvg(isl) {
       <line x1="10" y1="-4" x2="29" y2="-4" stroke="${isl.accent}" stroke-width="4" stroke-linecap="round"/>
     </g>
     <!-- Boss -->
-    <g transform="translate(396,74)">
+    <g transform="translate(396,76)">
       <polygon points="0,-28 26,6 15,30 -15,30 -26,6" fill="#180c24" stroke="${isl.bossColor}" stroke-width="2.6"/>
       <polygon points="0,-14 11,-2 0,10 -11,-2" fill="${isl.bossColor}"/>
     </g>
@@ -216,7 +215,7 @@ const Save = {
   data: structuredClone ? structuredClone(DEFAULT_SAVE) : JSON.parse(JSON.stringify(DEFAULT_SAVE)),
   load() {
     try {
-      const raw = localStorage.getItem('nebula_vanguard_save_v3');
+      const raw = localStorage.getItem('nebula_vanguard_save_v4');
       if (raw) {
         const parsed = JSON.parse(raw);
         this.data = {
@@ -231,10 +230,10 @@ const Save = {
     } catch (_) {}
   },
   save() {
-    try { localStorage.setItem('nebula_vanguard_save_v3', JSON.stringify(this.data)); } catch (_) {}
+    try { localStorage.setItem('nebula_vanguard_save_v4', JSON.stringify(this.data)); } catch (_) {}
   },
   reset() {
-    localStorage.removeItem('nebula_vanguard_save_v3');
+    localStorage.removeItem('nebula_vanguard_save_v4');
     location.reload();
   }
 };
@@ -367,12 +366,22 @@ const ACHIEVEMENTS = [
   { id: 's2000', name: 'نجم الطليعة', desc: 'اجمع 2000 نقطة', fn: d => d.bestScore >= 2000 }
 ];
 
-const DRAFT_CARDS = [
-  { name: 'شفرة واسعة', art: 'slash', desc: '+30% مدى هجوم قريب', apply: p => { p.slashRadius *= 1.3; } },
-  { name: 'طاقة متفجرة', art: 'fire', desc: '+25% ضرر أسلحة', apply: p => { p.dmgMult += 0.25; } },
-  { name: 'خفة مدار', art: 'feather', desc: '+15% سرعة واندفاع أسرع', apply: p => { p.spd *= 1.15; p.dashCdMax = Math.max(0.45, p.dashCdMax * 0.8); } },
-  { name: 'ترميم فوري', art: 'heal', desc: 'استعادة 40 صحة + 15 طاقة', apply: p => { p.hp = Math.min(p.maxHp, p.hp + 40); p.energy = Math.min(100, p.energy + 15); } }
+// Tactical Draft Cards: Character vs Equipped Weapon
+const CHAR_DRAFT_CARDS = [
+  { kind: 'char', tag: 'بطاقة شخصية', name: 'نبض الحياة', art: 'hp', desc: '+25 صحة قصوى وترميم 45 دم فوراً', apply: p => { p.maxHp += 25; p.hp = Math.min(p.maxHp, p.hp + 45); } },
+  { kind: 'char', tag: 'بطاقة شخصية', name: 'خفة مدار', art: 'feather', desc: '+15% سرعة حركة واندفاع أسرع', apply: p => { p.spd *= 1.15; p.dashCdMax = Math.max(0.42, p.dashCdMax * 0.8); } },
+  { kind: 'char', tag: 'بطاقة شخصية', name: 'مكثف الطاقة', art: 'heal', desc: '+25 طاقة وتقليل انتظار القدرات 15%', apply: p => { p.energy = Math.min(100, p.energy + 25); for (const k of Object.keys(State.cd)) State.cd[k] *= 0.85; } },
+  { kind: 'char', tag: 'بطاقة شخصية', name: 'نصل الارتداد', art: 'parry', desc: '+30% مدى الضربة القريبة وضرر الصد', apply: p => { p.slashRadius *= 1.3; p.parryBonus += 0.3; } }
 ];
+
+function getWeaponDraftCards() {
+  const w = WEAPONS.find(item => item.id === Save.data.weapon) || WEAPONS[0];
+  return [
+    { kind: 'weap', tag: `سلاح: ${w.name}`, name: 'تواتر الفوهة', art: w.art, desc: `+24% سرعة إطلاق لـ (${w.name})`, apply: p => { p.fireRateMult *= 0.78; } },
+    { kind: 'weap', tag: `سلاح: ${w.name}`, name: 'نواة الشحن', art: 'fire', desc: `+28% ضرر لـ (${w.name})`, apply: p => { p.dmgMult += 0.28; } },
+    { kind: 'weap', tag: `سلاح: ${w.name}`, name: 'حزمة مزدوجة', art: 'slash', desc: `+1 مقذوف إضافي أو توسيع حزمة (${w.name})`, apply: p => { p.extraShots += 1; } }
+  ];
+}
 
 // ===== ENGINE STATE =====
 const State = {
@@ -481,6 +490,9 @@ function createPlayer() {
     energy: 100,
     baseDmg: ch.dmg + u.dmg * 6,
     dmgMult: 1,
+    fireRateMult: 1,
+    extraShots: 0,
+    parryBonus: 0,
     spd: ch.spd + u.spd * 25,
     slashCd: 0,
     shootCd: 0,
@@ -491,6 +503,7 @@ function createPlayer() {
     invuln: 0,
     slashRadius: 74,
     slashArc: null,
+    landSquash: 0,
     color: ch.color,
     accent: ch.accent
   };
@@ -554,23 +567,23 @@ function triggerDashOrParry() {
 
   let parriedAny = false;
   for (const pr of State.projectiles) {
-    if (pr.fromEnemy && Math.hypot(pr.x - p.x, pr.y - p.y) <= 112) {
+    if (pr.fromEnemy && Math.hypot(pr.x - p.x, pr.y - p.y) <= 115) {
       pr.fromEnemy = false;
       pr.color = '#4ade80';
       pr.vx = -pr.vx * 1.5;
       pr.vy = -pr.vy * 1.5;
-      pr.dmg = p.baseDmg * (1.85 + Save.data.upgrades.parry * 0.25);
+      pr.dmg = p.baseDmg * (1.85 + Save.data.upgrades.parry * 0.25 + p.parryBonus);
       pr.life = 2.0;
       parriedAny = true;
     }
   }
 
   for (const e of [...State.enemies]) {
-    if ((e.state === 'windup' || e.state === 'attack') && Math.hypot(e.x - p.x, e.y - p.y) <= 104) {
+    if ((e.state === 'windup' || e.state === 'attack') && Math.hypot(e.x - p.x, e.y - p.y) <= 106) {
       e.state = 'recover';
       e.stateTimer = 0;
       e.vx = (e.x >= p.x ? 1 : -1) * 260;
-      damageEnemy(e, p.baseDmg * (1.25 + Save.data.upgrades.parry * 0.25), (e.x >= p.x ? 1 : -1) * 260);
+      damageEnemy(e, p.baseDmg * (1.25 + Save.data.upgrades.parry * 0.25 + p.parryBonus), (e.x >= p.x ? 1 : -1) * 260);
       parriedAny = true;
     }
   }
@@ -622,7 +635,7 @@ function triggerAttack() {
   }
 
   if (p.shootCd <= 0) {
-    p.shootCd = w.rate;
+    p.shootCd = Math.max(0.08, w.rate * p.fireRateMult);
     const startX = p.x + p.facing * 32;
     const startY = p.y - 4;
 
@@ -630,12 +643,15 @@ function triggerAttack() {
       Sound.laser();
       const maxLen = 580;
       const endX = clamp(startX + p.facing * maxLen, 20, State.worldW - 20);
-      addLaserBeam(startX, startY, endX, startY, '#fb7185');
+      const beamOffsets = p.extraShots > 0 ? [-7, 7] : [0];
+      for (const offY of beamOffsets) {
+        addLaserBeam(startX, startY + offY, endX, startY + offY, '#fb7185');
+      }
       spawnParticles(startX + p.facing * 12, startY, '#fb7185', 6, 180);
       for (const e of [...State.enemies]) {
         const withinX = p.facing > 0 ? (e.x >= startX - 10 && e.x <= endX + e.r) : (e.x <= startX + 10 && e.x >= endX - e.r);
-        if (withinX && Math.abs(e.y - startY) <= e.r + 24) {
-          damageEnemy(e, p.baseDmg * 1.25 * p.dmgMult, p.facing * 185);
+        if (withinX && Math.abs(e.y - startY) <= e.r + 24 + p.extraShots * 6) {
+          damageEnemy(e, p.baseDmg * (1.25 + p.extraShots * 0.22) * p.dmgMult, p.facing * 185);
           spawnParticles(e.x, e.y, '#fb7185', 10, 240);
           p.energy = Math.min(100, p.energy + 8);
         }
@@ -649,8 +665,10 @@ function triggerAttack() {
 
     const baseAngle = p.facing > 0 ? 0 : Math.PI;
     const orbColor = w.id === 'shotgun' ? '#fbbf24' : w.id === 'meteor' ? '#fb923c' : w.id === 'volt' ? '#fde047' : p.color;
-    for (let i = 0; i < w.count; i++) {
-      const offset = w.count === 1 ? 0 : (i - (w.count - 1) / 2) * w.spread;
+    const totalShots = w.count + p.extraShots;
+    const spreadStep = totalShots > 1 ? Math.max(0.08, w.spread || 0.09) : 0;
+    for (let i = 0; i < totalShots; i++) {
+      const offset = totalShots === 1 ? 0 : (i - (totalShots - 1) / 2) * spreadStep;
       const ang = baseAngle + offset;
       State.projectiles.push({
         x: startX,
@@ -731,11 +749,11 @@ function spawnEnemy(forceBoss = false) {
   if (!p || State.stageCleared) return;
   const isl = getIslandByLevel(State.levelStage);
   const side = Math.random() < 0.5 ? -1 : 1;
-  const spawnOnPlat = !forceBoss && Math.random() < 0.3 && State.platforms.length > 1;
+  const spawnOnPlat = !forceBoss && Math.random() < 0.28 && State.platforms.length > 1;
   const chosenPlat = spawnOnPlat ? State.platforms[1 + Math.floor(Math.random() * (State.platforms.length - 1))] : null;
   const x = chosenPlat
     ? rand(chosenPlat.x + 24, chosenPlat.x + chosenPlat.w - 24)
-    : clamp(p.x + side * rand(210, 380), 90, State.worldW - 90);
+    : clamp(p.x + side * rand(180, 320), 90, State.worldW - 90);
   const y = chosenPlat ? chosenPlat.y - 28 : State.worldH - 130;
   const roll = Math.random();
   const isBoss = forceBoss || (State.levelStage % 10 === 0 && !State.bossSpawned);
@@ -968,6 +986,7 @@ function stepSimulation(dt) {
   p.dashCd = Math.max(0, p.dashCd - dt);
   p.invuln = Math.max(0, p.invuln - dt);
   p.parryWindow = Math.max(0, p.parryWindow - dt);
+  p.landSquash = Math.max(0, p.landSquash - dt * 5);
   if (p.slashArc) {
     p.slashArc.life -= dt;
     p.slashArc.x = p.x;
@@ -1004,6 +1023,7 @@ function stepSimulation(dt) {
     Sound.play(380, 0.08, 'sine', 0.1, 620);
   }
 
+  const wasOnGround = p.onGround;
   p.x = clamp(p.x + p.vx * dt, p.r + 16, State.worldW - p.r - 16);
   const prevY = p.y;
   p.y += p.vy * dt;
@@ -1012,6 +1032,7 @@ function stepSimulation(dt) {
   for (const pl of State.platforms) {
     const withinX = p.x + p.r * 0.6 > pl.x && p.x - p.r * 0.6 < pl.x + pl.w;
     if (withinX && p.vy >= 0 && prevY + p.r <= pl.y + 10 && p.y + p.r >= pl.y) {
+      if (!wasOnGround && p.vy > 220) p.landSquash = 1;
       p.y = pl.y - p.r;
       p.vy = 0;
       p.onGround = true;
@@ -1029,7 +1050,7 @@ function stepSimulation(dt) {
     const remaining = Math.max(0, State.stageTarget - State.stageKills);
     if (State.spawnTimer <= 0 && State.enemies.length < Math.min(remaining, 4 + Math.min(4, Math.floor(State.levelStage / 15)))) {
       spawnEnemy(false);
-      State.spawnTimer = Math.max(0.55, 1.35 - (State.levelStage % 10) * 0.06);
+      State.spawnTimer = Math.max(0.5, 1.2 - (State.levelStage % 10) * 0.05);
     }
   }
 
@@ -1318,7 +1339,6 @@ function drawMentor(m) {
   ctx.translate(m.x, m.y + 4);
   ctx.scale(m.facing, 1);
 
-  // Flowing emerald cape
   const capeGrad = ctx.createLinearGradient(-8, -10, -24, 6);
   capeGrad.addColorStop(0, '#4ade80');
   capeGrad.addColorStop(1, 'rgba(22,163,74,0.18)');
@@ -1330,7 +1350,6 @@ function drawMentor(m) {
   ctx.closePath();
   ctx.fill();
 
-  // Legs with armor greaves
   ctx.strokeStyle = '#4ade80';
   ctx.lineWidth = 5;
   ctx.lineCap = 'round';
@@ -1341,7 +1360,6 @@ function drawMentor(m) {
   ctx.lineTo(6 + step * 0.5, 20);
   ctx.stroke();
 
-  // Armored chestplate
   const chestGrad = ctx.createLinearGradient(-10, -11, 10, 8);
   chestGrad.addColorStop(0, '#14532d');
   chestGrad.addColorStop(1, '#052e16');
@@ -1357,7 +1375,6 @@ function drawMentor(m) {
   ctx.fill();
   ctx.stroke();
 
-  // Core diamond
   ctx.fillStyle = '#4ade80';
   ctx.beginPath();
   ctx.moveTo(1, -6);
@@ -1367,7 +1384,6 @@ function drawMentor(m) {
   ctx.closePath();
   ctx.fill();
 
-  // Helm & visor
   ctx.fillStyle = '#dcfce7';
   ctx.strokeStyle = '#4ade80';
   ctx.lineWidth = 1.8;
@@ -1380,7 +1396,6 @@ function drawMentor(m) {
   ctx.fillStyle = '#4ade80';
   ctx.fillRect(3, -18, 4, 1.5);
 
-  // Holographic guardian shield
   ctx.save();
   ctx.strokeStyle = '#86efac';
   ctx.fillStyle = m.guardPulse > 0 ? 'rgba(134,239,172,0.42)' : 'rgba(74,222,128,0.16)';
@@ -1402,6 +1417,8 @@ function drawVanguard(p) {
   const liftAir = !p.onGround ? clamp(p.vy * -0.014, -10, 8) : 0;
   const lean = clamp(p.vx * 0.0006, -0.24, 0.24);
   const recoil = p.shootCd > 0 ? -3.5 : 0;
+  const sqX = 1 + p.landSquash * 0.14;
+  const sqY = 1 - p.landSquash * 0.12;
 
   ctx.save();
   ctx.translate(p.x, p.y + 4);
@@ -1416,9 +1433,8 @@ function drawVanguard(p) {
   ctx.fill();
 
   ctx.rotate(lean);
-  ctx.scale(p.facing, 1);
+  ctx.scale(p.facing * sqX, sqY);
 
-  // Energy scarf
   const trailLen = p.dashTimer > 0 ? 48 : (moving ? 30 : 16) + Math.sin(State.time * 22) * 4;
   ctx.strokeStyle = p.dashTimer > 0 ? '#fde047' : p.accent;
   ctx.lineWidth = p.id === 'warden' ? 6 : 4.8;
@@ -1428,20 +1444,16 @@ function drawVanguard(p) {
   ctx.quadraticCurveTo(-23, -17 - Math.sin(State.time * 14) * 5, -14 - trailLen, -6 + Math.cos(State.time * 16) * 6);
   ctx.stroke();
 
-  // Wing fins
-  if (p.id === 'striker' || p.id === 'warden' || p.id === 'vanguard') {
-    ctx.fillStyle = p.accent;
-    ctx.globalAlpha = (p.invuln > 0 && Math.floor(State.time * 24) % 2 === 0) ? 0.35 : 0.78;
-    ctx.beginPath();
-    ctx.moveTo(-8, -9);
-    ctx.lineTo(-24, -22);
-    ctx.lineTo(-14, -3);
-    ctx.closePath();
-    ctx.fill();
-    ctx.globalAlpha = (p.invuln > 0 && Math.floor(State.time * 24) % 2 === 0) ? 0.5 : 1;
-  }
+  ctx.fillStyle = p.accent;
+  ctx.globalAlpha = (p.invuln > 0 && Math.floor(State.time * 24) % 2 === 0) ? 0.35 : 0.78;
+  ctx.beginPath();
+  ctx.moveTo(-8, -9);
+  ctx.lineTo(-24, -22);
+  ctx.lineTo(-14, -3);
+  ctx.closePath();
+  ctx.fill();
+  ctx.globalAlpha = (p.invuln > 0 && Math.floor(State.time * 24) % 2 === 0) ? 0.5 : 1;
 
-  // Back leg
   const bHipX = -4, bHipY = 7;
   const bKneeX = bHipX - hipSwing * 0.65, bKneeY = bHipY + 8 + liftAir * 0.4;
   const bFootX = bKneeX - hipSwing * 0.55 - kneeSwing * 0.25, bFootY = 21 + liftAir;
@@ -1457,7 +1469,6 @@ function drawVanguard(p) {
   ctx.fillStyle = '#64748b';
   ctx.fillRect(bFootX - 3, bFootY - 2, 11, 5);
 
-  // Back arm
   const bShX = -4, bShY = -8;
   const bElbX = bShX + hipSwing * 0.45, bElbY = bShY + 7;
   const bHandX = bElbX + hipSwing * 0.35, bHandY = bElbY + 6;
@@ -1470,7 +1481,6 @@ function drawVanguard(p) {
   ctx.stroke();
   drawJoint(bElbX, bElbY, 2.3, '#64748b');
 
-  // Armored torso with rim highlight
   const torsoGrad = ctx.createLinearGradient(-12, -11, 12, 8);
   torsoGrad.addColorStop(0, '#1e293b');
   torsoGrad.addColorStop(1, '#090f1e');
@@ -1486,7 +1496,6 @@ function drawVanguard(p) {
   ctx.fill();
   ctx.stroke();
 
-  // Glowing reactor core
   ctx.fillStyle = p.color;
   ctx.beginPath();
   ctx.moveTo(2, -7);
@@ -1497,7 +1506,6 @@ function drawVanguard(p) {
   ctx.fill();
   drawJoint(2, -1.5, 2.2, '#ffffff');
 
-  // Front leg
   const fHipX = 4, fHipY = 7;
   const fKneeX = fHipX + hipSwing * 0.65, fKneeY = fHipY + 8 + liftAir * 0.4;
   const fFootX = fKneeX + hipSwing * 0.55, fFootY = 21 + liftAir;
@@ -1512,7 +1520,6 @@ function drawVanguard(p) {
   ctx.fillStyle = p.color;
   ctx.fillRect(fFootX - 3, fFootY - 2, 12, 5);
 
-  // Vanguard helmet crest & visor
   const helmGrad = ctx.createLinearGradient(-10, -29, 12, -12);
   helmGrad.addColorStop(0, '#ffffff');
   helmGrad.addColorStop(1, '#94a3b8');
@@ -1538,7 +1545,6 @@ function drawVanguard(p) {
   ctx.fillStyle = p.color;
   ctx.fillRect(4, -19.5, 7.5, 3);
 
-  // Weapon arm + equipped weapon art
   ctx.save();
   ctx.translate(3 + recoil, -6);
   drawJoint(0, 0, 3.6, p.color, '#ffffff');
@@ -1610,9 +1616,8 @@ function drawEnemy(e) {
   ctx.scale(dir, 1);
 
   if (e.kind === 'boss') {
-    // Boss crown/horns & heavy armor plates
     ctx.strokeStyle = bodyCol;
-    ctx.lineWidth = 3;
+    ctx.lineWidth = 3.2;
     ctx.beginPath();
     ctx.moveTo(-12 * s, -22 * s);
     ctx.lineTo(-22 * s, -34 * s);
@@ -1716,7 +1721,7 @@ function renderFrame() {
   ctx.fillRect(0, 0, State.width, State.height);
 
   const neb1 = ctx.createRadialGradient(State.width * 0.25, State.height * 0.28, 12, State.width * 0.25, State.height * 0.28, State.width * 0.48);
-  neb1.addColorStop(0, `${isl.accent}24`);
+  neb1.addColorStop(0, `${isl.accent}26`);
   neb1.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = neb1;
   ctx.fillRect(0, 0, State.width, State.height);
@@ -2083,11 +2088,13 @@ function openLevelup() {
   Sound.levelup();
   const grid = $('levelupGrid');
   grid.innerHTML = '';
-  const picks = [...DRAFT_CARDS].sort(() => Math.random() - 0.5).slice(0, 3);
+  const charPicks = [...CHAR_DRAFT_CARDS].sort(() => Math.random() - 0.5).slice(0, 2);
+  const weapPick = [...getWeaponDraftCards()].sort(() => Math.random() - 0.5).slice(0, 1);
+  const picks = [...charPicks, ...weapPick].sort(() => Math.random() - 0.5);
   for (const c of picks) {
     const div = document.createElement('div');
-    div.className = 'card';
-    div.innerHTML = `<div class="art-box">${artSvg(c.art)}</div><div class="nm">${c.name}</div><div class="ds">${c.desc}</div>`;
+    div.className = `card ${c.kind === 'weap' ? 'card-weap' : 'card-char'}`;
+    div.innerHTML = `<span class="card-tag">${c.tag}</span><div class="art-box">${artSvg(c.art)}</div><div class="nm">${c.name}</div><div class="ds">${c.desc}</div>`;
     div.onclick = () => {
       if (State.player) c.apply(State.player);
       State.paused = false;
