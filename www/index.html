@@ -2,13 +2,24 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
 <title>NEBULA VANGUARD</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='44' fill='%23040612'/%3E%3Ccircle cx='50' cy='50' r='30' fill='%2338f8ff'/%3E%3Ccircle cx='50' cy='50' r='14' fill='%23040612'/%3E%3Ccircle cx='50' cy='50' r='6' fill='%23c084fc'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css" />
 </head>
 <body>
 <div id="app">
   <canvas id="gameCanvas"></canvas>
+
+  <!-- Loading Screen -->
+  <div id="screenLoading" class="overlay loading-mode">
+    <div class="load-box">
+      <div class="load-ring"></div>
+      <h1>NEBULA VANGUARD</h1>
+      <p class="lead">جاري تهيئة المدارات...</p>
+    </div>
+  </div>
 
   <div id="hud" class="hidden">
     <div class="hud-group vitals-box">
@@ -65,11 +76,11 @@
     </div>
   </div>
 
-  <section id="screenMenu" class="overlay lobby-mode menu-lobby">
+  <section id="screenMenu" class="overlay lobby-mode menu-lobby hidden">
     <div class="lobby-card">
-      <div class="tag">100 مستوى • 10 جزر • أوفلاين</div>
+      <div class="tag">100 مستوى • 10 جزر • أوفلاين • v3.0</div>
       <h1>NEBULA VANGUARD</h1>
-      <p class="lead">رحلة عبر 10 جزر و100 مستوى مع مرشد دفاعي، بوابات نجوم للزعماء، وأسلحة متطورة.</p>
+      <p class="lead">رحلة عبر 10 جزر و100 مستوى. 6 أنواع أعداء، 10 زعماء بأشكال مستقلة، أصوات إجرائية بالكامل.</p>
       <div class="wallet">🪙 <span id="menuCoins">0</span> • 💎 <span id="menuGems">0</span> • ★ <span id="menuBest">0</span></div>
       <div class="btn-row main-actions">
         <button id="btnStartPlay" class="primary">▶ ابدأ المستوى <span id="menuNextLv">1</span></button>
@@ -87,7 +98,7 @@
 
   <section id="screenWorlds" class="overlay hidden menu-worlds">
     <div class="panel-shell worlds-shell">
-      <h2>الجزر العشر و100 مستوى</h2>
+      <h2>الجزر العشر</h2>
       <p class="lead">كل جزيرة تضم 10 مستويات؛ المستوى 10 هو الزعيم.</p>
       <div id="islandsStrip" class="islands-strip"></div>
       <div id="islandGateInfo" class="gate-banner"></div>
@@ -199,8 +210,8 @@
       </div>
       <div class="btn-row">
         <button id="btnNextLevel" class="primary">التالي →</button>
+        <button id="btnQuickRetry" class="accent">🔄 إعادة فورية</button>
         <button id="btnRetryGame">إعادة</button>
-        <button id="btnOverWorlds" class="accent">الجزر</button>
         <button id="btnOverMenu">الرئيسية</button>
       </div>
     </div>
