@@ -1300,10 +1300,11 @@ function stepSimulation(dt) {
 
   const viewW = State.width / State.zoom;
   const viewH = State.height / State.zoom;
-  const targetCamX = clamp(p.x - viewW * 0.45, 0, Math.max(0, State.worldW - viewW));
+  const lookAhead = p.facing * 42;
+  const targetCamX = clamp(p.x + lookAhead - viewW * 0.45, 0, Math.max(0, State.worldW - viewW));
   const targetCamY = clamp(p.y - viewH * 0.65, 0, Math.max(0, State.worldH - viewH));
-  State.camX = lerp(State.camX, targetCamX, Math.min(1, dt * 8));
-  State.camY = lerp(State.camY, targetCamY, Math.min(1, dt * 8));
+  State.camX = lerp(State.camX, targetCamX, Math.min(1, dt * 9));
+  State.camY = lerp(State.camY, targetCamY, Math.min(1, dt * 8.5));
   State.shake = Math.max(0, State.shake - dt * 35);
 
   const isl = getIslandByLevel(State.levelStage);
@@ -1994,6 +1995,18 @@ function renderFrame() {
   ctx.globalAlpha = 1;
 
   ctx.restore();
+
+  if (State.running && State.player && State.player.hp > 0 && State.player.hp < State.player.maxHp * 0.3) {
+    const pulse = 0.14 + 0.08 * Math.sin(State.time * 7);
+    const vig = ctx.createRadialGradient(
+      State.width * 0.5, State.height * 0.5, Math.min(State.width, State.height) * 0.25,
+      State.width * 0.5, State.height * 0.5, Math.max(State.width, State.height) * 0.72
+    );
+    vig.addColorStop(0, 'rgba(244,63,94,0)');
+    vig.addColorStop(1, `rgba(244,63,94,${pulse})`);
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, 0, State.width, State.height);
+  }
 }
 
 // ===== MAIN LOOP =====
