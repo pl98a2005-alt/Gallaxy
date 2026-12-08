@@ -17,25 +17,21 @@
         <span class="stat-num"><span id="hpVal">110</span>/<span id="maxHpVal">110</span></span>
       </div>
       <div class="bar hp-track"><div id="hpBar"></div></div>
-
       <div class="stat-row en-row">
         <span class="stat-label">⚡ طاقة</span>
         <span class="stat-num"><span id="energyVal">100</span>%</span>
       </div>
       <div class="bar en-track"><div id="energyBar"></div></div>
-
       <div class="stat-row lv-row">
         <span class="lv-badge">مستوى <strong id="lvVal">1</strong></span>
         <div class="bar xp-track"><div id="xpBar"></div></div>
       </div>
     </div>
-
     <div class="hud-group wave-box">
       <div class="wave-title" id="stageHudTitle">المستوى 1/100</div>
       <div class="stage-sub" id="stageHudSub">الفجر السديمي • 0/5</div>
       <div class="combo-pill">كومبو <span id="comboVal">x1</span></div>
     </div>
-
     <div class="hud-group score-box">
       <div class="score-main">★ <span id="scoreVal">0</span></div>
       <div class="wallet-mini">
@@ -47,17 +43,17 @@
 
   <div id="mentorBanner" class="hidden">
     <span class="mentor-tag">المرشد</span>
-    <span id="mentorText">اضغط (صد/اندفاع) عند وميض الخطر، واستغل فترة استشفاء العدو!</span>
+    <span id="mentorText">اضغط (صد/اندفاع) عند وميض الخطر!</span>
   </div>
 
-  <button id="pauseBtn" class="hidden" title="إيقاف مؤقت" aria-label="إيقاف مؤقت">❚❚</button>
+  <button id="pauseBtn" class="hidden" title="إيقاف مؤقت">❚❚</button>
   <div id="toast"></div>
 
   <div id="abilitiesBar" class="hidden">
-    <button id="abBomb" class="ab-btn ab-bomb" title="قنبلة نبضية"><span class="ab-icon"></span><span class="cd"></span></button>
-    <button id="abShield" class="ab-btn ab-shield" title="درع طاقة"><span class="ab-icon"></span><span class="cd"></span></button>
-    <button id="abSlow" class="ab-btn ab-slow" title="إبطاء الزمن"><span class="ab-icon"></span><span class="cd"></span></button>
-    <button id="abBolt" class="ab-btn ab-bolt" title="صاعقة سلسلة"><span class="ab-icon"></span><span class="cd"></span></button>
+    <button id="abBomb"   class="ab-btn ab-bomb"   title="قنبلة"><span class="ab-icon"></span><span class="cd"></span></button>
+    <button id="abShield" class="ab-btn ab-shield" title="درع"><span class="ab-icon"></span><span class="cd"></span></button>
+    <button id="abSlow"   class="ab-btn ab-slow"   title="إبطاء"><span class="ab-icon"></span><span class="cd"></span></button>
+    <button id="abBolt"   class="ab-btn ab-bolt"   title="صاعقة"><span class="ab-icon"></span><span class="cd"></span></button>
   </div>
 
   <div id="touchControls" class="hidden">
@@ -73,11 +69,11 @@
     <div class="lobby-card">
       <div class="tag">100 مستوى • 10 جزر • أوفلاين</div>
       <h1>NEBULA VANGUARD</h1>
-      <p class="lead">رحلة عبر 10 جزر و100 مستوى مع مرشد دفاعي يقاتل معك، بوابات نجوم للزعماء، وأسلحة متطورة.</p>
+      <p class="lead">رحلة عبر 10 جزر و100 مستوى مع مرشد دفاعي، بوابات نجوم للزعماء، وأسلحة متطورة.</p>
       <div class="wallet">🪙 <span id="menuCoins">0</span> • 💎 <span id="menuGems">0</span> • ★ <span id="menuBest">0</span></div>
       <div class="btn-row main-actions">
         <button id="btnStartPlay" class="primary">▶ ابدأ المستوى <span id="menuNextLv">1</span></button>
-        <button id="btnOpenWorlds" class="accent">الجزر والمستويات (100)</button>
+        <button id="btnOpenWorlds" class="accent">الجزر والمستويات</button>
       </div>
       <div class="btn-row sub-actions">
         <button id="btnOpenShop">المتجر</button>
@@ -92,12 +88,12 @@
   <section id="screenWorlds" class="overlay hidden menu-worlds">
     <div class="panel-shell worlds-shell">
       <h2>الجزر العشر و100 مستوى</h2>
-      <p class="lead">كل جزيرة تضم 10 مستويات؛ المستوى 10 هو معركة الزعيم وتُفتح عبر نجوم الجزيرة.</p>
+      <p class="lead">كل جزيرة تضم 10 مستويات؛ المستوى 10 هو الزعيم.</p>
       <div id="islandsStrip" class="islands-strip"></div>
       <div id="islandGateInfo" class="gate-banner"></div>
       <div id="levelsGrid" class="levels-grid"></div>
       <div class="btn-row">
-        <button id="btnReplayStory" class="accent">عرض مشهد الجزيرة</button>
+        <button id="btnReplayStory" class="accent">عرض المشهد</button>
         <button class="back-btn" data-back="screenMenu">← رجوع</button>
       </div>
     </div>
@@ -105,8 +101,8 @@
 
   <section id="screenStory" class="overlay hidden menu-story">
     <div class="panel-shell story-shell">
-      <div class="story-badge" id="storyBadge">الفصل 1 • مشهد البداية</div>
-      <h2 id="storyTitle">فجر السديم ونداء المرشد</h2>
+      <div class="story-badge" id="storyBadge">الفصل 1</div>
+      <h2 id="storyTitle">فجر السديم</h2>
       <div id="storyArtBox" class="story-art-box"></div>
       <div class="story-quote" id="storyMentorLine"></div>
       <p class="story-body" id="storyNarrative"></p>
@@ -119,11 +115,11 @@
 
   <section id="screenShop" class="overlay hidden menu-shop">
     <div class="panel-shell shop-shell">
-      <h2>متجر الطليعة والترسانة</h2>
+      <h2>متجر الطليعة</h2>
       <div class="wallet">🪙 <span id="shopCoins">0</span> • 💎 <span id="shopGems">0</span></div>
       <div class="tabs">
         <button class="tab active" data-shop="upgrades">ترقيات</button>
-        <button class="tab" data-shop="weapons">الأسلحة (5)</button>
+        <button class="tab" data-shop="weapons">أسلحة</button>
         <button class="tab" data-shop="abilities">قدرات</button>
       </div>
       <div id="shopGrid" class="cards shop-grid"></div>
@@ -141,7 +137,7 @@
 
   <section id="screenAchiev" class="overlay hidden menu-achiev">
     <div class="panel-shell achiev-shell">
-      <h2>سجل الإنجازات</h2>
+      <h2>الإنجازات</h2>
       <div id="achievGrid" class="cards achiev-list"></div>
       <button class="back-btn" data-back="screenMenu">← رجوع</button>
     </div>
@@ -149,7 +145,7 @@
 
   <section id="screenStats" class="overlay hidden menu-stats">
     <div class="panel-shell stats-shell">
-      <h2>لوحة الإحصائيات</h2>
+      <h2>الإحصائيات</h2>
       <div id="statsBox" class="list-box"></div>
       <button class="back-btn" data-back="screenMenu">← رجوع</button>
     </div>
@@ -157,14 +153,14 @@
 
   <section id="screenSettings" class="overlay hidden menu-settings">
     <div class="panel-shell settings-shell">
-      <h2>الإعدادات والبيانات</h2>
+      <h2>الإعدادات</h2>
       <div class="settings-box">
         <label>الموسيقى <input id="rngMusic" type="range" min="0" max="100" /></label>
-        <label>المؤثرات <input id="rngSfx" type="range" min="0" max="100" /></label>
-        <label>الاهتزاز <input id="rngVibe" type="range" min="0" max="100" /></label>
+        <label>المؤثرات <input id="rngSfx"   type="range" min="0" max="100" /></label>
+        <label>الاهتزاز <input id="rngVibe"  type="range" min="0" max="100" /></label>
         <div class="btn-row">
-          <button id="btnExportSave">تصدير الحفظ</button>
-          <button id="btnImportSave">استيراد الحفظ</button>
+          <button id="btnExportSave">تصدير</button>
+          <button id="btnImportSave">استيراد</button>
           <button id="btnResetSave" class="danger">تصفير</button>
         </div>
       </div>
@@ -174,8 +170,8 @@
 
   <section id="screenLevelup" class="overlay hidden menu-levelup">
     <div class="panel-shell levelup-shell">
-      <h2>ترقية تكتيكية محدودة</h2>
-      <p class="lead">اختر بطاقة للشخصية أو بطاقة مخصصة للسلاح الممسوك حالياً</p>
+      <h2>ترقية تكتيكية</h2>
+      <p class="lead">اختر بطاقة</p>
       <div id="levelupGrid" class="cards levelup-grid"></div>
     </div>
   </section>
@@ -185,8 +181,8 @@
       <h2>إيقاف مؤقت</h2>
       <div class="btn-row">
         <button id="btnResume" class="primary">استئناف</button>
-        <button id="btnRestartPause">إعادة المستوى</button>
-        <button id="btnExitToMenu" class="danger">القائمة الرئيسية</button>
+        <button id="btnRestartPause">إعادة</button>
+        <button id="btnExitToMenu" class="danger">القائمة</button>
       </div>
     </div>
   </section>
@@ -202,15 +198,14 @@
         <div class="stat-item"><span>المكتسبات</span><strong id="ovGain">0</strong></div>
       </div>
       <div class="btn-row">
-        <button id="btnNextLevel" class="primary">المستوى التالي →</button>
-        <button id="btnRetryGame">إعادة المستوى</button>
+        <button id="btnNextLevel" class="primary">التالي →</button>
+        <button id="btnRetryGame">إعادة</button>
         <button id="btnOverWorlds" class="accent">الجزر</button>
         <button id="btnOverMenu">الرئيسية</button>
       </div>
     </div>
   </section>
 </div>
-
 <script src="game.js"></script>
 </body>
 </html>
