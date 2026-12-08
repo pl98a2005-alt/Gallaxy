@@ -364,18 +364,73 @@ const ACHIEVEMENTS = [
 ];
 
 const CHAR_DRAFT_CARDS = [
-  { kind: 'char', tag: 'بطاقة شخصية', name: 'نبض الحياة', art: 'hp', desc: '+25 صحة قصوى وترميم 45 دم فوراً', apply: p => { p.maxHp += 25; p.hp = Math.min(p.maxHp, p.hp + 45); } },
-  { kind: 'char', tag: 'بطاقة شخصية', name: 'خفة مدار', art: 'feather', desc: '+15% سرعة حركة واندفاع أسرع', apply: p => { p.spd *= 1.15; p.dashCdMax = Math.max(0.42, p.dashCdMax * 0.8); } },
-  { kind: 'char', tag: 'بطاقة شخصية', name: 'مكثف الطاقة', art: 'heal', desc: '+25 طاقة وتقليل انتظار القدرات 15%', apply: p => { p.energy = Math.min(100, p.energy + 25); for (const k of Object.keys(State.cd)) State.cd[k] *= 0.85; } },
-  { kind: 'char', tag: 'بطاقة شخصية', name: 'نصل الارتداد', art: 'parry', desc: '+30% مدى الضربة القريبة وضرر الصد', apply: p => { p.slashRadius *= 1.3; p.parryBonus += 0.3; } }
+  {
+    kind: 'char', tag: 'بطاقة شخصية', name: 'نبض الحياة', art: 'hp',
+    desc: '+25 صحة قصوى وترميم 45 دم مع نبضة شفاء',
+    apply: p => {
+      p.maxHp += 25;
+      p.hp = Math.min(p.maxHp, p.hp + 45);
+      addShockwave(p.x, p.y, 74, '#4ade80');
+      spawnParticles(p.x, p.y, '#4ade80', 14, 190);
+    }
+  },
+  {
+    kind: 'char', tag: 'بطاقة شخصية', name: 'خفة مدار', art: 'feather',
+    desc: '+16% سرعة حركة واندفاع أسرع مع أثر مدار',
+    apply: p => {
+      p.spd *= 1.16;
+      p.dashCdMax = Math.max(0.4, p.dashCdMax * 0.78);
+      addShockwave(p.x, p.y, 68, '#c084fc');
+      spawnParticles(p.x, p.y, '#c084fc', 12, 210);
+    }
+  },
+  {
+    kind: 'char', tag: 'بطاقة شخصية', name: 'مكثف الطاقة', art: 'heal',
+    desc: '+30 طاقة وتقليل انتظار القدرات 18%',
+    apply: p => {
+      p.energy = Math.min(100, p.energy + 30);
+      for (const k of Object.keys(State.cd)) State.cd[k] *= 0.82;
+      addShockwave(p.x, p.y, 72, '#38f8ff');
+    }
+  },
+  {
+    kind: 'char', tag: 'بطاقة شخصية', name: 'نصل الارتداد', art: 'parry',
+    desc: '+32% مدى الضربة القريبة وضرر الصد',
+    apply: p => {
+      p.slashRadius *= 1.32;
+      p.parryBonus += 0.32;
+      addShockwave(p.x, p.y, 82, '#4ade80');
+    }
+  }
 ];
 
 function getWeaponDraftCards() {
   const w = WEAPONS.find(item => item.id === Save.data.weapon) || WEAPONS[0];
   return [
-    { kind: 'weap', tag: `سلاح: ${w.name}`, name: 'تواتر الفوهة', art: w.art, desc: `+24% سرعة إطلاق لـ (${w.name})`, apply: p => { p.fireRateMult *= 0.78; } },
-    { kind: 'weap', tag: `سلاح: ${w.name}`, name: 'نواة الشحن', art: 'fire', desc: `+28% ضرر لـ (${w.name})`, apply: p => { p.dmgMult += 0.28; } },
-    { kind: 'weap', tag: `سلاح: ${w.name}`, name: 'حزمة مزدوجة', art: 'slash', desc: `+1 مقذوف إضافي أو توسيع حزمة (${w.name})`, apply: p => { p.extraShots += 1; } }
+    {
+      kind: 'weap', tag: `سلاح: ${w.name}`, name: 'تواتر الفوهة', art: w.art,
+      desc: `+25% سرعة إطلاق لـ (${w.name})`,
+      apply: p => {
+        p.fireRateMult *= 0.76;
+        addShockwave(p.x, p.y, 58, '#fde047');
+      }
+    },
+    {
+      kind: 'weap', tag: `سلاح: ${w.name}`, name: 'نواة الشحن', art: 'fire',
+      desc: `+30% ضرر لـ (${w.name})`,
+      apply: p => {
+        p.dmgMult += 0.3;
+        addShockwave(p.x, p.y, 64, '#fb923c');
+      }
+    },
+    {
+      kind: 'weap', tag: `سلاح: ${w.name}`, name: 'حزمة مزدوجة', art: 'slash',
+      desc: `+1 مقذوف أو حزمة إضافية لـ (${w.name})`,
+      apply: p => {
+        p.extraShots += 1;
+        addShockwave(p.x, p.y, 66, '#38f8ff');
+      }
+    }
   ];
 }
 
@@ -671,7 +726,7 @@ function triggerAttack() {
         y: startY,
         vx: Math.cos(ang) * w.speed,
         vy: Math.sin(ang) * w.speed,
-        r: w.id === 'meteor' ? 11 : w.id === 'shotgun' ? 6 : 7,
+        r: w.id === 'meteor' ? 11 + Math.min(4, p.extraShots) : w.id === 'shotgun' ? 6 : 7,
         dmg: p.baseDmg * (w.id === 'meteor' ? 1.45 : w.id === 'volt' ? 0.65 : 0.85) * p.dmgMult,
         fromEnemy: false,
         color: orbColor,
@@ -787,6 +842,7 @@ function spawnEnemy(forceBoss = false) {
     state: 'chase',
     stateTimer: 0,
     bossPattern: 0,
+    enraged: false,
     hitFlash: 0
   });
 }
@@ -831,6 +887,16 @@ function damageEnemy(e, amount, knockX) {
   e.hp -= amount;
   e.hitFlash = 0.09;
   e.vx += knockX;
+
+  if (e.kind === 'boss' && !e.enraged && e.hp > 0 && e.hp <= e.maxHp * 0.5) {
+    e.enraged = true;
+    e.spd *= 1.24;
+    addShockwave(e.x, e.y, 120, '#ff4d6d');
+    spawnParticles(e.x, e.y, '#ff4d6d', 24, 320);
+    addPopup(e.x, e.y - e.r - 34, 'غضب الزعيم!', '#ff4d6d');
+    showMentorTip('الزعيم دخل مرحلة الغضب! هجماته أسرع فاحذر وتجنّب التسرع.', 3.6);
+  }
+
   addPopup(e.x, e.y - e.r - 22, Math.round(amount), '#fde047');
   spawnParticles(e.x, e.y, e.color, 6, 170);
 
@@ -1053,7 +1119,8 @@ function stepSimulation(dt) {
 
   for (const e of [...State.enemies]) {
     e.hitFlash = Math.max(0, e.hitFlash - dt);
-    e.stateTimer += enemyDt;
+    const rateMult = e.kind === 'boss' && e.enraged ? 1.32 : 1;
+    e.stateTimer += enemyDt * rateMult;
     const dx = p.x - e.x;
     const dy = p.y - e.y;
     const distX = Math.abs(dx);
@@ -1069,7 +1136,7 @@ function stepSimulation(dt) {
         e.stateTimer = 0;
       }
 
-      if (e.kind === 'boss' && e.stateTimer > 1.35) {
+      if (e.kind === 'boss' && e.stateTimer > (e.enraged ? 1.0 : 1.35)) {
         e.bossPattern = (e.bossPattern + 1) % 3;
         e.state = 'windup';
         e.stateTimer = 0;
@@ -1080,7 +1147,7 @@ function stepSimulation(dt) {
       }
     } else if (e.state === 'windup') {
       e.vx = lerp(e.vx, 0, Math.min(1, enemyDt * 14));
-      if (e.stateTimer >= 0.42) {
+      if (e.stateTimer >= (e.kind === 'boss' && e.enraged ? 0.32 : 0.42)) {
         e.state = 'attack';
         e.stateTimer = 0;
         const dir = dx >= 0 ? 1 : -1;
@@ -1099,18 +1166,19 @@ function stepSimulation(dt) {
           });
         } else if (e.kind === 'boss') {
           if (e.bossPattern === 0) {
-            e.vx = dir * (e.spd * 2.65);
+            e.vx = dir * (e.spd * (e.enraged ? 3.05 : 2.65));
           } else if (e.bossPattern === 1) {
             e.vy = -620;
-            e.vx = dir * (e.spd * 1.4);
+            e.vx = dir * (e.spd * 1.45);
             addShockwave(e.x, e.y + e.r, 85, e.color);
           } else {
-            for (const spread of [-0.22, 0, 0.22]) {
+            const spreads = e.enraged ? [-0.32, -0.11, 0.11, 0.32] : [-0.22, 0, 0.22];
+            for (const spread of spreads) {
               const ang = Math.atan2(p.y - e.y, p.x - e.x) + spread;
               State.projectiles.push({
                 x: e.x, y: e.y - 6,
-                vx: Math.cos(ang) * 310,
-                vy: Math.sin(ang) * 310,
+                vx: Math.cos(ang) * (e.enraged ? 365 : 310),
+                vy: Math.sin(ang) * (e.enraged ? 365 : 310),
                 r: 7,
                 dmg: e.dmg * 0.85,
                 fromEnemy: true,
@@ -1135,7 +1203,7 @@ function stepSimulation(dt) {
       }
     } else if (e.state === 'recover') {
       e.vx = lerp(e.vx, 0, Math.min(1, enemyDt * 9));
-      if (e.stateTimer >= (e.kind === 'boss' ? 0.55 : 0.45)) {
+      if (e.stateTimer >= (e.kind === 'boss' ? (e.enraged ? 0.38 : 0.55) : 0.45)) {
         e.state = 'chase';
         e.stateTimer = 0;
       }
@@ -1573,14 +1641,14 @@ function drawVanguard(p) {
 function drawBossSignature(e, s, bodyCol) {
   const id = e.islandId || 1;
   ctx.save();
-  ctx.strokeStyle = bodyCol;
-  ctx.lineWidth = 2.4;
+  ctx.strokeStyle = e.enraged ? '#ff4d6d' : bodyCol;
+  ctx.lineWidth = e.enraged ? 3 : 2.4;
   if (id === 1) {
     ctx.beginPath();
     ctx.arc(0, 0, e.r + 9, -0.8, 0.8);
     ctx.stroke();
   } else if (id === 2 || id === 8) {
-    ctx.fillStyle = bodyCol;
+    ctx.fillStyle = e.enraged ? '#ff4d6d' : bodyCol;
     for (let i = -1; i <= 1; i++) {
       ctx.beginPath();
       ctx.moveTo(i * 11 * s, -22 * s);
@@ -1611,8 +1679,8 @@ function drawBossSignature(e, s, bodyCol) {
 
 function drawEnemy(e) {
   const dir = State.player && State.player.x < e.x ? -1 : 1;
-  const step = Math.sin(State.time * 15 + e.x * 0.02) * 10;
-  const bodyCol = e.hitFlash > 0 ? '#ffffff' : e.color;
+  const step = Math.sin(State.time * (e.enraged ? 21 : 15) + e.x * 0.02) * 10;
+  const bodyCol = e.hitFlash > 0 ? '#ffffff' : (e.enraged ? '#ff4d6d' : e.color);
   const s = e.kind === 'boss' ? 1.38 : 1;
 
   ctx.save();
@@ -1625,6 +1693,14 @@ function drawEnemy(e) {
   ctx.beginPath();
   ctx.ellipse(0, e.r + 3, e.r * 0.98, 5.5, 0, 0, Math.PI * 2);
   ctx.fill();
+
+  if (e.enraged) {
+    ctx.strokeStyle = 'rgba(255,77,109,0.75)';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.arc(0, 0, e.r + 13 + Math.sin(State.time * 18) * 2.5, 0, Math.PI * 2);
+    ctx.stroke();
+  }
 
   if (e.state === 'windup') {
     const ratio = clamp(e.stateTimer / 0.42, 0, 1);
@@ -1735,7 +1811,7 @@ function drawEnemy(e) {
   const bw = e.r * 1.9;
   ctx.fillStyle = 'rgba(0,0,0,0.7)';
   ctx.fillRect(-bw / 2, -e.r - 22, bw, 4.8);
-  ctx.fillStyle = e.kind === 'boss' ? '#facc15' : '#ff4d6d';
+  ctx.fillStyle = e.enraged ? '#ff4d6d' : (e.kind === 'boss' ? '#facc15' : '#ff4d6d');
   ctx.fillRect(-bw / 2, -e.r - 22, bw * clamp(e.hp / e.maxHp, 0, 1), 4.8);
   ctx.restore();
 }
