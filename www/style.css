@@ -3,6 +3,12 @@ html,body,#app{width:100%;height:100%;overflow:hidden;background:#040612;color:#
 #gameCanvas{display:block;width:100%;height:100%}
 .hidden{display:none!important}
 
+/* Loading */
+.loading-mode{background:#040612;z-index:100}
+.load-box{display:flex;flex-direction:column;align-items:center;gap:16px}
+.load-ring{width:64px;height:64px;border-radius:50%;border:3px solid rgba(56,248,255,.2);border-top-color:#38f8ff;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
 #hud{position:fixed;top:0;left:0;right:0;padding:8px 10px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none;z-index:5}
 .hud-group{background:linear-gradient(160deg,rgba(15,28,62,.94),rgba(5,9,22,.97));border-radius:14px;padding:7px 10px;font-size:11px;font-weight:700;backdrop-filter:blur(7px);box-shadow:0 8px 24px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.16)}
 .vitals-box{width:146px;border:1px solid rgba(251,113,133,.52);display:flex;flex-direction:column;gap:4px}
