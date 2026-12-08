@@ -644,7 +644,8 @@ function spawnEnemy(forceBoss = false) {
   State.enemies.push({
     kind, islandId: isl.id, x, y, vx: 0, vy: 0, r: cfg.r,
     hp: cfg.hp, maxHp: cfg.hp, spd: cfg.spd, dmg: cfg.dmg, color: cfg.color,
-    state: 'chase', stateTimer: 0, bossPattern: 0, enraged: false, hitFlash: 0
+    state: 'chase', stateTimer: 0, bossPattern: 0, enraged: false, hitFlash: 0,
+    onGround: false, stridePhase: rand(0, Math.PI * 2)
   });
 }
 
@@ -845,6 +846,7 @@ function stepSimulation(dt) {
     e.hitFlash = Math.max(0, e.hitFlash - dt);
     const rateMult = e.kind === 'boss' && e.enraged ? 1.32 : 1;
     e.stateTimer += enemyDt * rateMult;
+    e.stridePhase += enemyDt * (Math.abs(e.vx) > 15 ? 14 : 4);
     const dx = p.x - e.x, dy = p.y - e.y, distX = Math.abs(dx);
 
     if (e.state === 'chase') {
@@ -1047,22 +1049,191 @@ function drawVanguard(p) {
   }
 }
 
+// ===== FULL ARTICULATED ENEMY SKELETON & RIG =====
 function drawEnemy(e) {
   const dir = State.player && State.player.x < e.x ? -1 : 1;
   const bodyCol = e.hitFlash > 0 ? '#ffffff' : (e.enraged ? '#ff4d6d' : e.color);
-  const s = e.kind === 'boss' ? 1.38 : 1;
-  ctx.save(); ctx.translate(e.x, e.y + 4);
-  if (e.state === 'windup') { ctx.strokeStyle = '#fde047'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, e.r + 12, 0, Math.PI * 2); ctx.stroke(); }
-  ctx.scale(dir, 1);
-  ctx.fillStyle = bodyCol; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = e.kind === 'boss' ? 2.4 : 1.5;
-  ctx.beginPath(); ctx.moveTo(-12 * s, -11 * s); ctx.lineTo(12 * s, -11 * s); ctx.lineTo(9 * s, 8 * s); ctx.lineTo(-9 * s, 8 * s); ctx.closePath(); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.arc(1 * s, -17 * s, 8.2 * s, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#090d1e'; ctx.fillRect(3 * s, -19.5 * s, 7.5 * s, 4.5 * s);
-  ctx.fillStyle = bodyCol; ctx.fillRect(5 * s, -18.2 * s, 4.5 * s, 2.2 * s);
-  const bw = e.r * 1.9;
-  ctx.fillStyle = 'rgba(0,0,0,0.7)'; ctx.fillRect(-bw / 2, -e.r - 22, bw, 4.8);
-  ctx.fillStyle = '#ff4d6d'; ctx.fillRect(-bw / 2, -e.r - 22, bw * clamp(e.hp / e.maxHp, 0, 1), 4.8);
+  const s = e.kind === 'boss' ? 1.45 : 1.04;
+  const stride = Math.sin(e.stridePhase || State.time * 12) * (e.state === 'attack' ? 16 : 11);
+  const legLift = !e.onGround ? clamp(e.vy * -0.012, -9, 7) : 0;
+  const bodyLean = clamp(e.vx * 0.0005, -0.22, 0.22);
+  const lungeX = e.state === 'attack' ? 7 * s : (e.state === 'windup' ? -4 * s : 0);
+
+  ctx.save();
+  ctx.translate(e.x, e.y + 4);
+
+  // Windup / telegraph ring around enemy
+  if (e.state === 'windup') {
+    const pulse = 1 + Math.sin(State.time * 28) * 0.1;
+    ctx.strokeStyle = e.kind === 'boss' ? '#ff4d6d' : '#fde047';
+    ctx.lineWidth = 3 * s;
+    ctx.beginPath();
+    ctx.arc(0, 0, (e.r + 13) * pulse, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  ctx.rotate(bodyLean);
+  ctx.scale(dir * s, s);
+
+  // Back wing / energy fin for boss or shooter
+  if (e.kind === 'boss' || e.kind === 'shooter') {
+    const flap = Math.sin(State.time * 10 + e.x * 0.03) * 5;
+    ctx.fillStyle = bodyCol;
+    ctx.globalAlpha = 0.42;
+    ctx.beginPath();
+    ctx.moveTo(-10, -10);
+    ctx.lineTo(-27, -19 + flap);
+    ctx.lineTo(-22, -2 + flap);
+    ctx.lineTo(-11, 5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+
+  // Back leg (hip -> knee -> ankle/foot)
+  const bHipX = -4, bHipY = 7;
+  const bKneeX = bHipX - stride * 0.65, bKneeY = 14.5 + legLift * 0.45;
+  const bFootX = bHipX - stride * 1.15, bFootY = 21 + legLift;
+  ctx.strokeStyle = '#334155';
+  ctx.lineWidth = 6.2;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.moveTo(bHipX, bHipY);
+  ctx.lineTo(bKneeX, bKneeY);
+  ctx.lineTo(bFootX, bFootY);
+  ctx.stroke();
+  drawJoint(bKneeX, bKneeY, 2.5, '#64748b');
+
+  // Back arm (shoulder -> elbow -> hand)
+  ctx.strokeStyle = '#475569';
+  ctx.lineWidth = 4.6;
+  ctx.beginPath();
+  ctx.moveTo(-4, -8);
+  ctx.lineTo(-10 - stride * 0.35, -1);
+  ctx.lineTo(-6 - stride * 0.5, 5);
+  ctx.stroke();
+
+  // Torso armor chassis
+  ctx.fillStyle = '#0f172a';
+  ctx.strokeStyle = bodyCol;
+  ctx.lineWidth = e.kind === 'boss' ? 2.8 : 2.2;
+  ctx.beginPath();
+  ctx.moveTo(-12.5, -11.5);
+  ctx.lineTo(12.5, -11.5);
+  ctx.lineTo(9.5, 8);
+  ctx.lineTo(-9.5, 8);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Chest core / insignia
+  ctx.fillStyle = bodyCol;
+  ctx.beginPath();
+  ctx.moveTo(0, -7.5);
+  ctx.lineTo(6.5, -1.5);
+  ctx.lineTo(0, 4.5);
+  ctx.lineTo(-6.5, -1.5);
+  ctx.closePath();
+  ctx.fill();
+
+  // Front leg (hip -> knee -> ankle/foot)
+  const fHipX = 4, fHipY = 7;
+  const fKneeX = fHipX + stride * 0.65, fKneeY = 14.5 + legLift * 0.45;
+  const fFootX = fHipX + stride * 1.15, fFootY = 21 + legLift;
+  ctx.strokeStyle = bodyCol;
+  ctx.lineWidth = 6.6;
+  ctx.beginPath();
+  ctx.moveTo(fHipX, fHipY);
+  ctx.lineTo(fKneeX, fKneeY);
+  ctx.lineTo(fFootX, fFootY);
+  ctx.stroke();
+  drawJoint(fKneeX, fKneeY, 2.8, '#f8fafc', bodyCol);
+  ctx.fillStyle = '#e2e8f0';
+  ctx.beginPath();
+  ctx.ellipse(fFootX + 2.5, fFootY + 1, 5.2, 2.6, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Neck & Head + Visor / Horns
+  ctx.strokeStyle = '#94a3b8';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(0, -11.5);
+  ctx.lineTo(1, -14.5);
+  ctx.stroke();
+
+  ctx.fillStyle = '#f8fafc';
+  ctx.strokeStyle = bodyCol;
+  ctx.lineWidth = 2.1;
+  ctx.beginPath();
+  ctx.arc(1.5, -18, 8.2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // Visor & glowing eye
+  ctx.fillStyle = '#090d1e';
+  ctx.fillRect(3.5, -20.5, 7.8, 4.8);
+  ctx.fillStyle = bodyCol;
+  ctx.fillRect(5.2, -19.2, 4.8, 2.3);
+
+  // Horns / crest for boss, jumper, or shooter
+  if (e.kind === 'boss') {
+    ctx.strokeStyle = bodyCol;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(-3, -24);
+    ctx.lineTo(-12, -34);
+    ctx.moveTo(5, -24);
+    ctx.lineTo(14, -33);
+    ctx.stroke();
+  } else if (e.kind === 'jumper') {
+    ctx.strokeStyle = bodyCol;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(0, -26);
+    ctx.lineTo(-6, -33);
+    ctx.moveTo(2, -26);
+    ctx.lineTo(8, -32);
+    ctx.stroke();
+  }
+
+  // Front arm + weapon / blade
+  const shX = 3, shY = -7.5;
+  const elX = shX + 6 + lungeX * 0.4, elY = shY + 4;
+  const haX = shX + 13 + lungeX, haY = shY + 2;
+  drawJoint(shX, shY, 3.3, bodyCol, '#ffffff');
+  ctx.strokeStyle = '#e2e8f0';
+  ctx.lineWidth = 4.8;
+  ctx.beginPath();
+  ctx.moveTo(shX, shY);
+  ctx.lineTo(elX, elY);
+  ctx.lineTo(haX, haY);
+  ctx.stroke();
+
+  if (e.kind === 'shooter') {
+    ctx.fillStyle = '#1e1b4b';
+    ctx.strokeStyle = '#f472b6';
+    ctx.lineWidth = 1.8;
+    ctx.fillRect(haX, haY - 3.5, 13, 7);
+    ctx.strokeRect(haX, haY - 3.5, 13, 7);
+  } else {
+    ctx.strokeStyle = bodyCol;
+    ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    ctx.moveTo(haX, haY);
+    ctx.lineTo(haX + 13, haY - 4);
+    ctx.stroke();
+  }
+
   ctx.restore();
+
+  // Enemy HP bar above head (unscaled for crispness)
+  const bw = e.kind === 'boss' ? 68 : 38;
+  const barY = e.y - e.r * s - 22;
+  ctx.fillStyle = 'rgba(0,0,0,0.72)';
+  ctx.fillRect(e.x - bw / 2, barY, bw, 5);
+  ctx.fillStyle = e.enraged ? '#ff4d6d' : bodyCol;
+  ctx.fillRect(e.x - bw / 2, barY, bw * clamp(e.hp / e.maxHp, 0, 1), 5);
 }
 
 function renderFrame() {
@@ -1100,6 +1271,19 @@ function renderFrame() {
   for (const e of State.enemies) drawEnemy(e);
   if (State.player) drawVanguard(State.player);
 
+  if (State.player && State.player.slashArc) {
+    const sa = State.player.slashArc;
+    ctx.save();
+    ctx.globalAlpha = clamp(sa.life / 0.12, 0, 1);
+    ctx.strokeStyle = State.player.color;
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    if (sa.dir > 0) ctx.arc(sa.x, sa.y, sa.r, -0.85, 0.85);
+    else ctx.arc(sa.x, sa.y, sa.r, Math.PI - 0.85, Math.PI + 0.85);
+    ctx.stroke();
+    ctx.restore();
+  }
+
   for (const bm of State.beams) {
     const alpha = clamp(bm.life / bm.maxLife, 0, 1);
     ctx.globalAlpha = alpha; ctx.strokeStyle = '#fb7185'; ctx.lineWidth = 8 * alpha;
@@ -1114,6 +1298,18 @@ function renderFrame() {
     ctx.beginPath(); ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2); ctx.stroke();
   }
   for (const pr of State.projectiles) {
+    if (pr.trail && pr.trail.length > 1) {
+      ctx.save();
+      ctx.strokeStyle = pr.color;
+      ctx.lineWidth = pr.r * 0.9;
+      ctx.globalAlpha = 0.35;
+      ctx.beginPath();
+      ctx.moveTo(pr.trail[0].x, pr.trail[0].y);
+      for (let i = 1; i < pr.trail.length; i++) ctx.lineTo(pr.trail[i].x, pr.trail[i].y);
+      ctx.lineTo(pr.x, pr.y);
+      ctx.stroke();
+      ctx.restore();
+    }
     ctx.globalAlpha = 0.95; ctx.fillStyle = pr.color;
     ctx.beginPath(); ctx.arc(pr.x, pr.y, pr.r, 0, Math.PI * 2); ctx.fill();
   }
