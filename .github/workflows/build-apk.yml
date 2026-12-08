@@ -42,35 +42,62 @@ jobs:
       - name: Publish latest-debug release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          REPO: ${{ github.repository }}
-          SHA: ${{ github.sha }}
-          APK_PATH: platforms/android/app/build/outputs/apk/debug/app-debug.apk
         run: |
-          set -e
-          API="https://api.github.com/repos/$REPO"
-          AUTH=(-H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" -H "X-GitHub-Api-Version: 2022-11-28")
+          set -euo pipefail
+          API="${GITHUB_API_URL:-https://api.github.com}/repos/${GITHUB_REPOSITORY}"
+          AUTH=(
+            -H "Authorization: Bearer ${GH_TOKEN}"
+            -H "Accept: application/vnd.github+json"
+            -H "X-GitHub-Api-Version: 2022-11-28"
+          )
 
-          REL_ID=$(curl -sS "${AUTH[@]}" "$API/releases/tags/latest-debug" | jq -r '.id // empty')
+          REL_JSON=$(curl -sS "${AUTH[@]}" "$API/releases/tags/latest-debug" || true)
+          REL_ID=$(printf '%s' "$REL_JSON" | jq -r '.id // empty')
           if [ -n "$REL_ID" ]; then
-            curl -sS -X DELETE "${AUTH[@]}" "$API/releases/$REL_ID" > /dev/null
+            curl -sS -X DELETE "${AUTH[@]}" "$API/releases/$REL_ID" > /dev/null || true
           fi
 
           curl -sS -o /dev/null -X DELETE "${AUTH[@]}" "$API/git/refs/tags/latest-debug" || true
 
-          CREATE_RES=$(curl -sS -X POST "${AUTH[@]}" "$API/releases" -d "$(jq -n --arg tag "latest-debug" --arg sha "$SHA" '{
-            tag_name: $tag,
-            target_commitish: $sha,
-            name: "Latest Debug Build",
-            body: "Automated debug APK build for NEBULA VANGUARD",
-            draft: false,
-            prerelease: false
-          }')")
+          TAG_NAME="latest-debug"
+          PAYLOAD=$(jq -n \
+            --arg tag "$TAG_NAME" \
+            --arg sha "${GITHUB_SHA}" \
+            --arg name "NEBULA VANGUARD (latest-debug)" \
+            --arg body "Automated debug APK build from run #${GITHUB_RUN_NUMBER}" \
+            '{
+              tag_name: $tag,
+              target_commitish: $sha,
+              name: $name,
+              body: $body,
+              draft: false,
+              prerelease: true
+            }')
 
-          UPLOAD_URL=$(echo "$CREATE_RES" | jq -r '.upload_url // empty' | sed 's/{?name,label}//')
-          if [ -z "$UPLOAD_URL" ]; then
-            echo "Release creation failed: $CREATE_RES"
+          CREATE_RES=$(curl -sS -w "
+%{http_code}" -X POST "${AUTH[@]}" "$API/releases" -d "$PAYLOAD")
+          HTTP_CODE=$(printf '%s' "$CREATE_RES" | tail -n1)
+          BODY_RES=$(printf '%s' "$CREATE_RES" | sed '$d')
+
+          if [ "$HTTP_CODE" -lt 200 ] || [ "$HTTP_CODE" -ge 300 ]; then
+            echo "Release creation failed (HTTP $HTTP_CODE): $BODY_RES"
             exit 1
           fi
 
-          curl -sS --fail-with-body -X POST             -H "Authorization: Bearer $GH_TOKEN"             -H "Content-Type: application/vnd.android.package-archive"             --data-binary @"$APK_PATH"             "${UPLOAD_URL}?name=NEBULA-VANGUARD-debug.apk&label=NEBULA-VANGUARD-debug.apk" > /dev/null
-          echo "Uploaded NEBULA-VANGUARD-debug.apk cleanly."
+          UPLOAD_URL=$(printf '%s' "$BODY_RES" | jq -r '.upload_url // empty' | sed 's/{?name,label}//')
+          if [ -z "$UPLOAD_URL" ]; then
+            echo "Missing upload_url in response: $BODY_RES"
+            exit 1
+          fi
+
+          APK_PATH=$(find . -maxdepth 5 -name "*.apk" | head -n 1)
+          if [ -z "${APK_PATH:-}" ] || [ ! -f "$APK_PATH" ]; then
+            echo "❌ لم يتم العثور على ملف APK لرفعه."
+            exit 1
+          fi
+
+          curl -sS --fail-with-body -X POST \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            -H "Content-Type: application/vnd.android.package-archive" \
+            --data-binary @"$APK_PATH" \
+            "${UPLOAD_URL}?name=NEBULA-VANGUARD-debug.apk&label=NEBULA-VANGUARD-debug.apk" > /dev/null
