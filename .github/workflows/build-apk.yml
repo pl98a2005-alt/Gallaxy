@@ -74,8 +74,7 @@ jobs:
               prerelease: true
             }')
 
-          CREATE_RES=$(curl -sS -w "
-%{http_code}" -X POST "${AUTH[@]}" "$API/releases" -d "$PAYLOAD")
+          CREATE_RES=$(curl -sS -w '\n%{http_code}' -X POST "${AUTH[@]}" "$API/releases" -d "$PAYLOAD")
           HTTP_CODE=$(printf '%s' "$CREATE_RES" | tail -n1)
           BODY_RES=$(printf '%s' "$CREATE_RES" | sed '$d')
 
