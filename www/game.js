@@ -14,7 +14,7 @@ function toast(msg) {
   t.textContent = msg;
   t.classList.add('show');
   clearTimeout(toast._tm);
-  toast._tm = setTimeout(() => t.classList.remove('show'), 2200);
+  toast._tm = setTimeout(() => t.classList.remove('show'), 2100);
 }
 
 function hideToast() {
@@ -23,114 +23,15 @@ function hideToast() {
   clearTimeout(toast._tm);
 }
 
-// ===== LOCALIZATION & LANGUAGE SYSTEM =====
-const LANG_UI = {
-  SOUTH_IRAQI: {
-    dir: 'rtl', lang: 'ar',
-    continueStage: stg => stg > 1 ? `▶ أكمل المستوى ${stg}` : '▶ ابدأ الجولة',
-    islandsBtn: 'مود الجزر والقصص',
-    shopBtn: 'المتجر', charsBtn: 'الطلائع', achievBtn: 'الإنجازات', statsBtn: 'الإحصائيات', settingsBtn: 'الإعدادات',
-    islandsTitle: 'مود الجزر • القصص والمستويات',
-    islandsLead: 'اختر الجزيرة، ثم القصة (3 قصص بكل جزيرة)، ثم المستوى (9 مستويات للمبتدئ: 3×3).',
-    shopTitle: 'متجر الطليعة', charsTitle: 'اختر فئة الطليعة', achievTitle: 'الإنجازات', statsTitle: 'الإحصائيات',
-    settingsTitle: 'الإعدادات والبيانات', langLbl: 'اللغة', musicLbl: 'الموسيقى', sfxLbl: 'المؤثرات', vibeLbl: 'الاهتزاز',
-    levelupTitle: 'ترقية فورية', levelupLead: 'اختر ميزة أو تآزراً إضافياً لهذه الجولة',
-    pauseTitle: 'إيقاف مؤقت', resumeBtn: 'استئناف', restartBtn: 'إعادة المستوى الحالي', exitBtn: 'القائمة الرئيسية',
-    overTitle: 'سقطت الطليعة', retryBtn: 'إعادة المستوى الحالي', overIslandsBtn: 'الجزر والمستويات', overMenuBtn: 'الرئيسية',
-    dlgContinue: 'متابعة / تخطي ←', backBtn: '← رجوع',
-    hpLbl: '❤ دم', enLbl: '⚡ طاقة', lvLbl: 'مستوى', comboLbl: 'كومبو',
-    ovScoreLbl: 'النتيجة', ovWaveLbl: 'المستوى / الجولة', ovKillsLbl: 'القتلات', ovGainLbl: 'المكتسبات'
-  },
-  MIX_ALL: {
-    dir: 'rtl', lang: 'ar',
-    continueStage: stg => stg > 1 ? `▶ Continue LEVEL ${stg}` : '▶ ابدأ RUN',
-    islandsBtn: 'ISLANDS & STORIES',
-    shopBtn: 'المتجر • SHOP', charsBtn: 'الطلائع', achievBtn: 'الإنجازات', statsBtn: 'الإحصائيات', settingsBtn: 'الضبط • SETTINGS',
-    islandsTitle: 'ISLANDS MODE • الجزر والقصص',
-    islandsLead: 'اختر الجزيرة والقصة والمستوى — كل جزيرة 3 قصص وكل قصة 3 مستويات للمبتدئ.',
-    shopTitle: 'متجر الطليعة • ARMORY', charsTitle: 'فئة الطليعة • VANGUARD', achievTitle: 'الإنجازات • ACHIEVEMENTS', statsTitle: 'الإحصائيات • STATS',
-    settingsTitle: 'الإعدادات • LANGUAGE & AUDIO', langLbl: 'اللغة • LANG', musicLbl: 'الموسيقى', sfxLbl: 'المؤثرات', vibeLbl: 'الاهتزاز',
-    levelupTitle: 'ترقية فورية • SYNERGY', levelupLead: 'اختر ميزة أو تآزراً إضافياً لهذه الجولة',
-    pauseTitle: 'إيقاف مؤقت • PAUSED', resumeBtn: 'استئناف • RESUME', restartBtn: 'إعادة المستوى', exitBtn: 'القائمة الرئيسية',
-    overTitle: 'سقطت الطليعة • RUN ENDED', retryBtn: 'إعادة المستوى', overIslandsBtn: 'الجزر • ISLANDS', overMenuBtn: 'الرئيسية',
-    dlgContinue: 'متابعة / NEXT →', backBtn: '← رجوع • BACK',
-    hpLbl: '❤ دم', enLbl: '⚡ طاقة', lvLbl: 'LV', comboLbl: 'COMBO',
-    ovScoreLbl: 'النتيجة', ovWaveLbl: 'المستوى / الجولة', ovKillsLbl: 'القتلات', ovGainLbl: 'المكتسبات'
-  },
-  MSA: {
-    dir: 'rtl', lang: 'ar',
-    continueStage: stg => stg > 1 ? `▶ متابعة المستوى ${stg}` : '▶ بدء الجولة',
-    islandsBtn: 'طور الجزر والقصص',
-    shopBtn: 'المتجر', charsBtn: 'الطلائع', achievBtn: 'الإنجازات', statsBtn: 'الإحصائيات', settingsBtn: 'الإعدادات',
-    islandsTitle: 'طور الجزر • القصص والمستويات',
-    islandsLead: 'اختر الجزيرة ثم القصة ثم المستوى؛ ثلاث قصص لكل جزيرة وثلاثة مستويات للمبتدئ.',
-    shopTitle: 'متجر العتاد والترقيات', charsTitle: 'اختيار فئة الطليعة', achievTitle: 'سجل الإنجازات', statsTitle: 'الإحصائيات التفصيلية',
-    settingsTitle: 'الإعدادات والبيانات', langLbl: 'اللغة', musicLbl: 'الموسيقى', sfxLbl: 'المؤثرات', vibeLbl: 'الاهتزاز',
-    levelupTitle: 'ترقية فورية', levelupLead: 'اختر ميزة أو تآزراً قتالياً لهذه الجولة',
-    pauseTitle: 'إيقاف مؤقت', resumeBtn: 'استئناف', restartBtn: 'إعادة المستوى الحالي', exitBtn: 'القائمة الرئيسية',
-    overTitle: 'سقطت الطليعة', retryBtn: 'إعادة المستوى الحالي', overIslandsBtn: 'الجزر والمستويات', overMenuBtn: 'الرئيسية',
-    dlgContinue: 'متابعة ←', backBtn: '← رجوع',
-    hpLbl: '❤ الصحة', enLbl: '⚡ الطاقة', lvLbl: 'مستوى', comboLbl: 'التتابع',
-    ovScoreLbl: 'النقاط', ovWaveLbl: 'المستوى / الموجة', ovKillsLbl: 'الانتصارات', ovGainLbl: 'الغنائم'
-  },
-  GULF: {
-    dir: 'rtl', lang: 'ar',
-    continueStage: stg => stg > 1 ? `▶ كمل المستوى ${stg}` : '▶ ابدأ اللعب',
-    islandsBtn: 'الجزر والقصص',
-    shopBtn: 'المتجر', charsBtn: 'الطلائع', achievBtn: 'الإنجازات', statsBtn: 'الإحصائيات', settingsBtn: 'الإعدادات',
-    islandsTitle: 'مود الجزر • القصص والمستويات',
-    islandsLead: 'اختر الجزيرة والقصة والمستوى وخلك صامل؛ تقدمك محفوظ وما يرجع من الصفر.',
-    shopTitle: 'متجر الطليعة', charsTitle: 'اختر طليعتك', achievTitle: 'الإنجازات', statsTitle: 'الإحصائيات',
-    settingsTitle: 'الإعدادات والبيانات', langLbl: 'اللغة', musicLbl: 'الموسيقى', sfxLbl: 'المؤثرات', vibeLbl: 'الاهتزاز',
-    levelupTitle: 'ترقية سريعة', levelupLead: 'اختر ميزة أو تآزر يشد حيلك هالجولة',
-    pauseTitle: 'توقف مؤقت', resumeBtn: 'كمل اللعب', restartBtn: 'إعادة المستوى', exitBtn: 'الرئيسية',
-    overTitle: 'طاحت الطليعة', retryBtn: 'إعادة المستوى', overIslandsBtn: 'الجزر والمستويات', overMenuBtn: 'الرئيسية',
-    dlgContinue: 'كمل ←', backBtn: '← رجوع',
-    hpLbl: '❤ صحة', enLbl: '⚡ طاقة', lvLbl: 'مستوى', comboLbl: 'كومبو',
-    ovScoreLbl: 'النتيجة', ovWaveLbl: 'المستوى / الجولة', ovKillsLbl: 'القتلات', ovGainLbl: 'المكتسبات'
-  },
-  EN: {
-    dir: 'ltr', lang: 'en',
-    continueStage: stg => stg > 1 ? `▶ Continue LEVEL ${stg}` : '▶ Start RUN',
-    islandsBtn: 'Islands & Stories',
-    shopBtn: 'Shop', charsBtn: 'Vanguards', achievBtn: 'Achievements', statsBtn: 'Stats', settingsBtn: 'Settings',
-    islandsTitle: 'Islands Mode • Stories & Levels',
-    islandsLead: 'Pick an island, story (3 per island), and level (9 beginner levels: 3×3).',
-    shopTitle: 'Vanguard Armory', charsTitle: 'Choose Vanguard', achievTitle: 'Achievements', statsTitle: 'Statistics',
-    settingsTitle: 'Settings & Data', langLbl: 'Language', musicLbl: 'Music', sfxLbl: 'SFX', vibeLbl: 'Vibration',
-    levelupTitle: 'Instant Upgrade', levelupLead: 'Pick a perk or synergy for this run',
-    pauseTitle: 'Paused', resumeBtn: 'Resume', restartBtn: 'Restart Level', exitBtn: 'Main Menu',
-    overTitle: 'Vanguard Fallen', retryBtn: 'Restart Level', overIslandsBtn: 'Islands & Levels', overMenuBtn: 'Main Menu',
-    dlgContinue: 'Continue →', backBtn: '← Back',
-    hpLbl: '❤ HP', enLbl: '⚡ EN', lvLbl: 'LV', comboLbl: 'COMBO',
-    ovScoreLbl: 'Score', ovWaveLbl: 'Level / Wave', ovKillsLbl: 'Kills', ovGainLbl: 'Rewards'
-  }
-};
-
-function getLang() {
-  return Save.data.settings.lang || 'SOUTH_IRAQI';
-}
-
-function loc(mapObj) {
-  const lg = getLang();
-  return mapObj[lg] || mapObj.SOUTH_IRAQI || mapObj.MIX_ALL || mapObj.EN;
-}
-
 // ===== ISLANDS, STORIES & LEVELS (3 ISLANDS x 3 STORIES x 3 BEGINNER LEVELS = 9) =====
 const ISLANDS = [
   {
     id: 'dawn_isle',
-    name: loc({ SOUTH_IRAQI: 'جزيرة الفجر المداري', MIX_ALL: 'جزيرة الفجر • DAWN ISLE', MSA: 'جزيرة الفجر المداري', GULF: 'جزيرة الفجر', EN: 'Dawn Orbit Island' }),
+    name: 'جزيرة الفجر المداري',
     tier: 'مبتدئ • LEVEL 1-9',
     scale: 1.0,
     accent: '#22f6ff',
-    desc: loc({
-      SOUTH_IRAQI: 'بداية الطريق؛ مستويات تمهيدية وقصص تأسيسية بطابع جنوبي دافئ ونداءات PARRY.',
-      MIX_ALL: 'بداية الطريق؛ مستويات تمهيدية وقصص تأسيسية — PARRY بوقته وتقدمك محفوظ.',
-      MSA: 'بداية المسار؛ مراحل تمهيدية وقصص تأسيسية تركز على قراءة الهجمات والارتداد.',
-      GULF: 'بداية الدرب؛ مستويات خفيفة وممتعة تأسس لعبك وتضبط توقيت الصد.',
-      EN: 'Opening sector; beginner stories & levels with PARRY timing and saved progress.'
-    }),
+    desc: 'بداية الطريق؛ مستويات تمهيدية وقصص تأسيسية بطابع جنوبي دافئ ونداءات PARRY.',
     stories: [
       { id: 's1', title: 'قصة 1: شرارة المدار الأولى', lore: 'سجل قديم يهمس: من يضبط الإيقاع من أول جولة يفتح باب المستوى بلا خوف.' },
       { id: 's2', title: 'قصة 2: حارس الجسر المكسور', lore: 'في عمق الساحل الفضائي، يختبر المدرب صبرك قبل أن يسلّمك مفاتيح الموجات.' },
@@ -139,17 +40,11 @@ const ISLANDS = [
   },
   {
     id: 'storm_isle',
-    name: loc({ SOUTH_IRAQI: 'جزيرة العاصفة والصاعقة', MIX_ALL: 'جزيرة العاصفة • STORM ISLE', MSA: 'جزيرة العاصفة والصاعقة', GULF: 'جزيرة العاصفة', EN: 'Storm Surge Island' }),
+    name: 'جزيرة العاصفة والصاعقة',
     tier: 'متوسط • CHALLENGE',
     scale: 1.28,
     accent: '#c084fc',
-    desc: loc({
-      SOUTH_IRAQI: 'رماة وقافزون ومناورات أسرع؛ هنا يلتقي المستوى العالي ويا الجولة الحامية.',
-      MIX_ALL: 'رماة وقافزون ومناورات أسرع؛ هنا يلتقي LEVEL العالي ويا WAVE الحامية.',
-      MSA: 'تحدٍ أرفع يجمع بين الرماة والواثبين والمناورات السريعة.',
-      GULF: 'إيقاع أسرع ومناورات أقوى؛ يبين معدنك بالموجات الحامية.',
-      EN: 'Faster shooters and jumpers; higher pressure and tactical positioning.'
-    }),
+    desc: 'رماة وقافزون ومناورات أسرع؛ هنا يلتقي المستوى العالي ويا الجولة الحامية.',
     stories: [
       { id: 's1', title: 'قصة 1: زمجرة السحاب القرمزي', lore: 'صواعق المدار لا ترحم المتردد، والارتداد الصحيح يقلب النار على أصحابها.' },
       { id: 's2', title: 'قصة 2: خليج الرماة والظلال', lore: 'حليف غامض يمرّ بلمحة سريعة ثم يختفي تاركاً تلميحاً عن سرّ الجزيرة.' },
@@ -158,17 +53,11 @@ const ISLANDS = [
   },
   {
     id: 'abyss_isle',
-    name: loc({ SOUTH_IRAQI: 'جزيرة العرش والمدار المظلم', MIX_ALL: 'جزيرة العرش • ABYSS ISLE', MSA: 'جزيرة العرش والمدار المظلم', GULF: 'جزيرة العرش', EN: 'Abyss Throne Island' }),
+    name: 'جزيرة العرش والمدار المظلم',
     tier: 'متقدم • ENDGAME LORE',
     scale: 1.56,
     accent: '#ff5cf4',
-    desc: loc({
-      SOUTH_IRAQI: 'أقسى الموجات والزعماء؛ اختبار حقيقي للتآزر والصد وتلميحات النهايات السرية.',
-      MIX_ALL: 'أقسى الموجات والزعماء؛ اختبار حقيقي للـ SYNERGY والـ PARRY وتلميحات النهايات.',
-      MSA: 'مواجهات حاسمة مع الزعماء وتآزر البطاقات وتلميحات النهايات المخفية.',
-      GULF: 'أصعب الموجات والزعماء؛ يبيلها تركيز وتآزر بطاقات وصد مضبوط.',
-      EN: ' toughest bosses and waves; synergy builds, parries, and ending clues.'
-    }),
+    desc: 'أقسى الموجات والزعماء؛ اختبار حقيقي للتآزر والصد وتلميحات النهايات السرية.',
     stories: [
       { id: 's1', title: 'قصة 1: بوابة العرش الموصدة', lore: 'هنا لا يكفي السلاح وحده؛ التآزر بين البطاقات والـ PARRY هو مفتاح النجاة.' },
       { id: 's2', title: 'قصة 2: ظل المرشد البديل', lore: 'صوت بديل يظهر أحياناً بدل المدرب: منو الحقيقي ومنو اللي يراقب من بعيد؟' },
@@ -177,120 +66,33 @@ const ISLANDS = [
   }
 ];
 
-const MENTOR_BANK = {
-  intro: {
-    SOUTH_IRAQI: [
-      'يا هلا بالطليعة! المستوى يعلّي إيدك، والجولة تمتحن قلبك — خلك صاحي وصدّ بوقته.',
-      'لا تخاف من كثرة الموجات؛ كل مستوى تعبره يقوّيك، وكل جولة تعلمك شلون تقرأ الخصم.',
-      'في عمق المدار، الفطن يقرأ الهجوم قبل لا يوصل... شدّ حيلك واطلع من جوة النار!'
-    ],
-    MIX_ALL: [
-      'يا هلا بالطليعة! LEVEL يعلّي إيدك، وWAVE تمتحن قلبك — PARRY بوقته ولا ترجع من الصفر.',
-      'في عمق المدار، لا ينجو إلا من يقرأ اللحظة... TARGET LOCKED — خلك صاحي يا بطل!'
-    ],
-    MSA: [
-      'أهلاً بك أيها الطليعي؛ المستوى يرفع اقتدارك والجولة تختبر ثباتك في قلب المعركة.',
-      'اقرأ حركة الخصم قبل الإقدام، فالارتداد المتقن يقلب الموازين لصالحك.'
-    ],
-    GULF: [
-      'حياك الله يا بطل، المستوى يرفع قوتك والجولة تختبر صبرك — خلك منتبه ولا يفوتك الصد.',
-      'شد حيلك يا ذيب، كل جولة تعديها تزيد خبرتك وتقربك للي بعدها.'
-    ],
-    EN: [
-      'Welcome Vanguard: LEVEL builds your power, WAVE tests your nerve. Time your PARRY.',
-      'Read the wind-up, strike cleanly, and keep pushing through the stages.'
-    ]
-  },
-  rareSwap: {
-    SOUTH_IRAQI: [
-      'هلا يمعود، المدرب طلع يشوف شغله وخلّاني أراقبلك — مو كل صوت ينقال يتصدّك!',
-      'خذيت مكانه لثواني؛ السر مو بالموجة وبس، السر باللي ينخش ورا المستوى التاسع.'
-    ],
-    MIX_ALL: [
-      'هلا يا ذيب، المدرب غاب لثواني وخلّاني أراقبلك — WATCH YOUR BACK، السر ورا LEVEL 9.',
-      'حليف قديم يهمس: اسمع زين، النهاية مو لكل من مرّ — لللي يفهم القصة.'
-    ],
-    MSA: [
-      'صوت بديل يظهر في الأفق: لستُ المدرب المعتاد، بل شاهدٌ على أسرار المدار وخفايا النهايات.',
-      'ما وراء المستويات التسع حقيقة لا تُكشف إلا لمن يجمع البصيرة مع الصمود.'
-    ],
-    GULF: [
-      'هلا والله، المدرب راح يشوف شغلة وخلاني معك — خلك حذر ولا تأمن لأي حركة.',
-      'أمرّ عليك بلمحة سريعة؛ السر مو فالموجة وبس، السر فاللّي ينخش قدام.'
-    ],
-    EN: [
-      'Mentor is away—I took the comms for a second. WATCH YOUR BACK and hunt the hidden lore.',
-      'An ally whispers: not every run ends the same way once you uncover the deeper layers.'
-    ]
-  },
-  waveUp: {
-    SOUTH_IRAQI: [
-      'صعدت الموجة! خلك مركز، مستواك يرفع قوتك والجولة تختبر نفسك الطويل.',
-      'أحسنت يا سبع، لا تفكّر ترجع من الصفر؛ تقدمك محفوظ والجاي أمتع.'
-    ],
-    MIX_ALL: [
-      'صعدت WAVE! خلك مركز، LEVEL يرفع إيدك وWAVE تختبر نفسك الطويل.',
-      'كفو يا بطل، تقدمك محفوظ وماكو رجعة من الصفر.'
-    ],
-    MSA: [
-      'ارتفعت الموجة واشتد الأوار؛ حافظ على توازنك واستثمر قدراتك بدقة.',
-      'تقدمك محفوظ عبر المستويات، وكل موجة خطوة نحو إتقان المدار.'
-    ],
-    GULF: [
-      'ارتفعت الموجة! خلك صامل وركز على الهجمات قبل لا تضرب.',
-      'كفو عليك، مستواك محفوظ واللي جاي أقوى وأمتع.'
-    ],
-    EN: [
-      'Wave escalated! Stay sharp—your stage progress is safely saved.',
-      'Strong momentum! Keep your rhythm and punish openings.'
-    ]
-  },
-  gameOver: {
-    SOUTH_IRAQI: [
-      'جولة عدّت ودرس انحفظ — مستوى تقدمك محفوظ وما ترجع من أول جولة!',
-      'طحت هالمرة بس ما انكسرت؛ عدّل وقفتك وارجع للمستوى الحالي أقوى.'
-    ],
-    MIX_ALL: [
-      'جولة عدّت ودرس انحفظ — LEVEL محفوظ وما ترجع من أول WAVE!',
-      'NEXT RUN أقوى؛ عدّل توقيت الـ PARRY وارجع لنفس المستوى.'
-    ],
-    MSA: [
-      'انتهت الجولة وبقي الدرس؛ مستوى تقدمك محفوظ ولن تعود إلى البداية قسراً.',
-      'كل سقوط يكشف ثغرة، والعودة الواعية هي طريق الظفر.'
-    ],
-    GULF: [
-      'جولة وراحت بس الدرس محفوظ — مستواك ثابت وما ترجع من أول جولة.',
-      'ما عليه يا بطل، رتب أمورك وارجع لنفس المستوى بحماس أكبر.'
-    ],
-    EN: [
-      'Run ended, lesson learned—your stage checkpoint is saved with no forced restart from wave 1.',
-      'Shake it off, refine your timing, and jump right back into your current stage.'
-    ]
-  }
+const MENTOR_LINES = {
+  intro: [
+    'يا هلا بالطليعة! المستوى يعلّي إيدك، والجولة تمتحن قلبك — خلك صاحي و`PARRY` بوقته.',
+    'لا تخاف من كثرة الموجات؛ كل مستوى تعبره يقوّيك، وكل جولة تعلمك شلون تقرأ الخصم.',
+    'في عمق المدار، الفطن يقرأ الهجوم قبل لا يوصل... شدّ حيلك واطلع من جوة النار!'
+  ],
+  rareSwap: [
+    'هلا يا ذيب، المدرب طلع يشوف شغله وخلّاني أراقبلك — `WATCH YOUR BACK`، مو كل صوت ينقال يتصدّك!',
+    'كفو يا بطل، خذيت مكانه لثواني؛ السر مو بالموجة وبس، السر باللي ينخش ورا المستوى التاسع.'
+  ],
+  waveUp: [
+    'صعدت الموجة! خلك مركز، `LEVEL` يرفع قوتك و`WAVE` يختبر نفسك الطويل.',
+    'أحسنت يا سبع، لا تفكّر ترجع من الصفر؛ تقدمك محفوظ والجاي أمتع.'
+  ],
+  gameOver: [
+    'جولة عدّت ودرس انحفظ — مستوى تقدمك محفوظ وما ترجع من أول جولة!',
+    'طحت هالمرة بس ما انكسرت؛ عدّل وقفتك وارجع للمستوى الحالي، `NEXT RUN` أقوى.'
+  ]
 };
 
 function pickMentor(bucket) {
-  const lg = getLang();
-  if (bucket === 'intro' && Math.random() < 0.25) {
-    const swapArr = MENTOR_BANK.rareSwap[lg] || MENTOR_BANK.rareSwap.SOUTH_IRAQI;
-    return swapArr[Math.floor(Math.random() * swapArr.length)];
+  if (bucket === 'intro' && Math.random() < 0.24) {
+    const arr = MENTOR_LINES.rareSwap;
+    return arr[Math.floor(Math.random() * arr.length)];
   }
-  const arr = (MENTOR_BANK[bucket] && MENTOR_BANK[bucket][lg]) || MENTOR_BANK[bucket].SOUTH_IRAQI;
+  const arr = MENTOR_LINES[bucket] || MENTOR_LINES.intro;
   return arr[Math.floor(Math.random() * arr.length)];
-}
-
-function showDialogueModal(badge, speaker, text, onDone) {
-  State.paused = true;
-  $('dlgBadge').textContent = badge;
-  $('dlgSpeaker').textContent = speaker;
-  $('dlgText').textContent = text;
-  $('btnDlgContinue').textContent = loc(LANG_UI).dlgContinue;
-  showOverlay('screenDialogue');
-  $('btnDlgContinue').onclick = () => {
-    showOverlay(null);
-    State.paused = false;
-    if (typeof onDone === 'function') onDone();
-  };
 }
 
 // ===== CUSTOM VECTOR ARTWORKS (SVG) =====
@@ -300,7 +102,6 @@ function artSvg(kind) {
     shotgun: `<svg viewBox="0 0 64 44"><rect x="8" y="16" width="28" height="12" rx="3" fill="#475569" stroke="#f59e0b" stroke-width="1.5"/><rect x="35" y="15" width="17" height="4" rx="1.5" fill="#fbbf24"/><rect x="35" y="21" width="19" height="4" rx="1.5" fill="#f97316"/><rect x="35" y="27" width="17" height="4" rx="1.5" fill="#fbbf24"/><path d="M14 28 L10 38 L19 38 L22 28 Z" fill="#1e293b"/></svg>`,
     laser: `<svg viewBox="0 0 64 44"><rect x="8" y="17" width="25" height="10" rx="3" fill="#1e293b" stroke="#fb7185" stroke-width="1.6"/><rect x="32" y="19" width="12" height="6" rx="2" fill="#e11d48"/><line x1="44" y1="22" x2="60" y2="22" stroke="#fb7185" stroke-width="3.5" stroke-linecap="round"/><line x1="44" y1="22" x2="60" y2="22" stroke="#fff1f2" stroke-width="1.4" stroke-linecap="round"/></svg>`,
     plasma: `<svg viewBox="0 0 64 44"><rect x="8" y="17" width="24" height="11" rx="3" fill="#1e1b4b" stroke="#c084fc" stroke-width="1.6"/><circle cx="43" cy="22.5" r="9" fill="rgba(192,132,252,0.28)" stroke="#e879f9" stroke-width="1.8"/><circle cx="43" cy="22.5" r="4.5" fill="#fde047"/></svg>`,
-    blade: `<svg viewBox="0 0 64 44"><path d="M12 33 Q34 10 54 11 Q39 24 22 36 Z" fill="#22f6ff" stroke="#e0f2fe" stroke-width="1.6"/><rect x="10" y="30" width="8" height="5" rx="1.5" fill="#f59e0b"/></svg>`,
     bomb: `<svg viewBox="0 0 64 44"><circle cx="30" cy="25" r="11" fill="#1e293b" stroke="#fbbf24" stroke-width="2.2"/><path d="M38 16 L45 9" stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round"/><circle cx="48" cy="7" r="4.5" fill="#fb7185"/><circle cx="27" cy="22" r="3" fill="#fde047"/></svg>`,
     shield: `<svg viewBox="0 0 64 44"><path d="M32 7 L48 13 V24 C48 32 40 37 32 40 C24 37 16 32 16 24 V13 Z" fill="rgba(56,248,255,0.24)" stroke="#38f8ff" stroke-width="2.2"/><path d="M32 13 L42 17 V24 C42 29 37 33 32 35" fill="none" stroke="#a5f3fc" stroke-width="1.6"/></svg>`,
     slow: `<svg viewBox="0 0 64 44"><circle cx="32" cy="24" r="13" fill="#1e1038" stroke="#c084fc" stroke-width="2.2"/><path d="M32 16 V24 L38 28" fill="none" stroke="#e879f9" stroke-width="2.2" stroke-linecap="round"/><rect x="28" y="6" width="8" height="3" rx="1" fill="#c084fc"/></svg>`,
@@ -348,7 +149,7 @@ const DEFAULT_SAVE = {
   unlockedAbilities: ['bomb', 'shield', 'slow', 'bolt'],
   upgrades: { hp: 0, dmg: 0, spd: 0, parry: 0 },
   achievements: {},
-  settings: { lang: 'SOUTH_IRAQI', music: 45, sfx: 75, vibe: 45 }
+  settings: { music: 45, sfx: 75, vibe: 45 }
 };
 
 const Save = {
@@ -466,8 +267,7 @@ const WEAPONS = [
   { id: 'blaster', name: 'نبض الفجر', art: 'blaster', price: 0, gems: 0, rate: 0.23, count: 1, spread: 0, speed: 700, desc: 'طلقة طاقة دقيقة وسريعة' },
   { id: 'shotgun', name: 'مشتت النجوم', art: 'shotgun', price: 300, gems: 1, rate: 0.4, count: 3, spread: 0.16, speed: 640, desc: '3 طلقات متفرعة بمدى قريب ومتوسط' },
   { id: 'laser', name: 'شعاع الفوتون', art: 'laser', price: 550, gems: 2, rate: 0.26, count: 1, spread: 0, speed: 940, desc: 'شعاع فوتوني خطي عالي الطاقة' },
-  { id: 'plasma', name: 'قاذف البلازما', art: 'plasma', price: 700, gems: 2, rate: 0.36, count: 1, spread: 0, speed: 620, desc: 'قذيفة بلازما متفجرة تضر القريبين' },
-  { id: 'blade', name: 'نصل الشفق', art: 'blade', price: 480, gems: 1, rate: 0.22, count: 1, spread: 0, speed: 780, desc: 'شفرة طاقة سريعة بمدى قريب عالٍ' }
+  { id: 'plasma', name: 'قاذف البلازما', art: 'plasma', price: 700, gems: 2, rate: 0.36, count: 1, spread: 0, speed: 620, desc: 'قذيفة بلازما متفجرة تضر القريبين' }
 ];
 
 const ABILITY_META = [
@@ -497,7 +297,6 @@ const DRAFT_CARDS = [
   { name: 'طاقة متفجرة', tag: 'هجومي', art: 'fire', desc: '+25% ضرر أسلحة', apply: p => { p.dmgMult += 0.25; } },
   { name: 'خفة مدار', tag: 'حركي', art: 'feather', desc: '+15% سرعة واندفاع أسرع', apply: p => { p.spd *= 1.15; p.dashCdMax = Math.max(0.45, p.dashCdMax * 0.8); } },
   { name: 'تآزر الصد والصاعقة', tag: 'تآزر SYNERGY', art: 'bolt', desc: 'الـ PARRY يطلق موجة صدمة أوسع ويشحن 35 طاقة', apply: p => { p.parrySynergy = true; p.dmgMult += 0.12; } },
-  { name: 'تآزر الاندفاع والبرق', tag: 'تآزر SYNERGY', art: 'parry', desc: 'الاندفاع يفرّغ صاعقة صغيرة على أقرب عدو', apply: p => { p.dashBolt = true; p.spd *= 1.08; } },
   { name: 'ترميم فوري', tag: 'علاجي', art: 'heal', desc: 'استعادة 40 صحة + 15 طاقة', apply: p => { p.hp = Math.min(p.maxHp, p.hp + 40); p.energy = Math.min(100, p.energy + 15); } }
 ];
 
@@ -613,7 +412,6 @@ function createPlayer() {
     baseDmg: ch.dmg + u.dmg * 6,
     dmgMult: 1,
     parrySynergy: false,
-    dashBolt: false,
     spd: ch.spd + u.spd * 25,
     slashCd: 0,
     shootCd: 0,
@@ -710,14 +508,6 @@ function triggerDashOrParry() {
   addShockwave(p.x, p.y, 44, p.color);
   Sound.play(640, 0.08, 'sine', 0.12, 920);
   spawnParticles(p.x, p.y, p.color, 8, 160);
-
-  if (p.dashBolt && State.enemies.length > 0) {
-    const nearest = [...State.enemies].sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0];
-    if (nearest && Math.hypot(nearest.x - p.x, nearest.y - p.y) <= 260) {
-      addChainBolt(p.x, p.y, nearest.x, nearest.y);
-      damageEnemy(nearest, p.baseDmg * 0.75, p.facing * 120);
-    }
-  }
 }
 
 function triggerAttack() {
@@ -726,18 +516,16 @@ function triggerAttack() {
 
   const w = WEAPONS.find(item => item.id === Save.data.weapon) || WEAPONS[0];
   const isLaser = w.id === 'laser';
-  const isBlade = w.id === 'blade';
 
   if (p.slashCd <= 0 && !isLaser) {
-    p.slashCd = isBlade ? 0.18 : 0.28;
-    const radMult = isBlade ? 1.32 : 0.85;
-    p.slashArc = { x: p.x, y: p.y, dir: p.facing, r: p.slashRadius * radMult, life: 0.12 };
+    p.slashCd = 0.28;
+    p.slashArc = { x: p.x, y: p.y, dir: p.facing, r: p.slashRadius * 0.85, life: 0.12 };
     Sound.slash();
-    const meleeDmg = p.baseDmg * p.dmgMult * (isBlade ? 1.25 : 1) * (State.combo >= 6 ? 1.35 : 1);
+    const meleeDmg = p.baseDmg * p.dmgMult * (State.combo >= 6 ? 1.35 : 1);
     for (const e of State.enemies) {
       const dx = e.x - p.x;
       const dy = e.y - p.y;
-      if (Math.hypot(dx, dy) <= p.slashRadius * radMult + e.r && dx * p.facing >= -16) {
+      if (Math.hypot(dx, dy) <= p.slashRadius * 0.85 + e.r && dx * p.facing >= -16) {
         damageEnemy(e, meleeDmg, p.facing * 240);
         p.energy = Math.min(100, p.energy + 10);
       }
@@ -783,7 +571,7 @@ function triggerAttack() {
         fromEnemy: false,
         color: orbColor,
         trail: [],
-        life: isBlade ? 0.45 : 1.35
+        life: 1.35
       });
     }
   }
@@ -875,17 +663,14 @@ function spawnEnemy(forceKind = null, customX = null) {
     if (isBossWave) kind = 'boss';
     else if (State.waveType === 'مدفعية' && roll > 0.32) kind = 'shooter';
     else if (State.waveType === 'سرب' && roll > 0.35) kind = 'jumper';
-    else if (roll > 0.76) kind = 'brute';
-    else if (roll > 0.54) kind = 'shooter';
-    else if (roll > 0.32) kind = 'jumper';
+    else if (roll > 0.68) kind = 'shooter';
+    else if (roll > 0.38) kind = 'jumper';
   }
 
   const scale = isl.scale * (1 + (State.stage - 1) * 0.1 + (State.wave - 1) * 0.2);
   const bossTier = Math.max(1, Math.floor(State.wave / 4));
   const cfg = kind === 'boss'
     ? { hp: 300 * scale, r: 36, spd: 165, color: bossTier % 2 === 1 ? '#ff2a55' : '#a855f7', dmg: 22 }
-    : kind === 'brute'
-    ? { hp: 96 * scale, r: 24, spd: 120, color: '#38bdf8', dmg: 19 }
     : kind === 'shooter'
     ? { hp: 50 * scale, r: 20, spd: 125, color: '#e879f9', dmg: 14 }
     : kind === 'jumper'
@@ -912,10 +697,9 @@ function spawnEnemy(forceKind = null, customX = null) {
 }
 
 function damageEnemy(e, amount, knockX) {
-  const kMult = e.kind === 'brute' ? 0.45 : 1;
   e.hp -= amount;
   e.hitFlash = 0.09;
-  e.vx += knockX * kMult;
+  e.vx += knockX;
   addPopup(e.x, e.y - e.r - 22, Math.round(amount), '#fde047');
   spawnParticles(e.x, e.y, e.color, 6, 170);
 
@@ -970,15 +754,6 @@ function damageEnemy(e, amount, knockX) {
         Save.data.currentStage = State.stage;
         Save.data.highestStage = Math.max(Save.data.highestStage, State.stage);
         Save.save();
-        if (Math.random() < 0.45) {
-          const st = getCurrentStory();
-          showDialogueModal(
-            `LEVEL ${State.stage} • STORY LORE`,
-            st.title,
-            `${st.lore} — ${pickMentor('waveUp')}`
-          );
-          return;
-        }
       }
       toast(`الموجة ${State.wave} (${State.waveType}) • ${pickMentor('waveUp')}`);
     }
@@ -1106,7 +881,7 @@ function stepSimulation(dt) {
         e.state = 'windup';
         e.stateTimer = 0;
       } else if ((e.kind === 'shooter' && distX < 470 && e.stateTimer > 1.45) ||
-                 ((e.kind === 'rusher' || e.kind === 'jumper' || e.kind === 'brute') && distX < 255 && e.stateTimer > 1.35)) {
+                 ((e.kind === 'rusher' || e.kind === 'jumper') && distX < 255 && e.stateTimer > 1.35)) {
         e.state = 'windup';
         e.stateTimer = 0;
       }
@@ -1156,9 +931,6 @@ function stepSimulation(dt) {
           e.vy = -560;
           e.onGround = false;
           e.vx = dir * (e.spd * 1.9);
-        } else if (e.kind === 'brute') {
-          e.vx = dir * (e.spd * 2.15);
-          addShockwave(e.x, e.y + e.r, 64, '#38bdf8');
         } else {
           e.vx = dir * (e.spd * 2.45);
         }
@@ -1517,7 +1289,7 @@ function drawEnemy(e) {
   const dir = State.player && State.player.x < e.x ? -1 : 1;
   const step = Math.sin(State.time * 15 + e.x * 0.02) * 10;
   const bodyCol = e.hitFlash > 0 ? '#ffffff' : e.color;
-  const s = e.kind === 'boss' ? 1.35 : (e.kind === 'brute' ? 1.18 : 1);
+  const s = e.kind === 'boss' ? 1.35 : 1;
 
   ctx.save();
   ctx.translate(e.x, e.y + 4);
@@ -1627,12 +1399,6 @@ function drawEnemy(e) {
     ctx.lineTo(-9 * s, 8 * s);
     ctx.closePath();
     ctx.fill();
-
-    if (e.kind === 'brute') {
-      ctx.strokeStyle = '#e0f2fe';
-      ctx.lineWidth = 3;
-      ctx.strokeRect(8 * s, -12 * s, 5 * s, 20 * s);
-    }
 
     ctx.strokeStyle = '#e2e8f0';
     ctx.lineWidth = 5.5 * s;
@@ -1923,69 +1689,17 @@ function showOverlay(id) {
   if (id) $(id).classList.remove('hidden');
 }
 
-function applyLanguageToUI() {
-  const u = loc(LANG_UI);
-  document.documentElement.dir = u.dir;
-  document.documentElement.lang = u.lang;
-
-  $('lblHp').textContent = u.hpLbl;
-  $('lblEn').textContent = u.enLbl;
-  $('lblLv').textContent = u.lvLbl;
-  $('lblCombo').textContent = u.comboLbl;
-
-  $('btnOpenIslands').textContent = u.islandsBtn;
-  $('btnOpenShop').textContent = u.shopBtn;
-  $('btnOpenChars').textContent = u.charsBtn;
-  $('btnOpenAchiev').textContent = u.achievBtn;
-  $('btnOpenStats').textContent = u.statsBtn;
-  $('btnOpenSettings').textContent = u.settingsBtn;
-
-  $('titleIslands').textContent = u.islandsTitle;
-  $('islandMentorNote').textContent = u.islandsLead;
-  $('titleShop').textContent = u.shopTitle;
-  $('titleChars').textContent = u.charsTitle;
-  $('titleAchiev').textContent = u.achievTitle;
-  $('titleStats').textContent = u.statsTitle;
-  $('titleSettings').textContent = u.settingsTitle;
-  $('lblLang').textContent = u.langLbl;
-  $('lblMusic').textContent = u.musicLbl;
-  $('lblSfx').textContent = u.sfxLbl;
-  $('lblVibe').textContent = u.vibeLbl;
-
-  $('titleLevelup').textContent = u.levelupTitle;
-  $('leadLevelup').textContent = u.levelupLead;
-  $('titlePause').textContent = u.pauseTitle;
-  $('btnResume').textContent = u.resumeBtn;
-  $('btnRestartPause').textContent = u.restartBtn;
-  $('btnExitToMenu').textContent = u.exitBtn;
-
-  $('titleOver').textContent = u.overTitle;
-  $('btnRetryGame').textContent = u.retryBtn;
-  $('btnOverIslands').textContent = u.overIslandsBtn;
-  $('btnOverMenu').textContent = u.overMenuBtn;
-  $('btnDlgContinue').textContent = u.dlgContinue;
-
-  $('lblOvScore').textContent = u.ovScoreLbl;
-  $('lblOvWave').textContent = u.ovWaveLbl;
-  $('lblOvKills').textContent = u.ovKillsLbl;
-  $('lblOvGain').textContent = u.ovGainLbl;
-
-  document.querySelectorAll('.back-btn').forEach(b => { b.textContent = u.backBtn; });
-}
-
 function refreshMenu() {
-  applyLanguageToUI();
   const isl = getCurrentIsland();
   const stg = Save.data.currentStage || 1;
   $('menuCoins').textContent = Save.data.coins;
   $('menuGems').textContent = Save.data.gems;
   $('menuBest').textContent = Save.data.bestScore;
-  $('mentorBanner').textContent = `${isl.name} • ${stg} — ${pickMentor('intro')}`;
-  $('btnStartPlay').textContent = loc(LANG_UI).continueStage(stg);
+  $('mentorBanner').textContent = `${isl.name} • المستوى ${stg} — ${pickMentor('intro')}`;
+  $('btnStartPlay').textContent = stg > 1 ? `▶ أكمل المستوى ${stg}` : '▶ ابدأ الجولة';
 }
 
 function renderIslandsScreen() {
-  applyLanguageToUI();
   const isl = getCurrentIsland();
   const st = getCurrentStory();
   $('islandMentorNote').textContent = `${isl.name} • ${st.title}: ${st.lore}`;
@@ -2017,7 +1731,6 @@ function renderIslandsScreen() {
       Save.data.currentStory = sItem.id;
       Save.save();
       renderIslandsScreen();
-      showDialogueModal(isl.name, sItem.title, sItem.lore);
     };
     sGrid.appendChild(div);
   }
@@ -2055,7 +1768,6 @@ function evaluateAchievements() {
 
 function startRun(overrideStage = null) {
   Sound.ensure();
-  applyLanguageToUI();
   hydrateAbilityIcons();
   buildPlatforms();
 
@@ -2279,19 +1991,10 @@ $('btnOpenChars').onclick = () => { renderChars(); showOverlay('screenChars'); }
 $('btnOpenAchiev').onclick = () => { evaluateAchievements(); renderAchiev(); showOverlay('screenAchiev'); };
 $('btnOpenStats').onclick = () => { renderStats(); showOverlay('screenStats'); };
 $('btnOpenSettings').onclick = () => {
-  applyLanguageToUI();
-  $('selLang').value = Save.data.settings.lang || 'SOUTH_IRAQI';
   $('rngMusic').value = Save.data.settings.music;
   $('rngSfx').value = Save.data.settings.sfx;
   $('rngVibe').value = Save.data.settings.vibe;
   showOverlay('screenSettings');
-};
-
-$('selLang').onchange = e => {
-  Save.data.settings.lang = e.target.value;
-  Save.save();
-  applyLanguageToUI();
-  toast('تم ضبط لغة اللعبة');
 };
 
 document.querySelectorAll('.back-btn[data-back]').forEach(b => {
@@ -2353,7 +2056,6 @@ $('btnImportSave').onclick = () => {
       try {
         Save.data = { ...DEFAULT_SAVE, ...JSON.parse(r.result) };
         Save.save();
-        applyLanguageToUI();
         toast('تم استيراد الحفظ');
       } catch (_) { toast('ملف غير صالح'); }
     };
