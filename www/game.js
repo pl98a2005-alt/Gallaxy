@@ -120,15 +120,15 @@ function loc(mapObj) {
 const ISLANDS = [
   {
     id: 'dawn_isle',
-    bgClass: 'bg-dawn',
-    skyTop: '#040b16',
-    skyMid: '#0c273d',
-    skyBot: '#051220',
+    themeClass: 'theme-dawn',
+    skyTop: '#040d17',
+    skyMid: '#0c2c3f',
+    skyBot: '#05141e',
     name: loc({ SOUTH_IRAQI: 'جزيرة الفجر المداري', MIX_ALL: 'جزيرة الفجر • DAWN ISLE', MSA: 'جزيرة الفجر المداري', GULF: 'جزيرة الفجر', EN: 'Dawn Orbit Island' }),
     tier: 'LEVEL 1-9',
     scale: 1.0,
-    accent: '#22f6ff',
-    platFill: '#122a4a',
+    accent: '#2dd4bf',
+    platFill: '#102b3c',
     inhabitants: 'سكانها: حراس المنارات وبناة المراسي؛ انقسموا بين صامد ومنسحب يوم اضطرب المدار.',
     stories: [
       { id: 's1', title: 'قصة 1: شرارة المدار الأولى', lore: 'حراس المنارات يراقبون الأفق؛ من يضبط الصدّ والاندفاع يفتح باب المدار.' },
@@ -138,15 +138,15 @@ const ISLANDS = [
   },
   {
     id: 'storm_isle',
-    bgClass: 'bg-storm',
-    skyTop: '#070412',
-    skyMid: '#230e42',
-    skyBot: '#0e051d',
+    themeClass: 'theme-storm',
+    skyTop: '#080416',
+    skyMid: '#2a0f4d',
+    skyBot: '#110624',
     name: loc({ SOUTH_IRAQI: 'جزيرة العاصفة والصاعقة', MIX_ALL: 'جزيرة العاصفة • STORM ISLE', MSA: 'جزيرة العاصفة والصاعقة', GULF: 'جزيرة العاصفة', EN: 'Storm Surge Island' }),
     tier: 'STORM',
     scale: 1.28,
-    accent: '#c084fc',
-    platFill: '#241242',
+    accent: '#a855f7',
+    platFill: '#241042',
     inhabitants: 'سكانها: صيادو العواصف وأصحاب أبراج البرق اللي تحولت تجاربهم إلى صواعق دائمة.',
     stories: [
       { id: 's1', title: 'قصة 1: زمجرة السحاب القرمزي', lore: 'صيادو العواصف يراقبون السحاب؛ الصد الدقيق يرد النار على أصحابها.' },
@@ -156,15 +156,15 @@ const ISLANDS = [
   },
   {
     id: 'abyss_isle',
-    bgClass: 'bg-abyss',
-    skyTop: '#0c030c',
-    skyMid: '#360b2c',
-    skyBot: '#150412',
+    themeClass: 'theme-abyss',
+    skyTop: '#12030b',
+    skyMid: '#450a24',
+    skyBot: '#1a040e',
     name: loc({ SOUTH_IRAQI: 'جزيرة العرش والمدار المظلم', MIX_ALL: 'جزيرة العرش • ABYSS ISLE', MSA: 'جزيرة العرش والمدار المظلم', GULF: 'جزيرة العرش', EN: 'Abyss Throne Island' }),
     tier: 'ABYSS',
     scale: 1.56,
-    accent: '#ff5cf4',
-    platFill: '#330c29',
+    accent: '#f43f5e',
+    platFill: '#3b0a1e',
     inhabitants: 'سكانها: حرس العرش وأمناء السجلات والمنفيون الذين عرفوا أسرار الغدر والنهايات.',
     stories: [
       { id: 's1', title: 'قصة 1: بوابة العرش الموصدة', lore: 'أمناء السجلات يحرسون المدار؛ التآزر والصدّ يصنعان الفارق.' },
@@ -175,12 +175,12 @@ const ISLANDS = [
 ];
 
 function syncBackgroundTheme() {
-  document.body.classList.remove('bg-lobby', 'bg-dawn', 'bg-storm', 'bg-abyss');
+  document.body.classList.remove('theme-lobby', 'theme-dawn', 'theme-storm', 'theme-abyss');
   if (!State.running) {
-    document.body.classList.add('bg-lobby');
+    document.body.classList.add('theme-lobby');
   } else {
     const isl = getCurrentIsland();
-    document.body.classList.add(isl.bgClass || 'bg-dawn');
+    document.body.classList.add(isl.themeClass || 'theme-dawn');
   }
 }
 
@@ -1886,8 +1886,8 @@ function renderFrame() {
   const isl = getCurrentIsland();
   const bg = ctx.createLinearGradient(0, 0, 0, State.height);
   if (!State.running) {
-    bg.addColorStop(0, '#040712');
-    bg.addColorStop(0.55, '#0b1838');
+    bg.addColorStop(0, '#190c2e');
+    bg.addColorStop(0.55, '#0b142d');
     bg.addColorStop(1, '#040712');
   } else {
     bg.addColorStop(0, isl.skyTop || '#040614');
@@ -1899,14 +1899,14 @@ function renderFrame() {
 
   const pulse = 0.1 + Math.sin(State.time * 1.6) * 0.03;
   const neb1 = ctx.createRadialGradient(State.width * 0.25, State.height * 0.28, 12, State.width * 0.25, State.height * 0.28, State.width * 0.48);
-  neb1.addColorStop(0, (isl.accent || '#38f8ff') + '22');
+  neb1.addColorStop(0, (isl.accent || '#38f8ff') + '24');
   neb1.addColorStop(1, 'rgba(56, 248, 255, 0)');
   ctx.fillStyle = neb1;
   ctx.fillRect(0, 0, State.width, State.height);
 
   const neb2 = ctx.createRadialGradient(State.width * 0.78, State.height * 0.22, 10, State.width * 0.78, State.height * 0.22, State.width * 0.44);
-  neb2.addColorStop(0, `rgba(192, 132, 252, ${pulse})`);
-  neb2.addColorStop(1, 'rgba(192, 132, 252, 0)');
+  neb2.addColorStop(0, `rgba(244, 114, 182, ${pulse})`);
+  neb2.addColorStop(1, 'rgba(244, 114, 182, 0)');
   ctx.fillStyle = neb2;
   ctx.fillRect(0, 0, State.width, State.height);
 
