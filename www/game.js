@@ -23,7 +23,6 @@ function hideToast() {
   clearTimeout(toast._tm);
 }
 
-// ===== LOCALIZATION & LANGUAGE SYSTEM =====
 const LANG_UI = {
   SOUTH_IRAQI: {
     dir: 'rtl', lang: 'ar',
@@ -116,7 +115,6 @@ function loc(mapObj) {
   return mapObj[lg] || mapObj.SOUTH_IRAQI || mapObj.MIX_ALL || mapObj.EN;
 }
 
-// ===== ISLANDS, INHABITANTS, STORIES & CODEX =====
 const ISLANDS = [
   {
     id: 'dawn_isle',
@@ -393,7 +391,6 @@ function showDialogueModal(badge, speaker, text, onDone, choices = null) {
   };
 }
 
-// ===== CUSTOM VECTOR ARTWORKS (SVG) =====
 function artSvg(kind) {
   const map = {
     blaster: `<svg viewBox="0 0 64 44"><rect x="10" y="18" width="26" height="10" rx="3" fill="#334155" stroke="#38f8ff" stroke-width="1.5"/><rect x="34" y="20" width="16" height="6" rx="2" fill="#0ea5e9"/><path d="M16 28 L12 38 L20 38 L23 28 Z" fill="#1e293b" stroke="#38f8ff" stroke-width="1.2"/><circle cx="42" cy="23" r="3" fill="#a5f3fc"/></svg>`,
@@ -429,7 +426,6 @@ function hydrateAbilityIcons() {
   }
 }
 
-// ===== SAVE SYSTEM WITH MIGRATION, CODEX & HUD LAYOUT =====
 const DEFAULT_SAVE = {
   schemaVersion: 5,
   onboarded: false,
@@ -503,7 +499,6 @@ const Save = {
 };
 Save.load();
 
-// ===== ADAPTIVE WEB AUDIO STATE MACHINE (LOBBY + GAME + BOSS) =====
 const Sound = {
   ctx: null,
   timer: null,
@@ -605,7 +600,6 @@ document.addEventListener('pointerdown', () => {
   if (!Sound.timer) Sound.setMusicMode(State.running ? (State.waveType === 'زعيم' ? 'boss' : 'run') : 'lobby');
 }, { passive: true });
 
-// ===== CATALOGS =====
 const CHARS = [
   { id: 'vanguard', name: 'طليعة النبض', art: 'vanguard', color: '#22f6ff', accent: '#c084fc', hp: 110, spd: 340, dmg: 24, desc: 'جلد الطليعة الكلاسيكي • صد مرن وسرعة متوازنة' },
   { id: 'striker', name: 'صياد الشفق', art: 'striker', color: '#ff5cf4', accent: '#fde047', hp: 90, spd: 400, dmg: 28, desc: 'جلد الشفق المتمرّد • اندفاع خاطف وهجوم مرتفع' },
@@ -651,7 +645,6 @@ const DRAFT_CARDS = [
   { name: 'ترميم فوري', tag: 'علاجي', art: 'heal', desc: 'استعادة 40 صحة + 15 طاقة', apply: p => { p.hp = Math.min(p.maxHp, p.hp + 40); p.energy = Math.min(100, p.energy + 15); } }
 ];
 
-// ===== ENGINE STATE =====
 const State = {
   running: false,
   paused: false,
@@ -2101,7 +2094,6 @@ function renderFrame() {
   ctx.restore();
 }
 
-// ===== MAIN LOOP =====
 let lastTime = performance.now();
 
 function tick(now) {
@@ -2123,7 +2115,6 @@ function tick(now) {
 }
 requestAnimationFrame(tick);
 
-// ===== HUD CUSTOMIZER & SAFE LAYOUT =====
 function applyHudLayout() {
   const layout = Save.data.hudLayout || {};
   document.querySelectorAll('[data-hud-key]').forEach(el => {
@@ -2246,7 +2237,6 @@ $('btnHudSave').onclick = () => {
   toast('تم حفظ تخطيط أزرار التحكم');
 };
 
-// ===== SCREENS & UI =====
 function showOverlay(id) {
   document.querySelectorAll('.overlay').forEach(s => s.classList.add('hidden'));
   if (id) $(id).classList.remove('hidden');
@@ -2636,7 +2626,6 @@ function renderStats() {
   $('statsBox').innerHTML = rows.map(([k, v]) => `<div class="stat-item"><span>${k}</span><strong>${v}</strong></div>`).join('');
 }
 
-// ===== ONBOARDING, FLOW & MULTI-TOUCH CONTROLS =====
 $('btnConfirmIdentity').onclick = () => {
   Sound.ensure();
   const rawName = ($('inpPlayerName').value || '').trim();
