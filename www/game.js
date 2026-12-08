@@ -25,13 +25,13 @@ function hideToast() {
 
 // ===== 10 ISLANDS (100 LEVELS) =====
 const ISLANDS = [
-  { id: 1, name: 'الفجر السديمي', gateStars: 20, bgTop: '#040614', bgMid: '#0c1432', accent: '#38f8ff', platTop: '#38f8ff', platBody: '#132145', bossName: 'حارس المدار', bossColor: '#f43f5e', mentorTip: 'اضغط (صد/اندفاع) عند وميض الخطر، واستغل فترة استشفاء العدو بعد هجومه!', mentorLine: 'أهلاً بك يا طليعة النبض! سأحمي ظهرك وأريك توقيت الصد والاندفاع قبل أن نعيد التوازن للسديم.', story: 'استيقظت طليعة النبض في أطراف السديم بعد اضطراب المدارات. يرافقك المرشد الدفاعي في أولى الخطوات لاختبار رد فعلك قبل مواجهة حارس المدار.' },
+  { id: 1, name: 'الفجر السديمي', gateStars: 20, bgTop: '#040614', bgMid: '#0c1432', accent: '#38f8ff', platTop: '#38f8ff', platBody: '#132145', bossName: 'حارس المدار', bossColor: '#f43f5e', mentorTip: 'اضغط (صد) في لحظة الضربة أو المقذوف لارتدادها وإرباك العدو، واستخدم (اندفاع) للمناورة!', mentorLine: 'أهلاً بك يا طليعة النبض! سأحمي ظهرك وأريك توقيت الصد والاندفاع قبل أن نعيد التوازن للسديم.', story: 'استيقظت طليعة النبض في أطراف السديم بعد اضطراب المدارات. يرافقك المرشد الدفاعي في أولى الخطوات لاختبار رد فعلك قبل مواجهة حارس المدار.' },
   { id: 2, name: 'الجمر البركاني', gateStars: 22, bgTop: '#160508', bgMid: '#3b0d14', accent: '#fb923c', platTop: '#fb923c', platBody: '#2b1216', bossName: 'سيد الصهارة', bossColor: '#ff4d2a', mentorTip: 'القفز المزدوج والاندفاع يبعدانك عن الاندفاعات النارية المباشرة.', mentorLine: 'الحرارة هنا مرتفعة؛ تحرّك بين المنصات ولا تبقَ في خط الاندفاع المباشر.', story: 'بعد تهدئة الفجر السديمي قادت آثار الطاقة نحو قلب بركاني مشتعل، حيث يتطلب التمركز والاندفاع دقة أعلى قبل لقاء سيد الصهارة.' },
   { id: 3, name: 'الصقيع الكريستالي', gateStars: 24, bgTop: '#051124', bgMid: '#0e294b', accent: '#7dd3fc', platTop: '#bae6fd', platBody: '#133156', bossName: 'عملاق البلور', bossColor: '#38bdf8', mentorTip: 'راقب مسار المقذوفات الجليدية وارتدّها نحو مطلقيها بصد متقن.', mentorLine: 'البلورات تعكس طاقة قاسية؛ اقرأ الزاوية جيداً واستعد للارتداد.', story: 'خلف حزام الجمر تمتد جزر متجمدة تحفظ بلورات طاقة قديمة تحرسها وحدات بعيدة المدى يقودها عملاق البلور.' },
   { id: 4, name: 'العاصفة الرعدية', gateStars: 25, bgTop: '#0c0724', bgMid: '#21134d', accent: '#fde047', platTop: '#fde047', platBody: '#1d163d', bossName: 'ملك الصواعق', bossColor: '#facc15', mentorTip: 'استخدم الصواعق والاندفاع السريع لقطع هجمات العاصفة المتتابعة.', mentorLine: 'العاصفة هنا سريعة؛ ابقَ في حركة مستمرة ولا تتأخر في الهجوم المرتد.', story: 'تشتد المقاومة في العاصفة الرعدية؛ هجمات أسرع وومضات متلاحقة تسبق المواجهة مع ملك الصواعق.' },
   { id: 5, name: 'الظلال المعمارية', gateStars: 26, bgTop: '#090617', bgMid: '#1d1138', accent: '#c084fc', platTop: '#c084fc', platBody: '#19112e', bossName: 'شبح الظل', bossColor: '#a855f7', mentorTip: 'القتال من المنصات العلوية يمنحك رؤية أفضل ويفاجئ المهاجمين.', mentorLine: 'الظلال تخفي المناورات؛ اصعد للمنصات واستغل ارتفاعك بذكاء.', story: 'في أطلال معمارية قديمة تغمرها الظلال تتربص هجمات مباغتة تقودها إرادة شبح الظل.' },
   { id: 6, name: 'الرمال الذهبية', gateStars: 27, bgTop: '#191004', bgMid: '#3d270a', accent: '#fbbf24', platTop: '#fbbf24', platBody: '#2e1f0c', bossName: 'حامي الكثبان', bossColor: '#f59e0b', mentorTip: 'حافظ على استمرارية الكومبو وفعّل قدراتك عند تجمع الأعداء.', mentorLine: 'الأعداد هنا تتزايد؛ اجمع الكومبو ووزّع قدراتك في اللحظة المناسبة.', story: 'عواصف ذهبية كثيفة تلف ساحة الرمال؛ كثافة المهاجمين تختبر قدرتك على السيطرة قبل تحدي حامي الكثبان.' },
-  { id: 7, name: 'النواة المغناطيسية', gateStars: 28, bgTop: '#041226', bgMid: '#0b2a54', accent: '#22d3ee', platTop: '#22d3ee', platBody: '#102847', bossName: 'قلب النواة', bossColor: '#06b6d4', mentorTip: 'كل ضربة محسوبة في نافذة الاستشفاء تعوّض عن الاندفاع العشوائي.', mentorLine: 'المجال المغناطيسي مشحون؛ اضرب بدقة عندما يهدأ العدو بعد هجومه.', story: 'اقتربت الرحلة من مراكز الطاقة النابضة حيث تختبر النواة المغناطيسية اتزانك قبل مواجهة قلب النواة.' },
+  { id: 7, name: 'النواة المغناطيسية', gateStars: 28, bgTop: '#041226', bgMid: '#0b2a54', accent: '#22d3ee', platTop: '#22d3ee', platBody: '#102847', bossName: 'قلب النواة', bossColor: '#06b6d4', mentorTip: 'كل ضربة محسوبة في نافذة الاستشفاء أو الإرباك تعوّض عن الاندفاع العشوائي.', mentorLine: 'المجال المغناطيسي مشحون؛ اضرب بدقة عندما يهدأ العدو بعد هجومه.', story: 'اقتربت الرحلة من مراكز الطاقة النابضة حيث تختبر النواة المغناطيسية اتزانك قبل مواجهة قلب النواة.' },
   { id: 8, name: 'الشفق القرمزي', gateStars: 28, bgTop: '#1a040e', bgMid: '#420b23', accent: '#fb7185', platTop: '#fb7185', platBody: '#2e0b1b', bossName: 'نصل الشفق', bossColor: '#f43f5e', mentorTip: 'تجنّب التسرع؛ الصد المتقن في الشفق القرمزي يحسم الاشتباك.', mentorLine: 'الأفق قرمزي والهجمات حادة؛ توقيت الصد هنا يصنع الفارق.', story: 'يشتعل الأفق بلون الشفق القرمزي مع اقترابك من ذروة التحدي، حيث يختبر نصل الشفق سرعة استجابتك.' },
   { id: 9, name: 'الفراغ الكوني', gateStars: 29, bgTop: '#050412', bgMid: '#150d36', accent: '#e879f9', platTop: '#e879f9', platBody: '#161030', bossName: 'سيد الفراغ', bossColor: '#d946ef', mentorTip: 'ادمج القفز والاندفاع والقدرات معاً لتجاوز موجات الفراغ المتسارعة.', mentorLine: 'في الفراغ الكوني لا مجال للتردد؛ كل حركة محسوبة تقرّبنا من الحقيقة.', story: 'جزر معلّقة في فراغ سحيق تقترب بك من كشف مصدر الخلل خلف سيد الفراغ.' },
   { id: 10, name: 'القمة السيادية', gateStars: 30, bgTop: '#140f04', bgMid: '#332409', accent: '#fde047', platTop: '#fde047', platBody: '#261d0b', bossName: 'إمبراطور السديم', bossColor: '#facc15', mentorTip: 'أظهر كل ما أتقنته في رحلتك؛ الصد، الاندفاع، التمركز، والقدرات!', mentorLine: 'هذه هي القمة السيادية؛ قاتل بقلب واحد لنعيد النور الكامل إلى المدار!', story: 'وصلت إلى القمة السيادية حيث تتجمع أقصى التحديات في مواجهة إمبراطور السديم لحسم مصير المدار.' }
@@ -205,7 +205,7 @@ const DEFAULT_SAVE = {
   unlockedAbilities: ['bomb', 'shield', 'slow', 'bolt'],
   upgrades: { hp: 0, dmg: 0, spd: 0, parry: 0 },
   achievements: {},
-  settings: { music: 45, sfx: 75, vibe: 45 }
+  settings: { music: 45, sfx: 75, vibe: 45, padSwapped: false }
 };
 
 const Save = {
@@ -281,11 +281,15 @@ const Sound = {
     this.play(620, 0.1, 'triangle', 0.1, 220, 'sfx', 2400);
   },
   volt() { this.play(1740, 0.07, 'square', 0.11, 520, 'sfx', 3500); },
+  dash() { this.play(540, 0.09, 'sine', 0.13, 880, 'sfx', 2400); },
   parry() {
-    this.play(1046, 0.14, 'sine', 0.2, 1568, 'sfx', 3600);
-    this.play(1568, 0.16, 'triangle', 0.14, 2093, 'sfx', 3800);
+    this.play(1046, 0.14, 'sine', 0.22, 1568, 'sfx', 3600);
+    this.play(1568, 0.16, 'triangle', 0.16, 2093, 'sfx', 3800);
   },
-  hit() { this.play(165, 0.13, 'sawtooth', 0.18, 58, 'sfx', 1100); },
+  hit() {
+    this.play(195, 0.09, 'square', 0.16, 75, 'sfx', 1350);
+    this.play(120, 0.15, 'sawtooth', 0.19, 44, 'sfx', 950);
+  },
   explode() { this.play(115, 0.28, 'sawtooth', 0.22, 34, 'sfx', 900); },
   bolt() { this.play(1680, 0.12, 'square', 0.12, 420, 'sfx', 3400); },
   pickup() { this.play(698, 0.09, 'triangle', 0.14, 1318, 'sfx', 3000); },
@@ -334,31 +338,31 @@ const CHARS = [
 ];
 
 const WEAPONS = [
-  { id: 'blaster', name: 'نبض الفجر', art: 'blaster', price: 0, gems: 0, rate: 0.22, count: 1, spread: 0, speed: 720, desc: 'طلقة طاقة دقيقة وسريعة' },
-  { id: 'shotgun', name: 'مشتت النجوم', art: 'shotgun', price: 280, gems: 1, rate: 0.38, count: 3, spread: 0.16, speed: 650, desc: '3 طلقات متفرعة بمدى قريب ومتوسط' },
-  { id: 'laser', name: 'شعاع الفوتون', art: 'laser', price: 520, gems: 2, rate: 0.25, count: 1, spread: 0, speed: 960, desc: 'شعاع فوتوني خطي عالي الطاقة' },
-  { id: 'meteor', name: 'قوس النيزك', art: 'meteor', price: 680, gems: 2, rate: 0.44, count: 1, spread: 0, speed: 610, desc: 'نيزك متوهج يضرب بقوة وينثر شرارات' },
-  { id: 'volt', name: 'موزّع الصواعق', art: 'volt', price: 760, gems: 3, rate: 0.2, count: 2, spread: 0.08, speed: 860, desc: 'شحنتان كهربائيتان سريعتان' }
+  { id: 'blaster', name: 'نبض الفجر', art: 'blaster', price: 0, gems: 0, rate: 0.22, count: 1, spread: 0, speed: 720, desc: 'طلقة دقيقة بمكافأة إصابة دقيقة على الأعداء المربكين' },
+  { id: 'shotgun', name: 'مشتت النجوم', art: 'shotgun', price: 280, gems: 1, rate: 0.38, count: 3, spread: 0.16, speed: 650, desc: '3 طلقات متفرعة مع ارتداد ودفع قوي للخلف' },
+  { id: 'laser', name: 'شعاع الفوتون', art: 'laser', price: 520, gems: 2, rate: 0.25, count: 1, spread: 0, speed: 960, desc: 'شعاع يخترق الأعداء ويسبب ضرراً مستمراً بالحرق' },
+  { id: 'meteor', name: 'قوس النيزك', art: 'meteor', price: 680, gems: 2, rate: 0.44, count: 1, spread: 0, speed: 610, desc: 'نيزك متوهج بانفجار موجة صدمية عند الإصابة' },
+  { id: 'volt', name: 'موزّع الصواعق', art: 'volt', price: 760, gems: 3, rate: 0.2, count: 2, spread: 0.08, speed: 860, desc: 'شحنات كهربائية تقفز بصاعقة إضافية للعدو المجاور' }
 ];
 
 const ABILITY_META = [
-  { id: 'bomb', name: 'قنبلة نبضية', art: 'bomb', price: 0, cd: 8, desc: 'تضر وتدفع كل الأعداء القريبين' },
-  { id: 'shield', name: 'درع طاقة', art: 'shield', price: 250, cd: 12, desc: 'حماية مؤقتة لـ 4.5 ثانية' },
-  { id: 'slow', name: 'إبطاء الزمن', art: 'slow', price: 350, cd: 10, desc: 'يبطئ الأعداء والمقذوفات لـ 3 ثوانٍ' },
-  { id: 'bolt', name: 'صاعقة سلسلة', art: 'bolt', price: 450, cd: 6, desc: 'تضرب حتى 5 أعداء بصواعق متتابعة' }
+  { id: 'bomb', name: 'قنبلة نبضية', art: 'bomb', price: 0, cd: 8, cost: 25, desc: 'تضر وتدفع كل الأعداء القريبين (تستهلك 25 طاقة)' },
+  { id: 'shield', name: 'درع طاقة', art: 'shield', price: 250, cd: 12, cost: 20, desc: 'حماية مؤقتة لـ 4.5 ثانية (تستهلك 20 طاقة)' },
+  { id: 'slow', name: 'إبطاء الزمن', art: 'slow', price: 350, cd: 10, cost: 20, desc: 'يبطئ الأعداء والمقذوفات لـ 3 ثوانٍ (تستهلك 20 طاقة)' },
+  { id: 'bolt', name: 'صاعقة سلسلة', art: 'bolt', price: 450, cd: 6, cost: 15, desc: 'تضرب حتى 5 أعداء بصواعق متتابعة (تستهلك 15 طاقة)' }
 ];
 
 const UPGRADES_META = [
   { id: 'hp', name: 'درع الهيكل', art: 'hp', price: 140, max: 6, desc: '+20 صحة قصوى' },
   { id: 'dmg', name: 'مضاعف النواة', art: 'dmg', price: 170, max: 6, desc: '+6 ضرر أساسي' },
   { id: 'spd', name: 'محرك الدفع', art: 'spd', price: 150, max: 6, desc: '+25 سرعة حركة' },
-  { id: 'parry', name: 'مكثف الصد', art: 'parry', price: 190, max: 5, desc: '+25% ضرر ارتداد الصد' }
+  { id: 'parry', name: 'مكثف الصد', art: 'parry', price: 190, max: 5, desc: '+25% ضرر ارتداد الصد ونافذة أوسع' }
 ];
 
 const ACHIEVEMENTS = [
   { id: 'k10', name: 'أول اشتباك', desc: 'اهزم 10 أعداء', fn: d => d.totalKills >= 10 },
   { id: 'k50', name: 'كاسح المدار', desc: 'اهزم 50 عدواً', fn: d => d.totalKills >= 50 },
-  { id: 'p5', name: 'سيد الارتداد', desc: 'نفّذ 5 عمليات صد', fn: d => d.totalParries >= 5 },
+  { id: 'p5', name: 'سيد الارتداد', desc: 'نفّذ 5 عمليات صد موقوتة', fn: d => d.totalParries >= 5 },
   { id: 'l10', name: 'قاهر الجزر', desc: 'افتح المستوى 10 أو أعلى', fn: d => d.unlockedLevel >= 10 },
   { id: 's2000', name: 'نجم الطليعة', desc: 'اجمع 2000 نقطة', fn: d => d.bestScore >= 2000 }
 ];
@@ -379,16 +383,16 @@ const CHAR_DRAFT_CARDS = [
     desc: '+16% سرعة حركة واندفاع أسرع مع أثر مدار',
     apply: p => {
       p.spd *= 1.16;
-      p.dashCdMax = Math.max(0.4, p.dashCdMax * 0.78);
+      p.dashCdMax = Math.max(0.35, p.dashCdMax * 0.78);
       addShockwave(p.x, p.y, 68, '#c084fc');
       spawnParticles(p.x, p.y, '#c084fc', 12, 210);
     }
   },
   {
     kind: 'char', tag: 'بطاقة شخصية', name: 'مكثف الطاقة', art: 'heal',
-    desc: '+30 طاقة وتقليل انتظار القدرات 18%',
+    desc: '+40 طاقة وتقليل انتظار القدرات 18%',
     apply: p => {
-      p.energy = Math.min(100, p.energy + 30);
+      p.energy = Math.min(100, p.energy + 40);
       for (const k of Object.keys(State.cd)) State.cd[k] *= 0.82;
       addShockwave(p.x, p.y, 72, '#38f8ff');
     }
@@ -449,6 +453,7 @@ const State = {
   hitstop: 0,
   slowTimer: 0,
   shake: 0,
+  damageFlash: 0,
   shockwaves: [],
   beams: [],
   bolts: [],
@@ -548,9 +553,11 @@ function createPlayer() {
     slashCd: 0,
     shootCd: 0,
     dashCd: 0,
-    dashCdMax: 1.0,
+    dashCdMax: 0.72,
     dashTimer: 0,
+    parryCd: 0,
     parryWindow: 0,
+    parryArc: null,
     invuln: 0,
     slashRadius: 74,
     slashArc: null,
@@ -611,56 +618,85 @@ function spawnParticles(x, y, color, count = 10, speed = 220) {
   }
 }
 
-function triggerDashOrParry() {
+// ===== SEPARATED DASH & TIMED PARRY =====
+function triggerDash() {
   const p = State.player;
   if (!p || !State.running || State.paused || State.stageCleared) return;
   if (p.dashCd > 0) return;
 
-  let parriedAny = false;
+  p.dashTimer = 0.17;
+  p.invuln = Math.max(p.invuln, 0.2);
+  p.dashCd = p.dashCdMax;
+  p.vx = p.facing * (p.spd * 2.65);
+  p.vy = Math.min(p.vy, -45);
+  addShockwave(p.x, p.y, 44, p.color);
+  Sound.dash();
+  spawnParticles(p.x, p.y, p.color, 9, 175);
+}
+
+function triggerParry() {
+  const p = State.player;
+  if (!p || !State.running || State.paused || State.stageCleared) return;
+  if (p.parryCd > 0) return;
+
+  const winDuration = 0.24 + (Save.data.upgrades.parry || 0) * 0.025;
+  p.parryWindow = winDuration;
+  p.parryCd = 0.52;
+  p.parryArc = { x: p.x, y: p.y, dir: p.facing, life: winDuration, maxLife: winDuration };
+  addShockwave(p.x + p.facing * 18, p.y, 46, '#4ade80');
+  Sound.play(760, 0.07, 'sine', 0.12, 1140);
+  checkTimedParryHits();
+}
+
+function checkTimedParryHits() {
+  const p = State.player;
+  if (!p || p.parryWindow <= 0) return false;
+
+  let hitSomething = false;
+  const parryReach = 92;
+
   for (const pr of State.projectiles) {
-    if (pr.fromEnemy && Math.hypot(pr.x - p.x, pr.y - p.y) <= 115) {
+    if (pr.fromEnemy && Math.hypot(pr.x - p.x, pr.y - p.y) <= parryReach + pr.r) {
       pr.fromEnemy = false;
       pr.color = '#4ade80';
-      pr.vx = -pr.vx * 1.5;
-      pr.vy = -pr.vy * 1.5;
-      pr.dmg = p.baseDmg * (1.85 + Save.data.upgrades.parry * 0.25 + p.parryBonus);
-      pr.life = 2.0;
-      parriedAny = true;
+      const spd = Math.max(580, Math.hypot(pr.vx, pr.vy) * 1.45);
+      const aimAngle = Math.atan2(pr.y - p.y, pr.x - p.x);
+      pr.vx = Math.cos(aimAngle) * spd;
+      pr.vy = Math.sin(aimAngle) * spd;
+      pr.dmg = p.baseDmg * (2.0 + (Save.data.upgrades.parry || 0) * 0.25 + p.parryBonus);
+      pr.life = 2.2;
+      hitSomething = true;
     }
   }
 
   for (const e of [...State.enemies]) {
-    if ((e.state === 'windup' || e.state === 'attack') && Math.hypot(e.x - p.x, e.y - p.y) <= 106) {
-      e.state = 'recover';
+    if ((e.state === 'attack' || e.state === 'windup') && Math.hypot(e.x - p.x, e.y - p.y) <= parryReach + e.r) {
+      e.state = 'staggered';
       e.stateTimer = 0;
-      e.vx = (e.x >= p.x ? 1 : -1) * 260;
-      damageEnemy(e, p.baseDmg * (1.25 + Save.data.upgrades.parry * 0.25 + p.parryBonus), (e.x >= p.x ? 1 : -1) * 260);
-      parriedAny = true;
+      e.staggerTimer = 1.45;
+      e.openPunishTimer = 1.65;
+      const pushDir = e.x >= p.x ? 1 : -1;
+      e.vx = pushDir * 290;
+      const counterDmg = p.baseDmg * (1.35 + (Save.data.upgrades.parry || 0) * 0.25 + p.parryBonus);
+      damageEnemy(e, counterDmg, pushDir * 250, { isParryCounter: true });
+      hitSomething = true;
     }
   }
 
-  if (parriedAny) {
+  if (hitSomething) {
+    p.parryWindow = 0;
+    p.parryCd = 0.25;
     Save.data.totalParries++;
-    State.score += 120 * State.combo;
-    p.energy = Math.min(100, p.energy + 28);
-    State.hitstop = 0.045;
-    State.shake = 10;
-    addShockwave(p.x, p.y, 76, '#4ade80');
+    State.score += 140 * State.combo;
+    p.energy = Math.min(100, p.energy + 26);
+    State.hitstop = 0.055;
+    State.shake = 11;
+    addShockwave(p.x + p.facing * 16, p.y, 82, '#4ade80');
     Sound.parry();
-    addPopup(p.x, p.y - 38, 'PARRY!', '#4ade80');
-    spawnParticles(p.x, p.y, '#4ade80', 14, 280);
-    showMentorTip('ارتداد رائع! أعد الهجمة أو اضغط أثناء فترة استشفاء العدو.', 3.2);
+    addPopup(p.x, p.y - 40, 'صد متقن! اضغط للهجوم المرتد', '#4ade80');
+    spawnParticles(p.x + p.facing * 20, p.y, '#4ade80', 16, 290);
   }
-
-  p.dashTimer = 0.16;
-  p.invuln = Math.max(p.invuln, 0.24);
-  p.parryWindow = 0.22;
-  p.dashCd = p.dashCdMax;
-  p.vx = p.facing * (p.spd * 2.55);
-  p.vy = -80;
-  addShockwave(p.x, p.y, 44, p.color);
-  Sound.play(640, 0.08, 'sine', 0.12, 920);
-  spawnParticles(p.x, p.y, p.color, 8, 160);
+  return hitSomething;
 }
 
 function triggerAttack() {
@@ -671,15 +707,16 @@ function triggerAttack() {
   const isLaser = w.id === 'laser';
 
   if (p.slashCd <= 0 && !isLaser) {
-    p.slashCd = 0.28;
-    p.slashArc = { x: p.x, y: p.y, dir: p.facing, r: p.slashRadius * 0.88, life: 0.12 };
+    p.slashCd = 0.27;
+    p.slashArc = { x: p.x, y: p.y, dir: p.facing, r: p.slashRadius * 0.9, life: 0.12 };
     Sound.slash();
-    const meleeDmg = p.baseDmg * p.dmgMult * (State.combo >= 6 ? 1.35 : 1);
     for (const e of [...State.enemies]) {
       const dx = e.x - p.x;
       const dy = e.y - p.y;
-      if (Math.hypot(dx, dy) <= p.slashRadius * 0.88 + e.r && dx * p.facing >= -16) {
-        damageEnemy(e, meleeDmg, p.facing * 240);
+      if (Math.hypot(dx, dy) <= p.slashRadius * 0.9 + e.r && dx * p.facing >= -18) {
+        const punishMult = e.openPunishTimer > 0 ? 1.55 : (State.combo >= 6 ? 1.25 : 1);
+        const meleeDmg = p.baseDmg * p.dmgMult * punishMult;
+        damageEnemy(e, meleeDmg, p.facing * 255, { crit: e.openPunishTimer > 0 });
         p.energy = Math.min(100, p.energy + 10);
       }
     }
@@ -692,17 +729,20 @@ function triggerAttack() {
 
     if (isLaser) {
       Sound.laser();
-      const maxLen = 580;
+      const maxLen = 620;
       const endX = clamp(startX + p.facing * maxLen, 20, State.worldW - 20);
       const beamOffsets = p.extraShots > 0 ? [-7, 7] : [0];
       for (const offY of beamOffsets) {
         addLaserBeam(startX, startY + offY, endX, startY + offY, '#fb7185');
       }
-      spawnParticles(startX + p.facing * 12, startY, '#fb7185', 6, 180);
+      spawnParticles(startX + p.facing * 12, startY, '#fb7185', 7, 190);
       for (const e of [...State.enemies]) {
         const withinX = p.facing > 0 ? (e.x >= startX - 10 && e.x <= endX + e.r) : (e.x <= startX + 10 && e.x >= endX - e.r);
-        if (withinX && Math.abs(e.y - startY) <= e.r + 24 + p.extraShots * 6) {
-          damageEnemy(e, p.baseDmg * (1.25 + p.extraShots * 0.22) * p.dmgMult, p.facing * 185);
+        if (withinX && Math.abs(e.y - startY) <= e.r + 25 + p.extraShots * 6) {
+          const punishMult = e.openPunishTimer > 0 ? 1.5 : 1;
+          e.burnTimer = 2.6;
+          e.burnDmg = p.baseDmg * 0.24 * p.dmgMult;
+          damageEnemy(e, p.baseDmg * (1.2 + p.extraShots * 0.22) * p.dmgMult * punishMult, p.facing * 165, { crit: e.openPunishTimer > 0 });
           spawnParticles(e.x, e.y, '#fb7185', 10, 240);
           p.energy = Math.min(100, p.energy + 8);
         }
@@ -718,6 +758,9 @@ function triggerAttack() {
     const orbColor = w.id === 'shotgun' ? '#fbbf24' : w.id === 'meteor' ? '#fb923c' : w.id === 'volt' ? '#fde047' : p.color;
     const totalShots = w.count + p.extraShots;
     const spreadStep = totalShots > 1 ? Math.max(0.08, w.spread || 0.09) : 0;
+    const shotDmgMult = w.id === 'meteor' ? 1.42 : w.id === 'volt' ? 0.72 : w.id === 'shotgun' ? 0.78 : 0.92;
+    const knockForce = w.id === 'shotgun' ? 285 : (w.id === 'meteor' ? 220 : 135);
+
     for (let i = 0; i < totalShots; i++) {
       const offset = totalShots === 1 ? 0 : (i - (totalShots - 1) / 2) * spreadStep;
       const ang = baseAngle + offset;
@@ -726,8 +769,10 @@ function triggerAttack() {
         y: startY,
         vx: Math.cos(ang) * w.speed,
         vy: Math.sin(ang) * w.speed,
-        r: w.id === 'meteor' ? 11 + Math.min(4, p.extraShots) : w.id === 'shotgun' ? 6 : 7,
-        dmg: p.baseDmg * (w.id === 'meteor' ? 1.45 : w.id === 'volt' ? 0.65 : 0.85) * p.dmgMult,
+        r: w.id === 'meteor' ? 11 + Math.min(4, p.extraShots) : w.id === 'shotgun' ? 6.5 : 7,
+        dmg: p.baseDmg * shotDmgMult * p.dmgMult,
+        knock: knockForce,
+        weaponId: w.id,
         fromEnemy: false,
         color: orbColor,
         trail: [],
@@ -746,7 +791,18 @@ function triggerJump() {
 function useAbility(id) {
   const p = State.player;
   if (!p || !State.running || State.paused || State.stageCleared) return;
-  if (!Save.data.unlockedAbilities.includes(id) || State.cd[id] > 0) return;
+  const meta = ABILITY_META.find(a => a.id === id);
+  if (!meta || !Save.data.unlockedAbilities.includes(id)) return;
+  if (State.cd[id] > 0) {
+    toast(`${meta.name} قيد الانتظار (${State.cd[id].toFixed(1)}ث)`);
+    return;
+  }
+  if (p.energy < meta.cost) {
+    toast(`تحتاج ${meta.cost}⚡ طاقة لتفعيل ${meta.name}`);
+    return;
+  }
+
+  p.energy = Math.max(0, p.energy - meta.cost);
 
   if (id === 'bomb') {
     State.cd.bomb = 8;
@@ -769,14 +825,14 @@ function useAbility(id) {
     addShockwave(p.x, p.y, 76, '#38f8ff');
     spawnParticles(p.x, p.y, '#38f8ff', 16, 210);
     Sound.parry();
-    toast('درع الطاقة نشط');
+    toast('درع الطاقة نشط (-20⚡)');
   } else if (id === 'slow') {
     State.cd.slow = 10;
     State.slowTimer = 3.0;
     addShockwave(p.x, p.y, 210, '#c084fc');
     spawnParticles(p.x, p.y, '#e879f9', 18, 190);
     Sound.play(320, 0.25, 'sine', 0.14, 150);
-    toast('تباطؤ الزمن مفعل');
+    toast('تباطؤ الزمن مفعل (-20⚡)');
   } else if (id === 'bolt') {
     State.cd.bolt = 6;
     Sound.bolt();
@@ -825,7 +881,7 @@ function spawnEnemy(forceBoss = false) {
 
   if (kind === 'boss') {
     State.bossSpawned = true;
-    showMentorTip(`حذار! ${isl.bossName} دخل الساحة — راقب تحضيره وارتدّ ضرباته!`, 4.2);
+    showMentorTip(`حذار! ${isl.bossName} دخل الساحة — راقب تحضيره وصد ضرباته في توقيتها!`, 4.2);
   }
 
   State.enemies.push({
@@ -841,6 +897,14 @@ function spawnEnemy(forceBoss = false) {
     color: cfg.color,
     state: 'chase',
     stateTimer: 0,
+    windupDur: kind === 'boss' ? 0.56 : 0.48,
+    aimAngle: 0,
+    aimDir: 1,
+    staggerTimer: 0,
+    openPunishTimer: 0,
+    burnTimer: 0,
+    burnTick: 0,
+    burnDmg: 0,
     bossPattern: 0,
     enraged: false,
     hitFlash: 0
@@ -883,10 +947,15 @@ function completeStage() {
   endRunScreen(true, stars);
 }
 
-function damageEnemy(e, amount, knockX) {
+function damageEnemy(e, amount, knockX, opts = {}) {
   e.hp -= amount;
-  e.hitFlash = 0.09;
-  e.vx += knockX;
+  e.hitFlash = 0.13;
+  e.vx = lerp(e.vx, knockX, 0.72);
+  if (e.state === 'windup' && (opts.isParryCounter || opts.crit)) {
+    e.state = 'staggered';
+    e.staggerTimer = 1.25;
+    e.openPunishTimer = 1.45;
+  }
 
   if (e.kind === 'boss' && !e.enraged && e.hp > 0 && e.hp <= e.maxHp * 0.5) {
     e.enraged = true;
@@ -897,8 +966,9 @@ function damageEnemy(e, amount, knockX) {
     showMentorTip('الزعيم دخل مرحلة الغضب! هجماته أسرع فاحذر وتجنّب التسرع.', 3.6);
   }
 
-  addPopup(e.x, e.y - e.r - 22, Math.round(amount), '#fde047');
-  spawnParticles(e.x, e.y, e.color, 6, 170);
+  const label = opts.crit ? `⚡${Math.round(amount)}!` : `${Math.round(amount)}`;
+  addPopup(e.x, e.y - e.r - 22, label, opts.crit ? '#4ade80' : '#fde047');
+  spawnParticles(e.x, e.y, opts.crit ? '#4ade80' : e.color, opts.crit ? 11 : 7, 195);
 
   if (e.hp <= 0) {
     const idx = State.enemies.indexOf(e);
@@ -941,27 +1011,32 @@ function damagePlayer(dmg) {
   const p = State.player;
   if (!p || p.invuln > 0 || State.shieldTimer > 0 || State.stageCleared) return;
 
-  if (State.mentor && State.mentor.guardPulse <= 0 && Math.random() < 0.28) {
+  if (p.parryWindow > 0 && checkTimedParryHits()) {
+    return;
+  }
+
+  if (State.mentor && State.mentor.guardPulse <= 0 && Math.random() < 0.24) {
     State.mentor.guardPulse = 0.45;
     addShockwave(State.mentor.x, State.mentor.y, 56, '#4ade80');
     addPopup(State.mentor.x, State.mentor.y - 28, 'حماية المرشد!', '#4ade80');
-    showMentorTip('تصدّيتُ لهجمة قريبة! استخدم الاندفاع أو الصد ولا تبقَ في المنتصف.', 3.2);
+    showMentorTip('تصدّيتُ لهجمة قريبة! استخدم (صد) أو (اندفاع) في الوقت المناسب.', 3.2);
     return;
   }
 
   p.hp = Math.max(0, p.hp - dmg);
-  p.invuln = 0.75;
+  p.invuln = 0.48;
+  State.damageFlash = 0.24;
   State.combo = 1;
   State.shake = 12;
   State.hitstop = 0.035;
   addShockwave(p.x, p.y, 48, '#ff4d6d');
   Sound.hit();
-  spawnParticles(p.x, p.y, '#ff4d6d', 12, 220);
+  spawnParticles(p.x, p.y, '#ff4d6d', 13, 230);
   if (p.hp < p.maxHp * 0.35) {
     showMentorTip('صحتك منخفضة! اجمع كرات الشفاء أو فعّل درع الطاقة.', 3.4);
   }
   if (navigator.vibrate && Save.data.settings.vibe > 0) {
-    try { navigator.vibrate(Math.round(Save.data.settings.vibe * 0.4)); } catch (_) {}
+    try { navigator.vibrate(Math.round(Save.data.settings.vibe * 0.35)); } catch (_) {}
   }
   if (p.hp <= 0) endRunScreen(false, 0);
 }
@@ -979,7 +1054,7 @@ function stepMentor(dt, enemyDt) {
   m.facing = p.facing;
 
   for (const pr of State.projectiles) {
-    if (pr.fromEnemy && m.guardPulse <= 0 && Math.hypot(pr.x - m.x, pr.y - m.y) < 46) {
+    if (pr.fromEnemy && m.guardPulse <= 0 && Math.hypot(pr.x - m.x, pr.y - m.y) < 42) {
       pr.fromEnemy = false;
       pr.color = '#4ade80';
       pr.vx = -pr.vx * 1.25;
@@ -1029,6 +1104,7 @@ function stepSimulation(dt) {
   if (!p || State.stageCleared) return;
 
   State.time += dt;
+  State.damageFlash = Math.max(0, State.damageFlash - dt);
   if (State.mentorTimer > 0) {
     State.mentorTimer -= dt;
     if (State.mentorTimer <= 0) $('mentorBanner').classList.add('hidden');
@@ -1044,12 +1120,25 @@ function stepSimulation(dt) {
   if (State.shieldTimer > 0) State.shieldTimer = Math.max(0, State.shieldTimer - dt);
   if (State.slowTimer > 0) State.slowTimer = Math.max(0, State.slowTimer - dt);
 
+  p.energy = Math.min(100, p.energy + dt * 4.5);
   p.slashCd = Math.max(0, p.slashCd - dt);
   p.shootCd = Math.max(0, p.shootCd - dt);
   p.dashCd = Math.max(0, p.dashCd - dt);
+  p.parryCd = Math.max(0, p.parryCd - dt);
   p.invuln = Math.max(0, p.invuln - dt);
-  p.parryWindow = Math.max(0, p.parryWindow - dt);
   p.landSquash = Math.max(0, p.landSquash - dt * 5);
+
+  if (p.parryWindow > 0) {
+    p.parryWindow = Math.max(0, p.parryWindow - dt);
+    checkTimedParryHits();
+  }
+  if (p.parryArc) {
+    p.parryArc.life -= dt;
+    p.parryArc.x = p.x;
+    p.parryArc.y = p.y;
+    if (p.parryArc.life <= 0) p.parryArc = null;
+  }
+
   if (p.slashArc) {
     p.slashArc.life -= dt;
     p.slashArc.x = p.x;
@@ -1119,13 +1208,32 @@ function stepSimulation(dt) {
 
   for (const e of [...State.enemies]) {
     e.hitFlash = Math.max(0, e.hitFlash - dt);
-    const rateMult = e.kind === 'boss' && e.enraged ? 1.32 : 1;
-    e.stateTimer += enemyDt * rateMult;
+    e.openPunishTimer = Math.max(0, (e.openPunishTimer || 0) - enemyDt);
+
+    if ((e.burnTimer || 0) > 0) {
+      e.burnTimer -= enemyDt;
+      e.burnTick = (e.burnTick || 0) + enemyDt;
+      if (e.burnTick >= 0.45) {
+        e.burnTick = 0;
+        damageEnemy(e, Math.max(4, e.burnDmg || 6), 0);
+        if (!State.enemies.includes(e)) continue;
+      }
+    }
+
+    const rateMult = e.kind === 'boss' && e.enraged ? 1.28 : 1;
     const dx = p.x - e.x;
     const dy = p.y - e.y;
     const distX = Math.abs(dx);
 
-    if (e.state === 'chase') {
+    if (e.state === 'staggered') {
+      e.staggerTimer = Math.max(0, (e.staggerTimer || 0) - enemyDt);
+      e.vx = lerp(e.vx, 0, Math.min(1, enemyDt * 7));
+      if (e.staggerTimer <= 0) {
+        e.state = 'recover';
+        e.stateTimer = 0.2;
+      }
+    } else if (e.state === 'chase') {
+      e.stateTimer += enemyDt * rateMult;
       const dir = dx >= 0 ? 1 : -1;
       const spdMult = e.kind === 'shooter' && distX < 180 ? -0.65 : 1;
       e.vx = lerp(e.vx, dir * e.spd * spdMult, Math.min(1, enemyDt * 8));
@@ -1136,27 +1244,38 @@ function stepSimulation(dt) {
         e.stateTimer = 0;
       }
 
-      if (e.kind === 'boss' && e.stateTimer > (e.enraged ? 1.0 : 1.35)) {
+      if (e.kind === 'boss' && e.stateTimer > (e.enraged ? 1.05 : 1.35)) {
         e.bossPattern = (e.bossPattern + 1) % 3;
         e.state = 'windup';
         e.stateTimer = 0;
+        e.windupDur = e.enraged ? 0.44 : 0.56;
+        e.aimAngle = Math.atan2(dy, dx);
+        e.aimDir = dx >= 0 ? 1 : -1;
       } else if ((e.kind === 'shooter' && distX < 470 && e.stateTimer > 1.45) ||
                  ((e.kind === 'rusher' || e.kind === 'jumper') && distX < 255 && e.stateTimer > 1.35)) {
         e.state = 'windup';
         e.stateTimer = 0;
+        e.windupDur = e.kind === 'shooter' ? 0.52 : 0.46;
+        e.aimAngle = Math.atan2(dy, dx);
+        e.aimDir = dx >= 0 ? 1 : -1;
       }
     } else if (e.state === 'windup') {
+      e.stateTimer += enemyDt * rateMult;
       e.vx = lerp(e.vx, 0, Math.min(1, enemyDt * 14));
-      if (e.stateTimer >= (e.kind === 'boss' && e.enraged ? 0.32 : 0.42)) {
+      if (e.stateTimer < e.windupDur * 0.72) {
+        e.aimAngle = Math.atan2(p.y - e.y, p.x - e.x);
+        e.aimDir = (p.x - e.x) >= 0 ? 1 : -1;
+      }
+      if (e.stateTimer >= e.windupDur) {
         e.state = 'attack';
         e.stateTimer = 0;
-        const dir = dx >= 0 ? 1 : -1;
+        const dir = e.aimDir || (dx >= 0 ? 1 : -1);
         if (e.kind === 'shooter') {
-          const ang = Math.atan2(p.y - e.y, p.x - e.x);
           State.projectiles.push({
-            x: e.x, y: e.y,
-            vx: Math.cos(ang) * 340,
-            vy: Math.sin(ang) * 340,
+            x: e.x + Math.cos(e.aimAngle) * (e.r + 8),
+            y: e.y + Math.sin(e.aimAngle) * (e.r + 8),
+            vx: Math.cos(e.aimAngle) * 335,
+            vy: Math.sin(e.aimAngle) * 335,
             r: 6.5,
             dmg: e.dmg,
             fromEnemy: true,
@@ -1166,19 +1285,20 @@ function stepSimulation(dt) {
           });
         } else if (e.kind === 'boss') {
           if (e.bossPattern === 0) {
-            e.vx = dir * (e.spd * (e.enraged ? 3.05 : 2.65));
+            e.vx = dir * (e.spd * (e.enraged ? 2.95 : 2.55));
           } else if (e.bossPattern === 1) {
-            e.vy = -620;
+            e.vy = -610;
             e.vx = dir * (e.spd * 1.45);
             addShockwave(e.x, e.y + e.r, 85, e.color);
           } else {
-            const spreads = e.enraged ? [-0.32, -0.11, 0.11, 0.32] : [-0.22, 0, 0.22];
+            const spreads = e.enraged ? [-0.3, -0.1, 0.1, 0.3] : [-0.2, 0, 0.2];
             for (const spread of spreads) {
-              const ang = Math.atan2(p.y - e.y, p.x - e.x) + spread;
+              const ang = e.aimAngle + spread;
               State.projectiles.push({
-                x: e.x, y: e.y - 6,
-                vx: Math.cos(ang) * (e.enraged ? 365 : 310),
-                vy: Math.sin(ang) * (e.enraged ? 365 : 310),
+                x: e.x + Math.cos(ang) * (e.r + 8),
+                y: e.y + Math.sin(ang) * (e.r + 8),
+                vx: Math.cos(ang) * (e.enraged ? 355 : 305),
+                vy: Math.sin(ang) * (e.enraged ? 355 : 305),
                 r: 7,
                 dmg: e.dmg * 0.85,
                 fromEnemy: true,
@@ -1189,21 +1309,24 @@ function stepSimulation(dt) {
             }
           }
         } else if (e.kind === 'jumper') {
-          e.vy = -560;
+          e.vy = -555;
           e.onGround = false;
-          e.vx = dir * (e.spd * 1.9);
+          e.vx = dir * (e.spd * 1.85);
         } else {
-          e.vx = dir * (e.spd * 2.45);
+          e.vx = dir * (e.spd * 2.35);
         }
       }
     } else if (e.state === 'attack') {
-      if (e.stateTimer >= 0.3) {
+      e.stateTimer += enemyDt * rateMult;
+      if (e.stateTimer >= 0.32) {
         e.state = 'recover';
         e.stateTimer = 0;
+        e.openPunishTimer = 0.85;
       }
     } else if (e.state === 'recover') {
+      e.stateTimer += enemyDt * rateMult;
       e.vx = lerp(e.vx, 0, Math.min(1, enemyDt * 9));
-      if (e.stateTimer >= (e.kind === 'boss' ? (e.enraged ? 0.38 : 0.55) : 0.45)) {
+      if (e.stateTimer >= (e.kind === 'boss' ? (e.enraged ? 0.42 : 0.58) : 0.48)) {
         e.state = 'chase';
         e.stateTimer = 0;
       }
@@ -1247,7 +1370,29 @@ function stepSimulation(dt) {
     } else {
       for (const e of [...State.enemies]) {
         if (Math.hypot(pr.x - e.x, pr.y - e.y) < pr.r + e.r) {
-          damageEnemy(e, pr.dmg, (pr.vx >= 0 ? 1 : -1) * 140);
+          const pushX = (pr.vx >= 0 ? 1 : -1) * (pr.knock || 140);
+          const isCrit = (e.openPunishTimer || 0) > 0 || pr.weaponId === 'blaster' && e.state === 'staggered';
+          damageEnemy(e, pr.dmg * (isCrit ? 1.45 : 1), pushX, { crit: isCrit });
+
+          if (pr.weaponId === 'meteor') {
+            addShockwave(pr.x, pr.y, 76, '#fb923c');
+            spawnParticles(pr.x, pr.y, '#fb923c', 12, 230);
+            for (const other of [...State.enemies]) {
+              if (other !== e && Math.hypot(other.x - pr.x, other.y - pr.y) <= 82) {
+                damageEnemy(other, pr.dmg * 0.55, (other.x >= pr.x ? 1 : -1) * 150);
+              }
+            }
+          } else if (pr.weaponId === 'volt') {
+            const chainTarget = State.enemies.find(other => other !== e && Math.hypot(other.x - e.x, other.y - e.y) <= 170);
+            if (chainTarget) {
+              addChainBolt(e.x, e.y, chainTarget.x, chainTarget.y);
+              damageEnemy(chainTarget, pr.dmg * 0.65, 0);
+            }
+          }
+
+          if (pr.weaponId === 'laser') {
+            return true;
+          }
           return false;
         }
       }
@@ -1329,6 +1474,7 @@ function stepSimulation(dt) {
     if (!btn) continue;
     const cdEl = btn.querySelector('.cd');
     cdEl.style.transform = `scaleY(${clamp(State.cd[ab.id] / ab.cd, 0, 1)})`;
+    btn.classList.toggle('low-en', p.energy < ab.cost);
   }
 }
 
@@ -1488,7 +1634,7 @@ function drawVanguard(p) {
 
   ctx.save();
   ctx.translate(p.x, p.y + 4);
-  if (p.invuln > 0 && Math.floor(State.time * 24) % 2 === 0) ctx.globalAlpha = 0.5;
+  if (p.invuln > 0 && Math.floor(State.time * 24) % 2 === 0) ctx.globalAlpha = 0.55;
 
   const shGrad = ctx.createRadialGradient(0, 22, 2, 0, 22, 25);
   shGrad.addColorStop(0, 'rgba(0,0,0,0.55)');
@@ -1518,7 +1664,7 @@ function drawVanguard(p) {
   ctx.lineTo(-14, -3);
   ctx.closePath();
   ctx.fill();
-  ctx.globalAlpha = (p.invuln > 0 && Math.floor(State.time * 24) % 2 === 0) ? 0.5 : 1;
+  ctx.globalAlpha = (p.invuln > 0 && Math.floor(State.time * 24) % 2 === 0) ? 0.55 : 1;
 
   const bHipX = -4, bHipY = 7;
   const bKneeX = bHipX - hipSwing * 0.65, bKneeY = bHipY + 8 + liftAir * 0.4;
@@ -1626,6 +1772,21 @@ function drawVanguard(p) {
   ctx.restore();
   ctx.restore();
 
+  if (p.parryArc) {
+    const aRatio = clamp(p.parryArc.life / Math.max(0.01, p.parryArc.maxLife), 0, 1);
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.scale(p.parryArc.dir, 1);
+    ctx.strokeStyle = '#4ade80';
+    ctx.fillStyle = `rgba(74,222,128,${0.25 * aRatio})`;
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.arc(10, 0, 32, -1.05, 1.05);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
   if (State.shieldTimer > 0) {
     ctx.save();
     ctx.strokeStyle = 'rgba(56,248,255,0.9)';
@@ -1678,10 +1839,42 @@ function drawBossSignature(e, s, bodyCol) {
   ctx.restore();
 }
 
+function drawEnemyTelegraph(e) {
+  if (e.state !== 'windup') return;
+  const prog = clamp(e.stateTimer / Math.max(0.1, e.windupDur || 0.45), 0, 1);
+  ctx.save();
+  ctx.translate(e.x, e.y);
+
+  if (e.kind === 'shooter' || (e.kind === 'boss' && e.bossPattern === 2)) {
+    const reach = 230;
+    ctx.strokeStyle = `rgba(250,204,21,${0.32 + prog * 0.55})`;
+    ctx.lineWidth = 2 + prog * 2;
+    ctx.setLineDash([7, 5]);
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(e.aimAngle) * (e.r + 6), Math.sin(e.aimAngle) * (e.r + 6));
+    ctx.lineTo(Math.cos(e.aimAngle) * reach, Math.sin(e.aimAngle) * reach);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  } else {
+    const reach = e.kind === 'boss' ? 145 : 108;
+    const dir = e.aimDir || 1;
+    ctx.fillStyle = `rgba(251,113,133,${0.12 + prog * 0.24})`;
+    ctx.strokeStyle = `rgba(250,204,21,${0.4 + prog * 0.55})`;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(dir > 0 ? e.r * 0.4 : -reach - e.r * 0.4, -e.r * 0.75, reach, e.r * 1.5, 6);
+    ctx.fill();
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 function drawEnemy(e) {
+  drawEnemyTelegraph(e);
+
   const dir = State.player && State.player.x < e.x ? -1 : 1;
   const step = Math.sin(State.time * (e.enraged ? 21 : 15) + e.x * 0.02) * 10;
-  const bodyCol = e.hitFlash > 0 ? '#ffffff' : (e.enraged ? '#ff4d6d' : e.color);
+  const bodyCol = e.hitFlash > 0 ? '#ffffff' : (e.state === 'staggered' ? '#4ade80' : (e.enraged ? '#ff4d6d' : e.color));
   const s = e.kind === 'boss' ? 1.38 : 1;
 
   ctx.save();
@@ -1704,7 +1897,7 @@ function drawEnemy(e) {
   }
 
   if (e.state === 'windup') {
-    const ratio = clamp(e.stateTimer / 0.42, 0, 1);
+    const ratio = clamp(e.stateTimer / Math.max(0.1, e.windupDur || 0.45), 0, 1);
     ctx.strokeStyle = '#fde047';
     ctx.lineWidth = 3;
     ctx.beginPath();
@@ -1718,6 +1911,12 @@ function drawEnemy(e) {
     ctx.lineTo(6, -e.r - 25);
     ctx.closePath();
     ctx.fill();
+  } else if (e.state === 'staggered') {
+    ctx.strokeStyle = '#4ade80';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.arc(0, -e.r - 12, 6, 0, Math.PI * 2);
+    ctx.stroke();
   } else if (e.state === 'recover') {
     ctx.strokeStyle = 'rgba(148,163,184,0.65)';
     ctx.lineWidth = 2;
@@ -1812,7 +2011,7 @@ function drawEnemy(e) {
   const bw = e.r * 1.9;
   ctx.fillStyle = 'rgba(0,0,0,0.7)';
   ctx.fillRect(-bw / 2, -e.r - 22, bw, 4.8);
-  ctx.fillStyle = e.enraged ? '#ff4d6d' : (e.kind === 'boss' ? '#facc15' : '#ff4d6d');
+  ctx.fillStyle = e.state === 'staggered' ? '#4ade80' : (e.enraged ? '#ff4d6d' : (e.kind === 'boss' ? '#facc15' : '#ff4d6d'));
   ctx.fillRect(-bw / 2, -e.r - 22, bw * clamp(e.hp / e.maxHp, 0, 1), 4.8);
   ctx.restore();
 }
@@ -1996,6 +2195,11 @@ function renderFrame() {
 
   ctx.restore();
 
+  if (State.damageFlash > 0) {
+    ctx.fillStyle = `rgba(244,63,94,${clamp(State.damageFlash * 1.4, 0, 0.35)})`;
+    ctx.fillRect(0, 0, State.width, State.height);
+  }
+
   if (State.running && State.player && State.player.hp > 0 && State.player.hp < State.player.maxHp * 0.3) {
     const pulse = 0.14 + 0.08 * Math.sin(State.time * 7);
     const vig = ctx.createRadialGradient(
@@ -2111,9 +2315,14 @@ function evaluateAchievements() {
   Save.save();
 }
 
+function applyPadSwapState() {
+  $('actionPad').classList.toggle('swapped', !!Save.data.settings.padSwapped);
+}
+
 function beginStage(lv) {
   Sound.ensure();
   hydrateAbilityIcons();
+  applyPadSwapState();
   State.levelStage = clamp(lv, 1, 100);
   State.stageCleared = false;
   const isl = getIslandByLevel(State.levelStage);
@@ -2143,6 +2352,7 @@ function beginStage(lv) {
   State.spawnTimer = 0.25;
   State.slowTimer = 0;
   State.shieldTimer = 0;
+  State.damageFlash = 0;
   State.cd = { bomb: 0, shield: 0, slow: 0, bolt: 0 };
   State.running = true;
   State.paused = false;
@@ -2289,7 +2499,7 @@ function renderShop() {
       const has = Save.data.unlockedAbilities.includes(ab.id);
       const div = document.createElement('div');
       div.className = 'card' + (has ? ' owned' : '');
-      div.innerHTML = `<div class="art-box">${artSvg(ab.art)}</div><div class="nm">${ab.name}</div><div class="ds">${ab.desc}</div><div class="pr">${has ? 'مفتوحة' : `🪙 ${ab.price}`}</div>`;
+      div.innerHTML = `<div class="art-box">${artSvg(ab.art)}</div><div class="nm">${ab.name}</div><div class="ds">${ab.desc}</div><div class="pr">${has ? `مفتوحة (${ab.cost}⚡)` : `🪙 ${ab.price}`}</div>`;
       div.onclick = () => {
         if (has) return;
         if (Save.data.coins < ab.price) { toast('عملات غير كافية'); return; }
@@ -2342,7 +2552,7 @@ function renderStats() {
     ['إجمالي النجوم', `${totalStars}/300`],
     ['أعلى نتيجة', d.bestScore],
     ['إجمالي القتلات', d.totalKills],
-    ['إجمالي الصد', d.totalParries],
+    ['إجمالي الصد المتقن', d.totalParries],
     ['عدد الجولات', d.totalGames],
     ['العملات الحالية', d.coins],
     ['الجواهر الحالية', d.gems]
@@ -2458,9 +2668,17 @@ $('btnImportSave').onclick = () => {
 };
 $('btnResetSave').onclick = () => { if (confirm('تصفير كل التقدم؟')) Save.reset(); };
 
+$('btnSwapPad').addEventListener('pointerdown', e => {
+  e.preventDefault();
+  Save.data.settings.padSwapped = !Save.data.settings.padSwapped;
+  Save.save();
+  applyPadSwapState();
+  toast(Save.data.settings.padSwapped ? 'تم عكس ترتيب الأزرار' : 'الترتيب الافتراضي للأزرار');
+});
 $('btnAtk').addEventListener('pointerdown', e => { e.preventDefault(); triggerAttack(); });
 $('btnJump').addEventListener('pointerdown', e => { e.preventDefault(); triggerJump(); });
-$('btnDashParry').addEventListener('pointerdown', e => { e.preventDefault(); triggerDashOrParry(); });
+$('btnParry').addEventListener('pointerdown', e => { e.preventDefault(); triggerParry(); });
+$('btnDash').addEventListener('pointerdown', e => { e.preventDefault(); triggerDash(); });
 
 for (const ab of ABILITY_META) {
   const el = $('ab' + ab.id[0].toUpperCase() + ab.id.slice(1));
@@ -2509,7 +2727,8 @@ window.addEventListener('keydown', e => {
   if (k === 'arrowright' || k === 'd') State.input.right = true;
   if (k === 'arrowup' || k === 'w' || k === ' ') { State.input.jump = true; e.preventDefault(); }
   if (k === 'f' || k === 'j') triggerAttack();
-  if (k === 'shift' || k === 'k') triggerDashOrParry();
+  if (k === 'e' || k === 'k') triggerParry();
+  if (k === 'shift' || k === 'l') triggerDash();
   if (k === '1') useAbility('bomb');
   if (k === '2') useAbility('shield');
   if (k === '3') useAbility('slow');
@@ -2524,5 +2743,6 @@ window.addEventListener('keyup', e => {
 });
 
 hydrateAbilityIcons();
+applyPadSwapState();
 refreshMenu();
 })();
