@@ -120,11 +120,15 @@ function loc(mapObj) {
 const ISLANDS = [
   {
     id: 'dawn_isle',
+    bgClass: 'bg-dawn',
+    skyTop: '#040b16',
+    skyMid: '#0c273d',
+    skyBot: '#051220',
     name: loc({ SOUTH_IRAQI: 'جزيرة الفجر المداري', MIX_ALL: 'جزيرة الفجر • DAWN ISLE', MSA: 'جزيرة الفجر المداري', GULF: 'جزيرة الفجر', EN: 'Dawn Orbit Island' }),
     tier: 'LEVEL 1-9',
     scale: 1.0,
     accent: '#22f6ff',
-    platFill: '#182852',
+    platFill: '#122a4a',
     inhabitants: 'سكانها: حراس المنارات وبناة المراسي؛ انقسموا بين صامد ومنسحب يوم اضطرب المدار.',
     stories: [
       { id: 's1', title: 'قصة 1: شرارة المدار الأولى', lore: 'حراس المنارات يراقبون الأفق؛ من يضبط الصدّ والاندفاع يفتح باب المدار.' },
@@ -134,11 +138,15 @@ const ISLANDS = [
   },
   {
     id: 'storm_isle',
+    bgClass: 'bg-storm',
+    skyTop: '#070412',
+    skyMid: '#230e42',
+    skyBot: '#0e051d',
     name: loc({ SOUTH_IRAQI: 'جزيرة العاصفة والصاعقة', MIX_ALL: 'جزيرة العاصفة • STORM ISLE', MSA: 'جزيرة العاصفة والصاعقة', GULF: 'جزيرة العاصفة', EN: 'Storm Surge Island' }),
     tier: 'STORM',
     scale: 1.28,
     accent: '#c084fc',
-    platFill: '#241848',
+    platFill: '#241242',
     inhabitants: 'سكانها: صيادو العواصف وأصحاب أبراج البرق اللي تحولت تجاربهم إلى صواعق دائمة.',
     stories: [
       { id: 's1', title: 'قصة 1: زمجرة السحاب القرمزي', lore: 'صيادو العواصف يراقبون السحاب؛ الصد الدقيق يرد النار على أصحابها.' },
@@ -148,11 +156,15 @@ const ISLANDS = [
   },
   {
     id: 'abyss_isle',
+    bgClass: 'bg-abyss',
+    skyTop: '#0c030c',
+    skyMid: '#360b2c',
+    skyBot: '#150412',
     name: loc({ SOUTH_IRAQI: 'جزيرة العرش والمدار المظلم', MIX_ALL: 'جزيرة العرش • ABYSS ISLE', MSA: 'جزيرة العرش والمدار المظلم', GULF: 'جزيرة العرش', EN: 'Abyss Throne Island' }),
     tier: 'ABYSS',
     scale: 1.56,
     accent: '#ff5cf4',
-    platFill: '#2f1232',
+    platFill: '#330c29',
     inhabitants: 'سكانها: حرس العرش وأمناء السجلات والمنفيون الذين عرفوا أسرار الغدر والنهايات.',
     stories: [
       { id: 's1', title: 'قصة 1: بوابة العرش الموصدة', lore: 'أمناء السجلات يحرسون المدار؛ التآزر والصدّ يصنعان الفارق.' },
@@ -161,6 +173,16 @@ const ISLANDS = [
     ]
   }
 ];
+
+function syncBackgroundTheme() {
+  document.body.classList.remove('bg-lobby', 'bg-dawn', 'bg-storm', 'bg-abyss');
+  if (!State.running) {
+    document.body.classList.add('bg-lobby');
+  } else {
+    const isl = getCurrentIsland();
+    document.body.classList.add(isl.bgClass || 'bg-dawn');
+  }
+}
 
 const ENEMY_LORE = [
   { id: 'rusher', title: 'المندفع', story: 'عدّاءو الموانئ السابقون؛ اندفاعهم سريع ومباشر.' },
@@ -1112,9 +1134,10 @@ function damageEnemy(e, amount, knockX) {
         if (Math.random() < 0.42) {
           const st = getCurrentStory();
           const betrayRoll = Math.random() < 0.35;
+          let stolen = 0;
           if (betrayRoll) {
             Save.data.storyMemory.betrayalTriggered = true;
-            const stolen = Math.min(State.runCoins, 15);
+            stolen = Math.min(State.runCoins, 15);
             State.runCoins = Math.max(0, State.runCoins - stolen);
             recordCodex('betrayal_event', 'واقعة الغدر في المدار',
               `حليف أخلّ بالوعد وسحب ${stolen} عملة قبل أن يختفي.`);
@@ -1862,15 +1885,21 @@ function drawEnemy(e) {
 function renderFrame() {
   const isl = getCurrentIsland();
   const bg = ctx.createLinearGradient(0, 0, 0, State.height);
-  bg.addColorStop(0, '#040614');
-  bg.addColorStop(0.55, '#0c1432');
-  bg.addColorStop(1, '#050814');
+  if (!State.running) {
+    bg.addColorStop(0, '#040712');
+    bg.addColorStop(0.55, '#0b1838');
+    bg.addColorStop(1, '#040712');
+  } else {
+    bg.addColorStop(0, isl.skyTop || '#040614');
+    bg.addColorStop(0.55, isl.skyMid || '#0c1432');
+    bg.addColorStop(1, isl.skyBot || '#050814');
+  }
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, State.width, State.height);
 
-  const pulse = 0.08 + Math.sin(State.time * 1.6) * 0.03;
+  const pulse = 0.1 + Math.sin(State.time * 1.6) * 0.03;
   const neb1 = ctx.createRadialGradient(State.width * 0.25, State.height * 0.28, 12, State.width * 0.25, State.height * 0.28, State.width * 0.48);
-  neb1.addColorStop(0, `rgba(56, 248, 255, ${pulse})`);
+  neb1.addColorStop(0, (isl.accent || '#38f8ff') + '22');
   neb1.addColorStop(1, 'rgba(56, 248, 255, 0)');
   ctx.fillStyle = neb1;
   ctx.fillRect(0, 0, State.width, State.height);
@@ -2275,6 +2304,7 @@ function applyLanguageToUI() {
 
 function refreshMenu() {
   applyLanguageToUI();
+  syncBackgroundTheme();
   const isl = getCurrentIsland();
   const stg = Save.data.currentStage || 1;
   const pName = Save.data.profile.name || 'طليعة';
@@ -2305,6 +2335,7 @@ function renderIslandsScreen() {
       Save.data.currentIsland = item.id;
       Save.data.currentStory = item.stories[0].id;
       Save.save();
+      syncBackgroundTheme();
       renderIslandsScreen();
     };
     iGrid.appendChild(div);
@@ -2400,6 +2431,7 @@ function startRun(overrideStage = null) {
   Save.data.totalGames++;
   Save.save();
 
+  syncBackgroundTheme();
   showOverlay(null);
   $('hud').classList.remove('hidden');
   $('pauseBtn').classList.remove('hidden');
@@ -2414,6 +2446,7 @@ function finishRun() {
   State.running = false;
   State.paused = false;
   clearActivePointers();
+  syncBackgroundTheme();
   Sound.gameover();
   Sound.setMusicMode('lobby');
   hideToast();
@@ -2674,6 +2707,7 @@ $('btnExitToMenu').onclick = () => {
   State.running = false;
   State.paused = false;
   clearActivePointers();
+  syncBackgroundTheme();
   Sound.setMusicMode('lobby');
   $('hud').classList.add('hidden');
   $('pauseBtn').classList.add('hidden');
@@ -2821,6 +2855,7 @@ window.addEventListener('keyup', e => {
 
 hydrateAbilityIcons();
 applyHudLayout();
+syncBackgroundTheme();
 if (Save.data.onboarded) {
   refreshMenu();
   showOverlay('screenMenu');
