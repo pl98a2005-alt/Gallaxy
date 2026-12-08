@@ -6,7 +6,7 @@
 <title>NEBULA VANGUARD</title>
 <link rel="stylesheet" href="style.css" />
 </head>
-<body class="theme-lobby">
+<body>
 <div id="app">
   <canvas id="gameCanvas"></canvas>
 
@@ -44,56 +44,34 @@
     </div>
   </div>
 
-  <button id="pauseBtn" class="hidden" type="button" title="إيقاف مؤقت" aria-label="إيقاف مؤقت">❚❚</button>
+  <button id="pauseBtn" class="hidden" title="إيقاف مؤقت" aria-label="إيقاف مؤقت">❚❚</button>
   <div id="toast"></div>
 
   <div id="abilitiesBar" class="hidden">
-    <button id="abBomb" class="ab-btn ab-bomb" type="button" data-hud-key="abBomb" title="قنبلة نبضية"><span class="ab-icon"></span><span class="cd"></span></button>
-    <button id="abShield" class="ab-btn ab-shield" type="button" data-hud-key="abShield" title="درع طاقة"><span class="ab-icon"></span><span class="cd"></span></button>
-    <button id="abSlow" class="ab-btn ab-slow" type="button" data-hud-key="abSlow" title="إبطاء الزمن"><span class="ab-icon"></span><span class="cd"></span></button>
-    <button id="abBolt" class="ab-btn ab-bolt" type="button" data-hud-key="abBolt" title="صاعقة سلسلة"><span class="ab-icon"></span><span class="cd"></span></button>
+    <button id="abBomb" class="ab-btn ab-bomb" title="قنبلة نبضية"><span class="ab-icon"></span><span class="cd"></span></button>
+    <button id="abShield" class="ab-btn ab-shield" title="درع طاقة"><span class="ab-icon"></span><span class="cd"></span></button>
+    <button id="abSlow" class="ab-btn ab-slow" title="إبطاء الزمن"><span class="ab-icon"></span><span class="cd"></span></button>
+    <button id="abBolt" class="ab-btn ab-bolt" title="صاعقة سلسلة"><span class="ab-icon"></span><span class="cd"></span></button>
   </div>
 
   <div id="touchControls" class="hidden">
-    <div id="stickZone" data-hud-key="stickZone"><div id="stickKnob"></div></div>
+    <div id="stickZone"><div id="stickKnob"></div></div>
     <div id="actionPad">
-      <button id="btnDashParry" class="pad-btn parry" type="button" data-hud-key="btnDashParry">صد/اندفاع</button>
-      <button id="btnAtk" class="pad-btn atk" type="button" data-hud-key="btnAtk">هجوم</button>
-      <button id="btnJump" class="pad-btn jump" type="button" data-hud-key="btnJump">▲ قفز</button>
-    </div>
-  </div>
-
-  <div id="hudEditorBar" class="hidden">
-    <div class="editor-title" id="hudEditorTitle">تخصيص التحكم: اسحب الزر أو غيّر حجمه</div>
-    <div class="editor-controls">
-      <select id="selHudTarget">
-        <option value="stickZone">عصا الحركة</option>
-        <option value="btnAtk">زر الهجوم</option>
-        <option value="btnJump">زر القفز</option>
-        <option value="btnDashParry">زر الصد / الاندفاع</option>
-        <option value="abBomb">قدرة القنبلة</option>
-        <option value="abShield">قدرة الدرع</option>
-        <option value="abSlow">قدرة الإبطاء</option>
-        <option value="abBolt">قدرة الصاعقة</option>
-      </select>
-      <label class="scale-wrap">
-        <span>الحجم</span>
-        <input id="rngHudScale" type="range" min="70" max="145" value="100" />
-      </label>
-      <button id="btnHudReset" class="danger" type="button">افتراضي</button>
-      <button id="btnHudSave" class="primary" type="button">حفظ وخروج ✓</button>
+      <button id="btnDashParry" class="pad-btn parry">صد/اندفاع</button>
+      <button id="btnAtk" class="pad-btn atk">هجوم</button>
+      <button id="btnJump" class="pad-btn">▲ قفز</button>
     </div>
   </div>
 
   <section id="screenOnboarding" class="overlay">
     <div class="lobby-card">
-      <div class="tag">NEBULA VANGUARD</div>
+      <div class="tag">NEBULA VANGUARD • IDENTITY & LORE</div>
       <h2 id="obTitle">تأسيس هوية الطليعة</h2>
-      <p class="lead" id="obLead">حدد اسمك وعمرك ولغتك للدخول إلى اللوبي وبدء رحلتك.</p>
+      <p class="lead" id="obLead">حدد اسمك، عمرك، ولغتك لتتشكل عليها حوارات المدرب، الغدر، القصص السرية، ومسار المدار.</p>
       <div class="settings-box">
         <label>
           <span id="lblObName">الاسم</span>
-          <input id="inpPlayerName" type="text" maxlength="20" placeholder="اكتب اسمك..." />
+          <input id="inpPlayerName" type="text" maxlength="20" placeholder="مثلاً: علي / نورس" />
         </label>
         <label>
           <span id="lblObAge">العمر</span>
@@ -115,7 +93,7 @@
         </label>
       </div>
       <div class="btn-row">
-        <button id="btnConfirmIdentity" class="primary" type="button">تأكيد والدخول للوبي ←</button>
+        <button id="btnConfirmIdentity" class="primary">تأكيد الهوية والدخول ←</button>
       </div>
     </div>
   </section>
@@ -127,15 +105,15 @@
       <p class="lead" id="mentorBanner"></p>
       <div class="wallet">🪙 <span id="menuCoins">0</span> • 💎 <span id="menuGems">0</span> • ★ <span id="menuBest">0</span></div>
       <div class="btn-row main-actions">
-        <button id="btnStartPlay" class="primary" type="button">▶ أكمل المستوى الحالي</button>
-        <button id="btnOpenIslands" class="accent" type="button">مود الجزر والقصص</button>
+        <button id="btnStartPlay" class="primary">▶ أكمل المستوى الحالي</button>
+        <button id="btnOpenIslands" class="accent">مود الجزر والقصص</button>
       </div>
       <div class="btn-row sub-actions">
-        <button id="btnOpenShop" class="btn-shop" type="button">المتجر</button>
-        <button id="btnOpenChars" class="btn-chars" type="button">الجلود والطلائع</button>
-        <button id="btnOpenAchiev" class="btn-marks" type="button">العلامات والأرشيف</button>
-        <button id="btnOpenStats" class="btn-stats" type="button">الإحصائيات</button>
-        <button id="btnOpenSettings" class="btn-cfg" type="button">الإعدادات والتحكم</button>
+        <button id="btnOpenShop">المتجر</button>
+        <button id="btnOpenChars">الجلود والطلائع</button>
+        <button id="btnOpenAchiev">العلامات والأرشيف</button>
+        <button id="btnOpenStats">الإحصائيات</button>
+        <button id="btnOpenSettings">الإعدادات والهوية</button>
       </div>
     </div>
   </section>
@@ -146,25 +124,25 @@
     <div id="islandsGrid" class="cards"></div>
     <div id="storiesGrid" class="cards"></div>
     <div id="levelsGrid" class="cards"></div>
-    <button class="back-btn" type="button" data-back="screenMenu">← رجوع</button>
+    <button class="back-btn" data-back="screenMenu">← رجوع</button>
   </section>
 
   <section id="screenShop" class="overlay hidden">
     <h2 id="titleShop">متجر الطليعة</h2>
     <div class="wallet">🪙 <span id="shopCoins">0</span> • 💎 <span id="shopGems">0</span></div>
     <div class="tabs">
-      <button class="tab active" type="button" data-shop="upgrades">ترقيات</button>
-      <button class="tab" type="button" data-shop="weapons">أسلحة</button>
-      <button class="tab" type="button" data-shop="abilities">قدرات</button>
+      <button class="tab active" data-shop="upgrades">ترقيات</button>
+      <button class="tab" data-shop="weapons">أسلحة</button>
+      <button class="tab" data-shop="abilities">قدرات</button>
     </div>
     <div id="shopGrid" class="cards"></div>
-    <button class="back-btn" type="button" data-back="screenMenu">← رجوع</button>
+    <button class="back-btn" data-back="screenMenu">← رجوع</button>
   </section>
 
   <section id="screenChars" class="overlay hidden">
     <h2 id="titleChars">الجلود وفئات الطليعة</h2>
     <div id="charsGrid" class="cards"></div>
-    <button class="back-btn" type="button" data-back="screenMenu">← رجوع</button>
+    <button class="back-btn" data-back="screenMenu">← رجوع</button>
   </section>
 
   <section id="screenAchiev" class="overlay hidden">
@@ -172,17 +150,17 @@
     <div id="marksBar" class="marks-row"></div>
     <div id="codexBox" class="list-box"></div>
     <div id="achievGrid" class="cards"></div>
-    <button class="back-btn" type="button" data-back="screenMenu">← رجوع</button>
+    <button class="back-btn" data-back="screenMenu">← رجوع</button>
   </section>
 
   <section id="screenStats" class="overlay hidden">
     <h2 id="titleStats">الإحصائيات والسجل</h2>
     <div id="statsBox" class="list-box"></div>
-    <button class="back-btn" type="button" data-back="screenMenu">← رجوع</button>
+    <button class="back-btn" data-back="screenMenu">← رجوع</button>
   </section>
 
   <section id="screenSettings" class="overlay hidden">
-    <h2 id="titleSettings">الإعدادات والتحكم والهوية</h2>
+    <h2 id="titleSettings">الإعدادات والهوية والبيانات</h2>
     <div class="settings-box">
       <label>
         <span id="lblLang">اللغة</span>
@@ -198,46 +176,45 @@
       <label><span id="lblSfx">المؤثرات</span> <input id="rngSfx" type="range" min="0" max="100" /></label>
       <label><span id="lblVibe">الاهتزاز</span> <input id="rngVibe" type="range" min="0" max="100" /></label>
       <div class="btn-row">
-        <button id="btnOpenHudEditor" class="accent" type="button">تخصيص أزرار التحكم</button>
-        <button id="btnEditIdentity" class="btn-cfg" type="button">تعديل الاسم والعمر</button>
-        <button id="btnExportSave" class="btn-stats" type="button">تصدير الحفظ</button>
-        <button id="btnImportSave" class="btn-marks" type="button">استيراد الحفظ</button>
-        <button id="btnResetSave" class="danger" type="button">تصفير</button>
+        <button id="btnEditIdentity">تعديل الاسم والعمر</button>
+        <button id="btnExportSave">تصدير الحفظ</button>
+        <button id="btnImportSave">استيراد الحفظ</button>
+        <button id="btnResetSave" class="danger">تصفير</button>
       </div>
     </div>
-    <button class="back-btn" type="button" data-back="screenMenu">← رجوع</button>
+    <button class="back-btn" data-back="screenMenu">← رجوع</button>
   </section>
 
   <section id="screenDialogue" class="overlay hidden">
     <div class="dialogue-card">
-      <div class="tag" id="dlgBadge">حوار</div>
+      <div class="tag" id="dlgBadge">حوار • LORE</div>
       <h2 id="dlgSpeaker">المدرب</h2>
       <p class="lead dialogue-text" id="dlgText"></p>
       <div id="dlgChoices" class="choices-col"></div>
       <div class="btn-row">
-        <button id="btnDlgContinue" class="primary" type="button">متابعة ←</button>
+        <button id="btnDlgContinue" class="primary">متابعة / تخطي ←</button>
       </div>
     </div>
   </section>
 
   <section id="screenLevelup" class="overlay hidden">
     <h2 id="titleLevelup">ترقية فورية</h2>
-    <p class="lead" id="leadLevelup">اختر ميزة أو تآزراً لهذه الجولة</p>
+    <p class="lead" id="leadLevelup">اختر ميزة أو تآزراً إضافياً لهذه الجولة</p>
     <div id="levelupGrid" class="cards"></div>
   </section>
 
   <section id="screenPause" class="overlay hidden">
     <h2 id="titlePause">إيقاف مؤقت</h2>
     <div class="btn-row">
-      <button id="btnResume" class="primary" type="button">استئناف</button>
-      <button id="btnRestartPause" class="btn-stats" type="button">إعادة المستوى الحالي</button>
-      <button id="btnExitToMenu" class="danger" type="button">القائمة الرئيسية</button>
+      <button id="btnResume" class="primary">استئناف</button>
+      <button id="btnRestartPause">إعادة المستوى الحالي</button>
+      <button id="btnExitToMenu" class="danger">القائمة الرئيسية</button>
     </div>
   </section>
 
   <section id="screenOver" class="overlay hidden">
     <h2 class="danger-title" id="titleOver">سقطت الطليعة</h2>
-    <p class="lead" id="overMentorLine"></p>
+    <p class="lead" id="overMentorLine">جولة عدّت ودرس انحفظ — مستوى تقدمك محفوظ وما ترجع من أول جولة!</p>
     <div class="summary">
       <div class="stat-item"><span id="lblOvScore">النتيجة</span><strong id="ovScore">0</strong></div>
       <div class="stat-item"><span id="lblOvWave">المستوى / الجولة</span><strong id="ovWave">1</strong></div>
@@ -245,9 +222,9 @@
       <div class="stat-item"><span id="lblOvGain">المكتسبات</span><strong id="ovGain">0</strong></div>
     </div>
     <div class="btn-row">
-      <button id="btnRetryGame" class="primary" type="button">إعادة المستوى الحالي</button>
-      <button id="btnOverIslands" class="accent" type="button">الجزر والمستويات</button>
-      <button id="btnOverMenu" class="btn-cfg" type="button">الرئيسية</button>
+      <button id="btnRetryGame" class="primary">إعادة المستوى الحالي</button>
+      <button id="btnOverIslands" class="accent">الجزر والمستويات</button>
+      <button id="btnOverMenu">الرئيسية</button>
     </div>
   </section>
 </div>
