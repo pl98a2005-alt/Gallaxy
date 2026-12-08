@@ -13,26 +13,26 @@
   <div id="hud" class="hidden">
     <div class="hud-group vitals-box">
       <div class="stat-row hp-row">
-        <span class="stat-label" id="lblHp">❤ دم</span>
+        <span class="stat-label">❤ دم</span>
         <span class="stat-num"><span id="hpVal">110</span>/<span id="maxHpVal">110</span></span>
       </div>
       <div class="bar hp-track"><div id="hpBar"></div></div>
 
       <div class="stat-row en-row">
-        <span class="stat-label" id="lblEn">⚡ طاقة</span>
+        <span class="stat-label">⚡ طاقة</span>
         <span class="stat-num"><span id="energyVal">100</span>%</span>
       </div>
       <div class="bar en-track"><div id="energyBar"></div></div>
 
       <div class="stat-row lv-row">
-        <span class="lv-badge"><span id="lblLv">مستوى</span> <strong id="lvVal">1</strong></span>
+        <span class="lv-badge">مستوى <strong id="lvVal">1</strong></span>
         <div class="bar xp-track"><div id="xpBar"></div></div>
       </div>
     </div>
 
     <div class="hud-group wave-box">
       <div class="wave-title"><span id="waveTag">موجة</span> <span id="waveVal">1</span></div>
-      <div class="combo-pill"><span id="lblCombo">كومبو</span> <span id="comboVal">x1</span></div>
+      <div class="combo-pill">كومبو <span id="comboVal">x1</span></div>
     </div>
 
     <div class="hud-group score-box">
@@ -84,7 +84,7 @@
   </section>
 
   <section id="screenIslands" class="overlay hidden">
-    <h2 id="titleIslands">مود الجزر • القصص والمستويات</h2>
+    <h2>مود الجزر • القصص والمستويات</h2>
     <p class="lead" id="islandMentorNote">اختر الجزيرة، ثم القصة (3 قصص بكل جزيرة)، ثم المستوى (9 مستويات للمبتدئ: 3×3).</p>
     <div id="islandsGrid" class="cards"></div>
     <div id="storiesGrid" class="cards"></div>
@@ -93,7 +93,7 @@
   </section>
 
   <section id="screenShop" class="overlay hidden">
-    <h2 id="titleShop">متجر الطليعة</h2>
+    <h2>متجر الطليعة</h2>
     <div class="wallet">🪙 <span id="shopCoins">0</span> • 💎 <span id="shopGems">0</span></div>
     <div class="tabs">
       <button class="tab active" data-shop="upgrades">ترقيات</button>
@@ -105,39 +105,29 @@
   </section>
 
   <section id="screenChars" class="overlay hidden">
-    <h2 id="titleChars">اختر فئة الطليعة</h2>
+    <h2>اختر فئة الطليعة</h2>
     <div id="charsGrid" class="cards"></div>
     <button class="back-btn" data-back="screenMenu">← رجوع</button>
   </section>
 
   <section id="screenAchiev" class="overlay hidden">
-    <h2 id="titleAchiev">الإنجازات</h2>
+    <h2>الإنجازات</h2>
     <div id="achievGrid" class="cards"></div>
     <button class="back-btn" data-back="screenMenu">← رجوع</button>
   </section>
 
   <section id="screenStats" class="overlay hidden">
-    <h2 id="titleStats">الإحصائيات</h2>
+    <h2>الإحصائيات</h2>
     <div id="statsBox" class="list-box"></div>
     <button class="back-btn" data-back="screenMenu">← رجوع</button>
   </section>
 
   <section id="screenSettings" class="overlay hidden">
-    <h2 id="titleSettings">الإعدادات والبيانات</h2>
+    <h2>الإعدادات والبيانات</h2>
     <div class="settings-box">
-      <label>
-        <span id="lblLang">اللغة</span>
-        <select id="selLang">
-          <option value="SOUTH_IRAQI">عراقية جنوبية بحتة</option>
-          <option value="MIX_ALL">مزيج (جنوبية + فصحى + خليجي + EN)</option>
-          <option value="MSA">عربية فصحى</option>
-          <option value="GULF">عربية خليجية</option>
-          <option value="EN">English</option>
-        </select>
-      </label>
-      <label><span id="lblMusic">الموسيقى</span> <input id="rngMusic" type="range" min="0" max="100" /></label>
-      <label><span id="lblSfx">المؤثرات</span> <input id="rngSfx" type="range" min="0" max="100" /></label>
-      <label><span id="lblVibe">الاهتزاز</span> <input id="rngVibe" type="range" min="0" max="100" /></label>
+      <label>الموسيقى <input id="rngMusic" type="range" min="0" max="100" /></label>
+      <label>المؤثرات <input id="rngSfx" type="range" min="0" max="100" /></label>
+      <label>الاهتزاز <input id="rngVibe" type="range" min="0" max="100" /></label>
       <div class="btn-row">
         <button id="btnExportSave">تصدير الحفظ</button>
         <button id="btnImportSave">استيراد الحفظ</button>
@@ -147,25 +137,14 @@
     <button class="back-btn" data-back="screenMenu">← رجوع</button>
   </section>
 
-  <section id="screenDialogue" class="overlay hidden">
-    <div class="dialogue-card">
-      <div class="tag" id="dlgBadge">فاصل / حوار • LORE</div>
-      <h2 id="dlgSpeaker">المدرب</h2>
-      <p class="lead dialogue-text" id="dlgText"></p>
-      <div class="btn-row">
-        <button id="btnDlgContinue" class="primary">متابعة / تخطي ←</button>
-      </div>
-    </div>
-  </section>
-
   <section id="screenLevelup" class="overlay hidden">
-    <h2 id="titleLevelup">ترقية فورية</h2>
-    <p class="lead" id="leadLevelup">اختر ميزة أو تآزراً إضافياً لهذه الجولة</p>
+    <h2>ترقية فورية</h2>
+    <p class="lead">اختر ميزة أو تآزراً إضافياً لهذه الجولة</p>
     <div id="levelupGrid" class="cards"></div>
   </section>
 
   <section id="screenPause" class="overlay hidden">
-    <h2 id="titlePause">إيقاف مؤقت</h2>
+    <h2>إيقاف مؤقت</h2>
     <div class="btn-row">
       <button id="btnResume" class="primary">استئناف</button>
       <button id="btnRestartPause">إعادة المستوى الحالي</button>
@@ -174,13 +153,13 @@
   </section>
 
   <section id="screenOver" class="overlay hidden">
-    <h2 class="danger-title" id="titleOver">سقطت الطليعة</h2>
+    <h2 class="danger-title">سقطت الطليعة</h2>
     <p class="lead" id="overMentorLine">جولة عدّت ودرس انحفظ — مستوى تقدمك محفوظ وما ترجع من أول جولة!</p>
     <div class="summary">
-      <div class="stat-item"><span id="lblOvScore">النتيجة</span><strong id="ovScore">0</strong></div>
-      <div class="stat-item"><span id="lblOvWave">المستوى / الجولة</span><strong id="ovWave">1</strong></div>
-      <div class="stat-item"><span id="lblOvKills">القتلات</span><strong id="ovKills">0</strong></div>
-      <div class="stat-item"><span id="lblOvGain">المكتسبات</span><strong id="ovGain">0</strong></div>
+      <div class="stat-item"><span>النتيجة</span><strong id="ovScore">0</strong></div>
+      <div class="stat-item"><span>المستوى / الجولة</span><strong id="ovWave">1</strong></div>
+      <div class="stat-item"><span>القتلات</span><strong id="ovKills">0</strong></div>
+      <div class="stat-item"><span>المكتسبات</span><strong id="ovGain">0</strong></div>
     </div>
     <div class="btn-row">
       <button id="btnRetryGame" class="primary">إعادة المستوى الحالي</button>
