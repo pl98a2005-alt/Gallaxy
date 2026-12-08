@@ -89,12 +89,20 @@ jobs:
             exit 1
           fi
 
-          APK_PATH=$(find . -maxdepth 5 -name "*.apk" | head -n 1)
+          EXPECTED_APK="platforms/android/app/build/outputs/apk/debug/app-debug.apk"
+          if [ -f "$EXPECTED_APK" ]; then
+            APK_PATH="$EXPECTED_APK"
+          else
+            APK_PATH=$(find . -maxdepth 8 -name "*.apk" | head -n 1 || true)
+          fi
+
           if [ -z "${APK_PATH:-}" ] || [ ! -f "$APK_PATH" ]; then
             echo "❌ لم يتم العثور على ملف APK لرفعه."
+            ls -la platforms/android/app/build/outputs/apk/debug/ 2>/dev/null || true
             exit 1
           fi
 
+          echo "📦 رفع الملف: $APK_PATH"
           curl -sS --fail-with-body -X POST \
             -H "Authorization: Bearer ${GH_TOKEN}" \
             -H "Content-Type: application/vnd.android.package-archive" \
