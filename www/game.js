@@ -14,7 +14,7 @@ function toast(msg) {
   t.textContent = msg;
   t.classList.add('show');
   clearTimeout(toast._tm);
-  toast._tm = setTimeout(() => t.classList.remove('show'), 1600);
+  toast._tm = setTimeout(() => t.classList.remove('show'), 1700);
 }
 
 function hideToast() {
@@ -23,12 +23,52 @@ function hideToast() {
   clearTimeout(toast._tm);
 }
 
+// ===== 10 ISLANDS (100 LEVELS) =====
+const ISLANDS = [
+  { id: 1, name: 'الفجر السديمي', gateStars: 20, bgTop: '#040614', bgMid: '#0c1432', accent: '#38f8ff', platTop: '#38f8ff', platBody: '#132145', bossName: 'حارس المدار', bossColor: '#f43f5e', mentorTip: 'اضغط (صد/اندفاع) عند وميض الخطر، واستغل فترة استشفاء العدو بعد هجومه!', mentorLine: 'أهلاً بك يا طليعة النبض! سأحمي ظهرك وأريك توقيت الصد والاندفاع قبل أن نعيد التوازن للسديم.', story: 'استيقظت طليعة النبض في أطراف السديم بعد اضطراب المدارات. يرافقك المرشد الدفاعي في أولى الخطوات لاختبار رد فعلك قبل مواجهة حارس المدار.' },
+  { id: 2, name: 'الجمر البركاني', gateStars: 22, bgTop: '#160508', bgMid: '#3b0d14', accent: '#fb923c', platTop: '#fb923c', platBody: '#2b1216', bossName: 'سيد الصهارة', bossColor: '#ff4d2a', mentorTip: 'القفز المزدوج والاندفاع يبعدانك عن الاندفاعات النارية المباشرة.', mentorLine: 'الحرارة هنا مرتفعة؛ تحرّك بين المنصات ولا تبقَ في خط الاندفاع المباشر.', story: 'بعد تهدئة الفجر السديمي قادت آثار الطاقة نحو قلب بركاني مشتعل، حيث يتطلب التمركز والاندفاع دقة أعلى قبل لقاء سيد الصهارة.' },
+  { id: 3, name: 'الصقيع الكريستالي', gateStars: 24, bgTop: '#051124', bgMid: '#0e294b', accent: '#7dd3fc', platTop: '#bae6fd', platBody: '#133156', bossName: 'عملاق البلور', bossColor: '#38bdf8', mentorTip: 'راقب مسار المقذوفات الجليدية وارتدّها نحو مطلقيها بصد متقن.', mentorLine: 'البلورات تعكس طاقة قاسية؛ اقرأ الزاوية جيداً واستعد للارتداد.', story: 'خلف حزام الجمر تمتد جزر متجمدة تحفظ بلورات طاقة قديمة تحرسها وحدات بعيدة المدى يقودها عملاق البلور.' },
+  { id: 4, name: 'العاصفة الرعدية', gateStars: 25, bgTop: '#0c0724', bgMid: '#21134d', accent: '#fde047', platTop: '#fde047', platBody: '#1d163d', bossName: 'ملك الصواعق', bossColor: '#facc15', mentorTip: 'استخدم الصواعق والاندفاع السريع لقطع هجمات العاصفة المتتابعة.', mentorLine: 'العاصفة هنا سريعة؛ ابقَ في حركة مستمرة ولا تتأخر في الهجوم المرتد.', story: 'تشتد المقاومة في العاصفة الرعدية؛ هجمات أسرع وومضات متلاحقة تسبق المواجهة مع ملك الصواعق.' },
+  { id: 5, name: 'الظلال المعمارية', gateStars: 26, bgTop: '#090617', bgMid: '#1d1138', accent: '#c084fc', platTop: '#c084fc', platBody: '#19112e', bossName: 'شبح الظل', bossColor: '#a855f7', mentorTip: 'القتال من المنصات العلوية يمنحك رؤية أفضل ويفاجئ المهاجمين.', mentorLine: 'الظلال تخفي المناورات؛ اصعد للمنصات واستغل ارتفاعك بذكاء.', story: 'في أطلال معمارية قديمة تغمرها الظلال تتربص هجمات مباغتة تقودها إرادة شبح الظل.' },
+  { id: 6, name: 'الرمال الذهبية', gateStars: 27, bgTop: '#191004', bgMid: '#3d270a', accent: '#fbbf24', platTop: '#fbbf24', platBody: '#2e1f0c', bossName: 'حامي الكثبان', bossColor: '#f59e0b', mentorTip: 'حافظ على استمرارية الكومبو وفعّل قدراتك عند تجمع الأعداء.', mentorLine: 'الأعداد هنا تتزايد؛ اجمع الكومبو ووزّع قدراتك في اللحظة المناسبة.', story: 'عواصف ذهبية كثيفة تلف ساحة الرمال؛ كثافة المهاجمين تختبر قدرتك على السيطرة قبل تحدي حامي الكثبان.' },
+  { id: 7, name: 'النواة المغناطيسية', gateStars: 28, bgTop: '#041226', bgMid: '#0b2a54', accent: '#22d3ee', platTop: '#22d3ee', platBody: '#102847', bossName: 'قلب النواة', bossColor: '#06b6d4', mentorTip: 'كل ضربة محسوبة في نافذة الاستشفاء تعوّض عن الاندفاع العشوائي.', mentorLine: 'المجال المغناطيسي مشحون؛ اضرب بدقة عندما يهدأ العدو بعد هجومه.', story: 'اقتربت الرحلة من مراكز الطاقة النابضة حيث تختبر النواة المغناطيسية اتزانك قبل مواجهة قلب النواة.' },
+  { id: 8, name: 'الشفق القرمزي', gateStars: 28, bgTop: '#1a040e', bgMid: '#420b23', accent: '#fb7185', platTop: '#fb7185', platBody: '#2e0b1b', bossName: 'نصل الشفق', bossColor: '#f43f5e', mentorTip: 'تجنّب التسرع؛ الصد المتقن في الشفق القرمزي يحسم الاشتباك.', mentorLine: 'الأفق قرمزي والهجمات حادة؛ توقيت الصد هنا يصنع الفارق.', story: 'يشتعل الأفق بلون الشفق القرمزي مع اقترابك من ذروة التحدي، حيث يختبر نصل الشفق سرعة استجابتك.' },
+  { id: 9, name: 'الفراغ الكوني', gateStars: 29, bgTop: '#050412', bgMid: '#150d36', accent: '#e879f9', platTop: '#e879f9', platBody: '#161030', bossName: 'سيد الفراغ', bossColor: '#d946ef', mentorTip: 'ادمج القفز والاندفاع والقدرات معاً لتجاوز موجات الفراغ المتسارعة.', mentorLine: 'في الفراغ الكوني لا مجال للتردد؛ كل حركة محسوبة تقرّبنا من الحقيقة.', story: 'جزر معلّقة في فراغ سحيق تقترب بك من كشف مصدر الخلل خلف سيد الفراغ.' },
+  { id: 10, name: 'القمة السيادية', gateStars: 30, bgTop: '#140f04', bgMid: '#332409', accent: '#fde047', platTop: '#fde047', platBody: '#261d0b', bossName: 'إمبراطور السديم', bossColor: '#facc15', mentorTip: 'أظهر كل ما أتقنته في رحلتك؛ الصد، الاندفاع، التمركز، والقدرات!', mentorLine: 'هذه هي القمة السيادية؛ قاتل بقلب واحد لنعيد النور الكامل إلى المدار!', story: 'وصلت إلى القمة السيادية حيث تتجمع أقصى التحديات في مواجهة إمبراطور السديم لحسم مصير المدار.' }
+];
+
+function getIslandByLevel(lv) {
+  const idx = clamp(Math.floor((lv - 1) / 10), 0, ISLANDS.length - 1);
+  return ISLANDS[idx];
+}
+
+function getIslandStars(islId) {
+  const startLv = (islId - 1) * 10 + 1;
+  let sum = 0;
+  for (let i = 0; i < 9; i++) {
+    sum += (Save.data.levelStars[startLv + i] || 0);
+  }
+  return sum;
+}
+
+function isLevelUnlocked(lv) {
+  if (lv <= 1) return true;
+  if (lv - 1 > Save.data.unlockedLevel) return false;
+  if (lv % 10 === 0) {
+    const isl = getIslandByLevel(lv);
+    return getIslandStars(isl.id) >= isl.gateStars;
+  }
+  return true;
+}
+
 // ===== CUSTOM VECTOR ARTWORKS (SVG) =====
 function artSvg(kind) {
   const map = {
     blaster: `<svg viewBox="0 0 64 44"><rect x="10" y="18" width="26" height="10" rx="3" fill="#334155" stroke="#38f8ff" stroke-width="1.5"/><rect x="34" y="20" width="16" height="6" rx="2" fill="#0ea5e9"/><path d="M16 28 L12 38 L20 38 L23 28 Z" fill="#1e293b" stroke="#38f8ff" stroke-width="1.2"/><circle cx="42" cy="23" r="3" fill="#a5f3fc"/></svg>`,
     shotgun: `<svg viewBox="0 0 64 44"><rect x="8" y="16" width="28" height="12" rx="3" fill="#475569" stroke="#f59e0b" stroke-width="1.5"/><rect x="35" y="15" width="17" height="4" rx="1.5" fill="#fbbf24"/><rect x="35" y="21" width="19" height="4" rx="1.5" fill="#f97316"/><rect x="35" y="27" width="17" height="4" rx="1.5" fill="#fbbf24"/><path d="M14 28 L10 38 L19 38 L22 28 Z" fill="#1e293b"/></svg>`,
     laser: `<svg viewBox="0 0 64 44"><rect x="8" y="17" width="25" height="10" rx="3" fill="#1e293b" stroke="#fb7185" stroke-width="1.6"/><rect x="32" y="19" width="12" height="6" rx="2" fill="#e11d48"/><line x1="44" y1="22" x2="60" y2="22" stroke="#fb7185" stroke-width="3.5" stroke-linecap="round"/><line x1="44" y1="22" x2="60" y2="22" stroke="#fff1f2" stroke-width="1.4" stroke-linecap="round"/></svg>`,
+    meteor: `<svg viewBox="0 0 64 44"><path d="M10 22 Q28 10 48 16 Q36 28 16 30 Z" fill="#fb923c" stroke="#fde047" stroke-width="1.5"/><circle cx="46" cy="18" r="7" fill="#f97316" stroke="#fff7ed" stroke-width="1.5"/><line x1="8" y1="16" x2="22" y2="18" stroke="#fde047" stroke-width="2" stroke-linecap="round"/></svg>`,
+    volt: `<svg viewBox="0 0 64 44"><rect x="9" y="17" width="24" height="10" rx="3" fill="#1e1b4b" stroke="#fde047" stroke-width="1.6"/><polygon points="36,12 45,20 38,22 48,32 32,24 39,21" fill="#fde047"/></svg>`,
     bomb: `<svg viewBox="0 0 64 44"><circle cx="30" cy="25" r="11" fill="#1e293b" stroke="#fbbf24" stroke-width="2.2"/><path d="M38 16 L45 9" stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round"/><circle cx="48" cy="7" r="4.5" fill="#fb7185"/><circle cx="27" cy="22" r="3" fill="#fde047"/></svg>`,
     shield: `<svg viewBox="0 0 64 44"><path d="M32 7 L48 13 V24 C48 32 40 37 32 40 C24 37 16 32 16 24 V13 Z" fill="rgba(56,248,255,0.24)" stroke="#38f8ff" stroke-width="2.2"/><path d="M32 13 L42 17 V24 C42 29 37 33 32 35" fill="none" stroke="#a5f3fc" stroke-width="1.6"/></svg>`,
     slow: `<svg viewBox="0 0 64 44"><circle cx="32" cy="24" r="13" fill="#1e1038" stroke="#c084fc" stroke-width="2.2"/><path d="M32 16 V24 L38 28" fill="none" stroke="#e879f9" stroke-width="2.2" stroke-linecap="round"/><rect x="28" y="6" width="8" height="3" rx="1" fill="#c084fc"/></svg>`,
@@ -46,6 +86,43 @@ function artSvg(kind) {
     heal: `<svg viewBox="0 0 64 44"><rect x="14" y="10" width="36" height="24" rx="6" fill="#064e3b" stroke="#4ade80" stroke-width="2"/><rect x="29" y="15" width="6" height="14" rx="1.5" fill="#4ade80"/><rect x="25" y="19" width="14" height="6" rx="1.5" fill="#4ade80"/></svg>`
   };
   return map[kind] || artSvg('vanguard');
+}
+
+function buildStorySceneSvg(isl) {
+  return `<svg viewBox="0 0 520 132">
+    <defs>
+      <linearGradient id="scBg" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="${isl.bgTop}"/>
+        <stop offset="100%" stop-color="${isl.bgMid}"/>
+      </linearGradient>
+    </defs>
+    <rect width="520" height="132" fill="url(#scBg)"/>
+    <circle cx="95" cy="36" r="22" fill="${isl.accent}" opacity="0.22"/>
+    <circle cx="420" cy="42" r="28" fill="${isl.bossColor}" opacity="0.2"/>
+    <rect x="0" y="96" width="520" height="36" fill="${isl.platBody}"/>
+    <line x1="0" y1="96" x2="520" y2="96" stroke="${isl.platTop}" stroke-width="2.5"/>
+    <!-- Mentor with shield -->
+    <g transform="translate(155,74)">
+      <line x1="-4" y1="6" x2="-7" y2="22" stroke="#94a3b8" stroke-width="4"/>
+      <line x1="4" y1="6" x2="7" y2="22" stroke="#cbd5e1" stroke-width="4"/>
+      <rect x="-8" y="-10" width="16" height="17" rx="4" fill="#14532d" stroke="#4ade80" stroke-width="2"/>
+      <circle cx="0" cy="-16" r="6.5" fill="#bbf7d0" stroke="#4ade80" stroke-width="1.5"/>
+      <path d="M15 -14 L25 -10 V4 C25 11 15 15 15 15 Z" fill="rgba(74,222,128,0.28)" stroke="#4ade80" stroke-width="2"/>
+    </g>
+    <!-- Vanguard hero -->
+    <g transform="translate(230,74)">
+      <line x1="-4" y1="6" x2="-8" y2="22" stroke="#94a3b8" stroke-width="4"/>
+      <line x1="4" y1="6" x2="8" y2="22" stroke="#e2e8f0" stroke-width="4"/>
+      <rect x="-9" y="-10" width="18" height="17" rx="4" fill="#0f172a" stroke="${isl.accent}" stroke-width="2"/>
+      <circle cx="0" cy="-16" r="7" fill="#e0f2fe" stroke="${isl.accent}" stroke-width="1.5"/>
+      <line x1="10" y1="-3" x2="26" y2="-3" stroke="${isl.accent}" stroke-width="3.5" stroke-linecap="round"/>
+    </g>
+    <!-- Distant island boss silhouette -->
+    <g transform="translate(390,68)">
+      <polygon points="0,-24 22,6 12,28 -12,28 -22,6" fill="#1e1024" stroke="${isl.bossColor}" stroke-width="2.2"/>
+      <circle cx="0" cy="-4" r="5" fill="${isl.bossColor}"/>
+    </g>
+  </svg>`;
 }
 
 function hydrateAbilityIcons() {
@@ -66,6 +143,8 @@ const DEFAULT_SAVE = {
   totalKills: 0,
   totalParries: 0,
   totalGames: 0,
+  unlockedLevel: 1,
+  levelStars: {},
   char: 'vanguard',
   weapon: 'blaster',
   ownedWeapons: ['blaster'],
@@ -79,12 +158,13 @@ const Save = {
   data: structuredClone ? structuredClone(DEFAULT_SAVE) : JSON.parse(JSON.stringify(DEFAULT_SAVE)),
   load() {
     try {
-      const raw = localStorage.getItem('nebula_vanguard_save_v1');
+      const raw = localStorage.getItem('nebula_vanguard_save_v2');
       if (raw) {
         const parsed = JSON.parse(raw);
         this.data = {
           ...DEFAULT_SAVE,
           ...parsed,
+          levelStars: { ...(parsed.levelStars || {}) },
           upgrades: { ...DEFAULT_SAVE.upgrades, ...(parsed.upgrades || {}) },
           achievements: { ...(parsed.achievements || {}) },
           settings: { ...DEFAULT_SAVE.settings, ...(parsed.settings || {}) }
@@ -93,10 +173,10 @@ const Save = {
     } catch (_) {}
   },
   save() {
-    try { localStorage.setItem('nebula_vanguard_save_v1', JSON.stringify(this.data)); } catch (_) {}
+    try { localStorage.setItem('nebula_vanguard_save_v2', JSON.stringify(this.data)); } catch (_) {}
   },
   reset() {
-    localStorage.removeItem('nebula_vanguard_save_v1');
+    localStorage.removeItem('nebula_vanguard_save_v2');
     location.reload();
   }
 };
@@ -142,6 +222,13 @@ const Sound = {
     this.play(1560, 0.12, 'sawtooth', 0.14, 340, 'sfx', 3200);
     this.play(780, 0.1, 'sine', 0.1, 190, 'sfx', 1800);
   },
+  meteor() {
+    this.play(310, 0.16, 'sawtooth', 0.15, 95, 'sfx', 1500);
+    this.play(620, 0.1, 'triangle', 0.1, 220, 'sfx', 2400);
+  },
+  volt() {
+    this.play(1740, 0.07, 'square', 0.11, 520, 'sfx', 3500);
+  },
   parry() {
     this.play(1046, 0.14, 'sine', 0.2, 1568, 'sfx', 3600);
     this.play(1568, 0.16, 'triangle', 0.14, 2093, 'sfx', 3800);
@@ -161,18 +248,26 @@ const Sound = {
   },
   startMusic() {
     this.stopMusic();
-    const lead = [293.66, 349.23, 440.00, 523.25, 440.00, 392.00, 349.23, 329.63];
+    const isl = getIslandByLevel(State.levelStage || 1);
+    const scales = [
+      [293.66, 349.23, 440.00, 523.25, 440.00, 392.00, 349.23, 329.63],
+      [220.00, 261.63, 329.63, 392.00, 440.00, 392.00, 329.63, 293.66],
+      [329.63, 392.00, 493.88, 587.33, 493.88, 440.00, 392.00, 329.63],
+      [246.94, 293.66, 369.99, 440.00, 493.88, 440.00, 369.99, 329.63]
+    ];
+    const lead = scales[(isl.id - 1) % scales.length];
     const bass = [73.42, 73.42, 87.31, 98.00];
+    const tempo = Math.max(210, 295 - isl.id * 7);
     this.musicTimer = setInterval(() => {
       if (!State.running || State.paused) return;
       const n = lead[this.step % lead.length];
-      this.play(n, 0.22, 'triangle', 0.075, null, 'music', 1500);
+      this.play(n, 0.21, isl.id % 2 === 0 ? 'sawtooth' : 'triangle', 0.07, null, 'music', 1450);
       if (this.step % 2 === 0) {
         const b = bass[(this.step / 2) % bass.length];
-        this.play(b, 0.38, 'sine', 0.11, null, 'music', 650);
+        this.play(b, 0.36, 'sine', 0.11, null, 'music', 640);
       }
       this.step++;
-    }, 290);
+    }, tempo);
   },
   stopMusic() {
     if (this.musicTimer) { clearInterval(this.musicTimer); this.musicTimer = null; }
@@ -182,14 +277,16 @@ const Sound = {
 // ===== CATALOGS =====
 const CHARS = [
   { id: 'vanguard', name: 'طليعة النبض', art: 'vanguard', color: '#22f6ff', accent: '#c084fc', hp: 110, spd: 340, dmg: 24, desc: 'متوازن مع صد مرن وسرعة ثابتة' },
-  { id: 'striker', name: 'صياد الشفق', art: 'striker', color: '#ff5cf4', accent: '#fde047', hp: 90, spd: 400, dmg: 28, desc: 'اندفاع خاطف وهجوم مرتفع' },
-  { id: 'warden', name: 'حارس المدار', art: 'warden', color: '#4ade80', accent: '#22f6ff', hp: 150, spd: 300, dmg: 22, desc: 'درع عالٍ وقدرة تحمل كبيرة' }
+  { id: 'striker', name: 'صياد الشفق', art: 'striker', color: '#ff5cf4', accent: '#fde047', hp: 95, spd: 405, dmg: 28, desc: 'اندفاع خاطف وهجوم مرتفع' },
+  { id: 'warden', name: 'حارس المدار', art: 'warden', color: '#4ade80', accent: '#22f6ff', hp: 155, spd: 305, dmg: 22, desc: 'درع عالٍ وقدرة تحمل كبيرة' }
 ];
 
 const WEAPONS = [
-  { id: 'blaster', name: 'نبض الفجر', art: 'blaster', price: 0, gems: 0, rate: 0.23, count: 1, spread: 0, speed: 700, desc: 'طلقة طاقة دقيقة وسريعة' },
-  { id: 'shotgun', name: 'مشتت النجوم', art: 'shotgun', price: 300, gems: 1, rate: 0.4, count: 3, spread: 0.16, speed: 640, desc: '3 طلقات متفرعة بمدى قريب ومتوسط' },
-  { id: 'laser', name: 'شعاع الفوتون', art: 'laser', price: 550, gems: 2, rate: 0.26, count: 1, spread: 0, speed: 940, desc: 'شعاع فوتوني خطي عالي الطاقة' }
+  { id: 'blaster', name: 'نبض الفجر', art: 'blaster', price: 0, gems: 0, rate: 0.22, count: 1, spread: 0, speed: 720, desc: 'طلقة طاقة دقيقة وسريعة' },
+  { id: 'shotgun', name: 'مشتت النجوم', art: 'shotgun', price: 280, gems: 1, rate: 0.38, count: 3, spread: 0.16, speed: 650, desc: '3 طلقات متفرعة بمدى قريب ومتوسط' },
+  { id: 'laser', name: 'شعاع الفوتون', art: 'laser', price: 520, gems: 2, rate: 0.25, count: 1, spread: 0, speed: 960, desc: 'شعاع فوتوني خطي عالي الطاقة' },
+  { id: 'meteor', name: 'قوس النيزك', art: 'meteor', price: 680, gems: 2, rate: 0.44, count: 1, spread: 0, speed: 610, desc: 'نيزك متوهج يضرب بقوة وينثر شرارات' },
+  { id: 'volt', name: 'موزّع الصواعق', art: 'volt', price: 760, gems: 3, rate: 0.2, count: 2, spread: 0.08, speed: 860, desc: 'شحنتان كهربائيتان سريعتان' }
 ];
 
 const ABILITY_META = [
@@ -200,25 +297,25 @@ const ABILITY_META = [
 ];
 
 const UPGRADES_META = [
-  { id: 'hp', name: 'درع الهيكل', art: 'hp', price: 150, max: 6, desc: '+20 صحة قصوى' },
-  { id: 'dmg', name: 'مضاعف النواة', art: 'dmg', price: 180, max: 6, desc: '+6 ضرر أساسي' },
-  { id: 'spd', name: 'محرك الدفع', art: 'spd', price: 160, max: 6, desc: '+25 سرعة حركة' },
-  { id: 'parry', name: 'مكثف الصد', art: 'parry', price: 200, max: 5, desc: '+25% ضرر ارتداد الصد' }
+  { id: 'hp', name: 'درع الهيكل', art: 'hp', price: 140, max: 6, desc: '+20 صحة قصوى' },
+  { id: 'dmg', name: 'مضاعف النواة', art: 'dmg', price: 170, max: 6, desc: '+6 ضرر أساسي' },
+  { id: 'spd', name: 'محرك الدفع', art: 'spd', price: 150, max: 6, desc: '+25 سرعة حركة' },
+  { id: 'parry', name: 'مكثف الصد', art: 'parry', price: 190, max: 5, desc: '+25% ضرر ارتداد الصد' }
 ];
 
 const ACHIEVEMENTS = [
   { id: 'k10', name: 'أول اشتباك', desc: 'اهزم 10 أعداء', fn: d => d.totalKills >= 10 },
   { id: 'k50', name: 'كاسح المدار', desc: 'اهزم 50 عدواً', fn: d => d.totalKills >= 50 },
   { id: 'p5', name: 'سيد الارتداد', desc: 'نفّذ 5 عمليات صد', fn: d => d.totalParries >= 5 },
-  { id: 'w5', name: 'صامد الموجات', desc: 'صل إلى الموجة 5', fn: d => d.bestWave >= 5 },
+  { id: 'l10', name: 'قاهر الجزر', desc: 'افتح المستوى 10 أو أعلى', fn: d => d.unlockedLevel >= 10 },
   { id: 's2000', name: 'نجم الطليعة', desc: 'اجمع 2000 نقطة', fn: d => d.bestScore >= 2000 }
 ];
 
 const DRAFT_CARDS = [
-  { name: 'شفرة واسعة', tag: 'هجومي', art: 'slash', desc: '+30% مدى هجوم قريب', apply: p => { p.slashRadius *= 1.3; } },
-  { name: 'طاقة متفجرة', tag: 'هجومي', art: 'fire', desc: '+25% ضرر أسلحة', apply: p => { p.dmgMult += 0.25; } },
-  { name: 'خفة مدار', tag: 'حركي', art: 'feather', desc: '+15% سرعة واندفاع أسرع', apply: p => { p.spd *= 1.15; p.dashCdMax = Math.max(0.45, p.dashCdMax * 0.8); } },
-  { name: 'ترميم فوري', tag: 'علاجي', art: 'heal', desc: 'استعادة 40 صحة + 15 طاقة', apply: p => { p.hp = Math.min(p.maxHp, p.hp + 40); p.energy = Math.min(100, p.energy + 15); } }
+  { name: 'شفرة واسعة', art: 'slash', desc: '+30% مدى هجوم قريب', apply: p => { p.slashRadius *= 1.3; } },
+  { name: 'طاقة متفجرة', art: 'fire', desc: '+25% ضرر أسلحة', apply: p => { p.dmgMult += 0.25; } },
+  { name: 'خفة مدار', art: 'feather', desc: '+15% سرعة واندفاع أسرع', apply: p => { p.spd *= 1.15; p.dashCdMax = Math.max(0.45, p.dashCdMax * 0.8); } },
+  { name: 'ترميم فوري', art: 'heal', desc: 'استعادة 40 صحة + 15 طاقة', apply: p => { p.hp = Math.min(p.maxHp, p.hp + 40); p.energy = Math.min(100, p.energy + 15); } }
 ];
 
 // ===== ENGINE STATE =====
@@ -240,10 +337,10 @@ const State = {
   bolts: [],
   camX: 0,
   camY: 0,
-  wave: 1,
-  waveType: 'عادي',
-  waveKills: 0,
-  waveTarget: 6,
+  levelStage: 1,
+  stageKills: 0,
+  stageTarget: 6,
+  bossSpawned: false,
   score: 0,
   runCoins: 0,
   runGems: 0,
@@ -254,7 +351,9 @@ const State = {
   combo: 1,
   comboTimer: 0,
   spawnTimer: 0,
+  mentorTimer: 4.5,
   player: null,
+  mentor: null,
   platforms: [],
   enemies: [],
   projectiles: [],
@@ -266,6 +365,10 @@ const State = {
   input: { left: false, right: false, jump: false, joyX: 0, joyY: 0 },
   stars: []
 };
+
+let selectedWorldsIsland = 1;
+let pendingStoryAction = null;
+let lastOutcomeWon = false;
 
 function initStars() {
   State.stars = [0, 1, 2].map(layer => Array.from({ length: 48 }, (_, i) => ({
@@ -292,12 +395,14 @@ resizeCanvas();
 
 function buildPlatforms() {
   const groundY = State.worldH - 80;
+  const isl = getIslandByLevel(State.levelStage);
+  const shift = ((isl.id - 1) % 3) * 28;
   State.platforms = [
     { x: 0, y: groundY, w: State.worldW, h: 80, main: true },
-    { x: 240, y: groundY - 125, w: 260, h: 18, main: false },
-    { x: 640, y: groundY - 220, w: 290, h: 18, main: false },
-    { x: 1060, y: groundY - 135, w: 270, h: 18, main: false },
-    { x: 1440, y: groundY - 230, w: 270, h: 18, main: false }
+    { x: 220 + shift, y: groundY - 125, w: 265, h: 18, main: false },
+    { x: 640 - shift, y: groundY - 220, w: 295, h: 18, main: false },
+    { x: 1060 + shift, y: groundY - 140, w: 275, h: 18, main: false },
+    { x: 1450 - shift, y: groundY - 225, w: 270, h: 18, main: false }
   ];
 }
 
@@ -309,8 +414,7 @@ function createPlayer() {
     id: ch.id,
     x: State.worldW * 0.35,
     y: State.worldH - 130,
-    vx: 0,
-    vy: 0,
+    vx: 0, vy: 0,
     r: 22,
     facing: 1,
     onGround: false,
@@ -335,6 +439,25 @@ function createPlayer() {
     color: ch.color,
     accent: ch.accent
   };
+}
+
+function createMentor() {
+  return {
+    x: State.worldW * 0.35 - 52,
+    y: State.worldH - 130,
+    vx: 0, vy: 0,
+    r: 19,
+    facing: 1,
+    atkCd: 1.1,
+    guardPulse: 0
+  };
+}
+
+function showMentorTip(msg, duration = 3.6) {
+  const el = $('mentorBanner');
+  $('mentorText').textContent = msg;
+  el.classList.remove('hidden');
+  State.mentorTimer = duration;
 }
 
 function addPopup(x, y, text, color = '#38f8ff') {
@@ -376,7 +499,7 @@ function triggerDashOrParry() {
 
   let parriedAny = false;
   for (const pr of State.projectiles) {
-    if (pr.fromEnemy && Math.hypot(pr.x - p.x, pr.y - p.y) <= 105) {
+    if (pr.fromEnemy && Math.hypot(pr.x - p.x, pr.y - p.y) <= 108) {
       pr.fromEnemy = false;
       pr.color = '#4ade80';
       pr.vx = -pr.vx * 1.5;
@@ -388,7 +511,7 @@ function triggerDashOrParry() {
   }
 
   for (const e of State.enemies) {
-    if ((e.state === 'windup' || e.state === 'attack') && Math.hypot(e.x - p.x, e.y - p.y) <= 95) {
+    if ((e.state === 'windup' || e.state === 'attack') && Math.hypot(e.x - p.x, e.y - p.y) <= 98) {
       e.state = 'recover';
       e.stateTimer = 0;
       e.vx = (e.x >= p.x ? 1 : -1) * 260;
@@ -407,6 +530,7 @@ function triggerDashOrParry() {
     Sound.parry();
     addPopup(p.x, p.y - 38, 'PARRY!', '#4ade80');
     spawnParticles(p.x, p.y, '#4ade80', 14, 280);
+    showMentorTip('ارتداد رائع! أعد الهجمة أو اضغط أثناء فترة استشفاء العدو.', 3.2);
   }
 
   p.dashTimer = 0.16;
@@ -464,9 +588,12 @@ function triggerAttack() {
       return;
     }
 
-    Sound.shoot();
+    if (w.id === 'meteor') Sound.meteor();
+    else if (w.id === 'volt') Sound.volt();
+    else Sound.shoot();
+
     const baseAngle = p.facing > 0 ? 0 : Math.PI;
-    const orbColor = w.id === 'shotgun' ? '#fbbf24' : p.color;
+    const orbColor = w.id === 'shotgun' ? '#fbbf24' : w.id === 'meteor' ? '#fb923c' : w.id === 'volt' ? '#fde047' : p.color;
     for (let i = 0; i < w.count; i++) {
       const offset = w.count === 1 ? 0 : (i - (w.count - 1) / 2) * w.spread;
       const ang = baseAngle + offset;
@@ -475,8 +602,8 @@ function triggerAttack() {
         y: startY,
         vx: Math.cos(ang) * w.speed,
         vy: Math.sin(ang) * w.speed,
-        r: w.id === 'shotgun' ? 6 : 7,
-        dmg: p.baseDmg * 0.82 * p.dmgMult,
+        r: w.id === 'meteor' ? 11 : w.id === 'shotgun' ? 6 : 7,
+        dmg: p.baseDmg * (w.id === 'meteor' ? 1.45 : w.id === 'volt' ? 0.65 : 0.82) * p.dmgMult,
         fromEnemy: false,
         color: orbColor,
         trail: [],
@@ -544,50 +671,41 @@ function useAbility(id) {
   }
 }
 
-function getWaveProfile(wave) {
-  if (wave % 4 === 0) return 'زعيم';
-  if (wave % 3 === 0) return 'سرب';
-  if (wave % 2 === 0) return 'مدفعية';
-  return 'عادي';
-}
-
-function spawnEnemy(forceKind = null, customX = null) {
+function spawnEnemy(forceBoss = false) {
   const p = State.player;
   if (!p) return;
+  const isl = getIslandByLevel(State.levelStage);
   const side = Math.random() < 0.5 ? -1 : 1;
-  const spawnOnPlat = !forceKind && Math.random() < 0.35 && State.platforms.length > 1;
+  const spawnOnPlat = !forceBoss && Math.random() < 0.35 && State.platforms.length > 1;
   const chosenPlat = spawnOnPlat ? State.platforms[1 + Math.floor(Math.random() * (State.platforms.length - 1))] : null;
-  const x = customX !== null
-    ? clamp(customX, 70, State.worldW - 70)
-    : chosenPlat
+  const x = chosenPlat
     ? rand(chosenPlat.x + 24, chosenPlat.x + chosenPlat.w - 24)
     : clamp(p.x + side * rand(280, 520), 70, State.worldW - 70);
   const y = chosenPlat ? chosenPlat.y - 28 : State.worldH - 130;
   const roll = Math.random();
-  const isBossWave = !forceKind && State.wave % 4 === 0 && State.enemies.filter(e => e.kind === 'boss').length === 0 && State.waveKills === 0;
+  const isBoss = forceBoss || (State.levelStage % 10 === 0 && !State.bossSpawned);
 
-  let kind = forceKind || 'rusher';
-  if (!forceKind) {
-    if (isBossWave) kind = 'boss';
-    else if (State.waveType === 'مدفعية' && roll > 0.32) kind = 'shooter';
-    else if (State.waveType === 'سرب' && roll > 0.35) kind = 'jumper';
-    else if (roll > 0.65) kind = 'shooter';
-    else if (roll > 0.35) kind = 'jumper';
-  }
+  let kind = 'rusher';
+  if (isBoss) kind = 'boss';
+  else if (roll > 0.65) kind = 'shooter';
+  else if (roll > 0.35) kind = 'jumper';
 
-  const scale = 1 + (State.wave - 1) * 0.22;
-  const bossTier = Math.max(1, Math.floor(State.wave / 4));
+  const scale = 1 + (State.levelStage - 1) * 0.08;
   const cfg = kind === 'boss'
-    ? { hp: 300 * scale, r: 36, spd: 165, color: bossTier % 2 === 1 ? '#ff2a55' : '#a855f7', dmg: 22 }
+    ? { hp: 310 * scale, r: 36, spd: 165, color: isl.bossColor, dmg: 22 }
     : kind === 'shooter'
     ? { hp: 50 * scale, r: 20, spd: 125, color: '#e879f9', dmg: 14 }
     : kind === 'jumper'
     ? { hp: 56 * scale, r: 20, spd: 215, color: '#fb923c', dmg: 16 }
-    : { hp: 44 * scale, r: 20, spd: 235 * Math.min(1.5, 1 + State.wave * 0.04), color: '#f43f5e', dmg: 13 };
+    : { hp: 44 * scale, r: 20, spd: 235 * Math.min(1.5, 1 + State.levelStage * 0.015), color: isl.accent, dmg: 13 };
+
+  if (kind === 'boss') {
+    State.bossSpawned = true;
+    showMentorTip(`حذار! ${isl.bossName} دخل الساحة — راقب تحضيره وارتدّ ضرباته!`, 4.2);
+  }
 
   State.enemies.push({
     kind,
-    bossTier,
     x, y,
     vx: 0, vy: 0,
     r: cfg.r,
@@ -599,9 +717,28 @@ function spawnEnemy(forceKind = null, customX = null) {
     state: 'chase',
     stateTimer: 0,
     bossPattern: 0,
-    summonedAdds: false,
     hitFlash: 0
   });
+}
+
+function computeEarnedStars() {
+  const p = State.player;
+  const hpRatio = p ? p.hp / Math.max(1, p.maxHp) : 0;
+  if (hpRatio >= 0.55 || State.combo >= 5) return 3;
+  if (hpRatio >= 0.25) return 2;
+  return 1;
+}
+
+function completeStage() {
+  const stars = computeEarnedStars();
+  const prev = Save.data.levelStars[State.levelStage] || 0;
+  if (stars > prev) Save.data.levelStars[State.levelStage] = stars;
+  if (State.levelStage < 100 && State.levelStage + 1 > Save.data.unlockedLevel) {
+    Save.data.unlockedLevel = State.levelStage + 1;
+  }
+  State.runCoins += 20 + stars * 10;
+  if (State.levelStage % 10 === 0) State.runGems += 1;
+  endRunScreen(true, stars);
 }
 
 function damageEnemy(e, amount, knockX) {
@@ -611,24 +748,16 @@ function damageEnemy(e, amount, knockX) {
   addPopup(e.x, e.y - e.r - 22, Math.round(amount), '#fde047');
   spawnParticles(e.x, e.y, e.color, 6, 170);
 
-  if (e.kind === 'boss' && !e.summonedAdds && e.hp > 0 && e.hp <= e.maxHp * 0.5) {
-    e.summonedAdds = true;
-    spawnEnemy('rusher', e.x - 95);
-    spawnEnemy('shooter', e.x + 95);
-    addShockwave(e.x, e.y, 95, '#c084fc');
-    toast('الزعيم يستدعي مساندين!');
-  }
-
   if (e.hp <= 0) {
     const idx = State.enemies.indexOf(e);
     if (idx !== -1) State.enemies.splice(idx, 1);
     State.kills++;
-    State.waveKills++;
+    State.stageKills++;
     State.combo = Math.min(12, State.combo + 1);
     State.comboTimer = 3.2;
-    const pts = (e.kind === 'boss' ? 450 : 90) * State.combo;
+    const pts = (e.kind === 'boss' ? 500 : 95) * State.combo;
     State.score += pts;
-    State.runCoins += e.kind === 'boss' ? 35 : 8;
+    State.runCoins += e.kind === 'boss' ? 40 : 8;
     if (e.kind === 'boss' || Math.random() < 0.08) State.runGems++;
     State.xp += e.kind === 'boss' ? 45 : 14;
     addShockwave(e.x, e.y, e.kind === 'boss' ? 110 : 52, e.color);
@@ -649,15 +778,13 @@ function damageEnemy(e, amount, knockX) {
       State.level++;
       State.xpNeed = Math.round(State.xpNeed * 1.35);
       openLevelup();
+      return;
     }
 
-    if (State.waveKills >= State.waveTarget) {
-      State.wave++;
-      State.waveType = getWaveProfile(State.wave);
-      State.waveKills = 0;
-      State.waveTarget = 6 + State.wave * 3;
-      State.runCoins += 25;
-      toast(`الموجة ${State.wave} • ${State.waveType}`);
+    if (State.levelStage % 10 === 0 && e.kind === 'boss') {
+      completeStage();
+    } else if (State.levelStage % 10 !== 0 && State.stageKills >= State.stageTarget) {
+      completeStage();
     }
   }
 }
@@ -665,6 +792,15 @@ function damageEnemy(e, amount, knockX) {
 function damagePlayer(dmg) {
   const p = State.player;
   if (!p || p.invuln > 0 || State.shieldTimer > 0) return;
+
+  if (State.mentor && State.mentor.guardPulse <= 0 && Math.random() < 0.25) {
+    State.mentor.guardPulse = 0.45;
+    addShockwave(State.mentor.x, State.mentor.y, 56, '#4ade80');
+    addPopup(State.mentor.x, State.mentor.y - 28, 'حماية المرشد!', '#4ade80');
+    showMentorTip('تصدّيتُ لهجمة قريبة! استخدم الاندفاع أو الصد ولا تبقَ في المنتصف.', 3.2);
+    return;
+  }
+
   p.hp = Math.max(0, p.hp - dmg);
   p.invuln = 0.75;
   State.combo = 1;
@@ -673,10 +809,71 @@ function damagePlayer(dmg) {
   addShockwave(p.x, p.y, 48, '#ff4d6d');
   Sound.hit();
   spawnParticles(p.x, p.y, '#ff4d6d', 12, 220);
+  if (p.hp < p.maxHp * 0.35) {
+    showMentorTip('صحتك منخفضة! اجمع كرات الشفاء أو فعّل درع الطاقة.', 3.4);
+  }
   if (navigator.vibrate && Save.data.settings.vibe > 0) {
     try { navigator.vibrate(Math.round(Save.data.settings.vibe * 0.4)); } catch (_) {}
   }
-  if (p.hp <= 0) finishRun();
+  if (p.hp <= 0) endRunScreen(false, 0);
+}
+
+function stepMentor(dt, enemyDt) {
+  const m = State.mentor;
+  const p = State.player;
+  if (!m || !p) return;
+
+  m.guardPulse = Math.max(0, m.guardPulse - dt);
+  m.atkCd = Math.max(0, m.atkCd - enemyDt);
+
+  const desiredX = clamp(p.x - p.facing * 54, 50, State.worldW - 50);
+  m.vx = lerp(m.vx, (desiredX - m.x) * 6.5, Math.min(1, dt * 10));
+  m.facing = p.facing;
+
+  for (const pr of State.projectiles) {
+    if (pr.fromEnemy && m.guardPulse <= 0 && Math.hypot(pr.x - m.x, pr.y - m.y) < 44) {
+      pr.fromEnemy = false;
+      pr.color = '#4ade80';
+      pr.vx = -pr.vx * 1.25;
+      pr.vy = -pr.vy * 1.25;
+      pr.dmg = p.baseDmg * 0.75;
+      m.guardPulse = 0.35;
+      addShockwave(m.x, m.y, 40, '#4ade80');
+      Sound.play(920, 0.07, 'sine', 0.1, 1320);
+    }
+  }
+
+  if (m.atkCd <= 0 && State.enemies.length > 0) {
+    const target = State.enemies.find(e => Math.hypot(e.x - m.x, e.y - m.y) < 260);
+    if (target) {
+      m.atkCd = 1.65;
+      const ang = Math.atan2(target.y - m.y, target.x - m.x);
+      State.projectiles.push({
+        x: m.x + m.facing * 16,
+        y: m.y - 4,
+        vx: Math.cos(ang) * 560,
+        vy: Math.sin(ang) * 560,
+        r: 5,
+        dmg: p.baseDmg * 0.45,
+        fromEnemy: false,
+        color: '#4ade80',
+        trail: [],
+        life: 0.75
+      });
+    }
+  }
+
+  const mPrevY = m.y;
+  m.vy += 1650 * dt;
+  m.x = clamp(m.x + m.vx * dt, m.r + 16, State.worldW - m.r - 16);
+  m.y += m.vy * dt;
+  for (const pl of State.platforms) {
+    const withinX = m.x + m.r * 0.5 > pl.x && m.x - m.r * 0.5 < pl.x + pl.w;
+    if (withinX && m.vy >= 0 && mPrevY + m.r <= pl.y + 10 && m.y + m.r >= pl.y) {
+      m.y = pl.y - m.r;
+      m.vy = 0;
+    }
+  }
 }
 
 function stepSimulation(dt) {
@@ -684,6 +881,10 @@ function stepSimulation(dt) {
   if (!p) return;
 
   State.time += dt;
+  if (State.mentorTimer > 0) {
+    State.mentorTimer -= dt;
+    if (State.mentorTimer <= 0) $('mentorBanner').classList.add('hidden');
+  }
   if (State.comboTimer > 0) {
     State.comboTimer -= dt;
     if (State.comboTimer <= 0) State.combo = 1;
@@ -752,12 +953,17 @@ function stepSimulation(dt) {
   }
 
   const enemyDt = State.slowTimer > 0 ? dt * 0.42 : dt;
-  State.spawnTimer -= enemyDt;
-  const maxActiveEnemies = (State.waveType === 'سرب' ? 9 : 6) + Math.min(6, State.wave);
-  if (State.spawnTimer <= 0 && State.enemies.length < maxActiveEnemies) {
-    spawnEnemy();
-    const baseRate = State.waveType === 'سرب' ? 1.25 : 1.85;
-    State.spawnTimer = Math.max(0.55, baseRate - State.wave * 0.08);
+  stepMentor(dt, enemyDt);
+
+  if (State.levelStage % 10 === 0 && !State.bossSpawned) {
+    spawnEnemy(true);
+  } else {
+    State.spawnTimer -= enemyDt;
+    const remaining = Math.max(0, State.stageTarget - State.stageKills);
+    if (State.spawnTimer <= 0 && State.enemies.length < Math.min(remaining, 5 + Math.min(5, Math.floor(State.levelStage / 12)))) {
+      spawnEnemy(false);
+      State.spawnTimer = Math.max(0.7, 1.75 - (State.levelStage % 10) * 0.07);
+    }
   }
 
   for (const e of State.enemies) {
@@ -778,7 +984,7 @@ function stepSimulation(dt) {
         e.stateTimer = 0;
       }
 
-      if (e.kind === 'boss' && e.stateTimer > 1.25) {
+      if (e.kind === 'boss' && e.stateTimer > 1.35) {
         e.bossPattern = (e.bossPattern + 1) % 3;
         e.state = 'windup';
         e.stateTimer = 0;
@@ -808,18 +1014,18 @@ function stepSimulation(dt) {
           });
         } else if (e.kind === 'boss') {
           if (e.bossPattern === 0) {
-            e.vx = dir * (e.spd * 2.75);
+            e.vx = dir * (e.spd * 2.65);
           } else if (e.bossPattern === 1) {
-            e.vy = -640;
-            e.vx = dir * (e.spd * 1.45);
-            addShockwave(e.x, e.y + e.r, 95, e.color);
+            e.vy = -620;
+            e.vx = dir * (e.spd * 1.4);
+            addShockwave(e.x, e.y + e.r, 85, e.color);
           } else {
-            for (const spread of [-0.26, -0.08, 0.08, 0.26]) {
+            for (const spread of [-0.22, 0, 0.22]) {
               const ang = Math.atan2(p.y - e.y, p.x - e.x) + spread;
               State.projectiles.push({
                 x: e.x, y: e.y - 6,
-                vx: Math.cos(ang) * 320,
-                vy: Math.sin(ang) * 320,
+                vx: Math.cos(ang) * 310,
+                vy: Math.sin(ang) * 310,
                 r: 7,
                 dmg: e.dmg * 0.85,
                 fromEnemy: true,
@@ -947,14 +1153,17 @@ function stepSimulation(dt) {
   State.camY = lerp(State.camY, targetCamY, Math.min(1, dt * 8));
   State.shake = Math.max(0, State.shake - dt * 35);
 
+  const isl = getIslandByLevel(State.levelStage);
   $('hpVal').textContent = Math.ceil(p.hp);
   $('maxHpVal').textContent = p.maxHp;
   $('energyVal').textContent = Math.round(p.energy);
   $('hpBar').style.width = `${(p.hp / p.maxHp) * 100}%`;
   $('energyBar').style.width = `${clamp(p.energy, 0, 100)}%`;
   $('xpBar').style.width = `${(State.xp / State.xpNeed) * 100}%`;
-  $('waveTag').textContent = `موجة (${State.waveType})`;
-  $('waveVal').textContent = State.wave;
+  $('stageHudTitle').textContent = `المستوى ${State.levelStage}/100`;
+  $('stageHudSub').textContent = State.levelStage % 10 === 0
+    ? `زعيم: ${isl.bossName}`
+    : `${isl.name} • ${State.stageKills}/${State.stageTarget}`;
   $('lvVal').textContent = State.level;
   $('comboVal').textContent = `x${State.combo}`;
   $('scoreVal').textContent = State.score;
@@ -974,6 +1183,55 @@ function drawJoint(x, y, r, fill) {
   ctx.beginPath();
   ctx.arc(x, y, r, 0, Math.PI * 2);
   ctx.fill();
+}
+
+function drawMentor(m) {
+  const step = Math.sin(State.time * 14 + m.x * 0.02) * 8;
+  ctx.save();
+  ctx.translate(m.x, m.y + 4);
+  ctx.scale(m.facing, 1);
+
+  // Mentor tactical cape
+  ctx.strokeStyle = '#4ade80';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(-8, -9);
+  ctx.lineTo(-20, -2 + Math.sin(State.time * 12) * 3);
+  ctx.stroke();
+
+  // Legs
+  ctx.strokeStyle = '#86efac';
+  ctx.lineWidth = 4.5;
+  ctx.beginPath();
+  ctx.moveTo(-3, 6);
+  ctx.lineTo(-5 - step * 0.5, 19);
+  ctx.moveTo(3, 6);
+  ctx.lineTo(5 + step * 0.5, 19);
+  ctx.stroke();
+
+  // Torso
+  ctx.fillStyle = '#064e3b';
+  ctx.strokeStyle = '#4ade80';
+  ctx.lineWidth = 2;
+  ctx.fillRect(-9, -10, 18, 16);
+  ctx.strokeRect(-9, -10, 18, 16);
+
+  // Head
+  ctx.fillStyle = '#dcfce7';
+  ctx.beginPath();
+  ctx.arc(0, -16, 6.5, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Guard shield
+  ctx.strokeStyle = '#4ade80';
+  ctx.fillStyle = m.guardPulse > 0 ? 'rgba(74,222,128,0.35)' : 'rgba(74,222,128,0.14)';
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.arc(11, -3, 12, -0.9, 0.9);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.restore();
 }
 
 function drawVanguard(p) {
@@ -1000,7 +1258,7 @@ function drawVanguard(p) {
   ctx.rotate(lean);
   ctx.scale(p.facing, 1);
 
-  const trailLen = p.dashTimer > 0 ? 48 : (moving ? 30 : 16) + Math.sin(State.time * 22) * 4;
+  const trailLen = p.dashTimer > 0 ? 46 : (moving ? 28 : 15) + Math.sin(State.time * 22) * 4;
   ctx.strokeStyle = p.dashTimer > 0 ? '#fde047' : p.accent;
   ctx.lineWidth = p.id === 'warden' ? 5.5 : 4.5;
   ctx.lineCap = 'round';
@@ -1112,7 +1370,6 @@ function drawVanguard(p) {
 
   ctx.save();
   ctx.translate(3 + recoil, -6);
-
   drawJoint(0, 0, 3.2, p.color);
   ctx.strokeStyle = '#e2e8f0';
   ctx.lineWidth = 5;
@@ -1123,35 +1380,13 @@ function drawVanguard(p) {
   ctx.stroke();
   drawJoint(11, 2, 2.2, '#94a3b8');
 
-  if (Save.data.weapon === 'laser') {
-    ctx.fillStyle = '#1e293b';
-    ctx.strokeStyle = '#fb7185';
-    ctx.lineWidth = 1.6;
-    ctx.fillRect(15, -4.5, 16, 8);
-    ctx.strokeRect(15, -4.5, 16, 8);
-    ctx.fillStyle = '#e11d48';
-    ctx.fillRect(30, -3, 7, 5);
-    ctx.fillStyle = '#fff1f2';
-    ctx.fillRect(35, -1.5, 3, 2);
-  } else if (Save.data.weapon === 'shotgun') {
-    ctx.fillStyle = '#334155';
-    ctx.strokeStyle = '#fbbf24';
-    ctx.lineWidth = 1.5;
-    ctx.fillRect(15, -5, 18, 9);
-    ctx.strokeRect(15, -5, 18, 9);
-    ctx.fillStyle = '#f59e0b';
-    ctx.fillRect(32, -4, 7, 2.5);
-    ctx.fillRect(32, -0.5, 8, 2.5);
-  } else {
-    ctx.fillStyle = '#1e293b';
-    ctx.strokeStyle = p.color;
-    ctx.lineWidth = 1.5;
-    ctx.fillRect(15, -4, 15, 7);
-    ctx.strokeRect(15, -4, 15, 7);
-    ctx.fillStyle = p.color;
-    ctx.fillRect(29, -2.5, 6, 4);
-  }
-
+  ctx.fillStyle = '#1e293b';
+  ctx.strokeStyle = p.color;
+  ctx.lineWidth = 1.5;
+  ctx.fillRect(15, -4, 15, 7);
+  ctx.strokeRect(15, -4, 15, 7);
+  ctx.fillStyle = p.color;
+  ctx.fillRect(29, -2.5, 6, 4);
   ctx.restore();
   ctx.restore();
 
@@ -1184,14 +1419,6 @@ function drawEnemy(e) {
   ctx.beginPath();
   ctx.ellipse(0, e.r + 3, e.r * 0.95, 5.5, 0, 0, Math.PI * 2);
   ctx.fill();
-
-  if (e.kind === 'boss') {
-    ctx.strokeStyle = bodyCol;
-    ctx.lineWidth = 1.8;
-    ctx.beginPath();
-    ctx.arc(0, 0, e.r + 10 + Math.sin(State.time * 6) * 2, 0, Math.PI * 2);
-    ctx.stroke();
-  }
 
   if (e.state === 'windup') {
     const ratio = clamp(e.stateTimer / 0.42, 0, 1);
@@ -1250,11 +1477,6 @@ function drawEnemy(e) {
     ctx.lineTo(15 * s, -3 * s);
     ctx.stroke();
     drawJoint(2 * s, -4 * s, 2.5 * s, bodyCol);
-
-    ctx.fillStyle = e.state === 'windup' ? '#fde047' : '#fef08a';
-    ctx.beginPath();
-    ctx.arc(18 * s, -3 * s, (e.state === 'windup' ? 5.5 : 3.5) * s, 0, Math.PI * 2);
-    ctx.fill();
   } else {
     const legLift = e.kind === 'jumper' && !e.onGround ? -6 : 0;
 
@@ -1264,14 +1486,6 @@ function drawEnemy(e) {
     ctx.moveTo(-4 * s, 7 * s);
     ctx.lineTo(-6 * s - step * 0.6, 15 * s + legLift);
     ctx.lineTo(-8 * s - step, (e.r + 2) * s + legLift);
-    ctx.stroke();
-    drawJoint(-6 * s - step * 0.6, 15 * s + legLift, 2.2 * s, '#94a3b8');
-
-    ctx.strokeStyle = '#475569';
-    ctx.lineWidth = 4.5 * s;
-    ctx.beginPath();
-    ctx.moveTo(-3 * s, -6 * s);
-    ctx.lineTo(-8 * s + step * 0.5, 4 * s);
     ctx.stroke();
 
     ctx.fillStyle = bodyCol;
@@ -1290,7 +1504,6 @@ function drawEnemy(e) {
     ctx.lineTo(6 * s + step * 0.6, 15 * s + legLift);
     ctx.lineTo(8 * s + step, (e.r + 2) * s + legLift);
     ctx.stroke();
-    drawJoint(6 * s + step * 0.6, 15 * s + legLift, 2.5 * s, bodyCol);
 
     ctx.fillStyle = '#f8fafc';
     ctx.beginPath();
@@ -1301,26 +1514,6 @@ function drawEnemy(e) {
     ctx.fillRect(3 * s, -19 * s, 7 * s, 4 * s);
     ctx.fillStyle = e.state === 'windup' ? '#fde047' : bodyCol;
     ctx.fillRect(5 * s, -18 * s, 4 * s, 2 * s);
-
-    const armAngle = e.state === 'windup' ? -0.95 : (e.state === 'recover' ? 0.35 : -0.15);
-    ctx.save();
-    ctx.translate(3 * s, -5 * s);
-    ctx.rotate(armAngle);
-    drawJoint(0, 0, 2.8 * s, bodyCol);
-    ctx.strokeStyle = '#f1f5f9';
-    ctx.lineWidth = 4.5 * s;
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.lineTo(13 * s, 0);
-    ctx.stroke();
-
-    ctx.strokeStyle = e.state === 'windup' ? '#fde047' : '#fff1f2';
-    ctx.lineWidth = 3 * s;
-    ctx.beginPath();
-    ctx.moveTo(13 * s, 0);
-    ctx.lineTo(25 * s, -4 * s);
-    ctx.stroke();
-    ctx.restore();
   }
 
   const bw = e.r * 1.9;
@@ -1332,24 +1525,19 @@ function drawEnemy(e) {
 }
 
 function renderFrame() {
+  const isl = getIslandByLevel(State.running ? State.levelStage : Save.data.unlockedLevel);
   const bg = ctx.createLinearGradient(0, 0, 0, State.height);
-  bg.addColorStop(0, '#040614');
-  bg.addColorStop(0.55, '#0c1432');
-  bg.addColorStop(1, '#050814');
+  bg.addColorStop(0, isl.bgTop);
+  bg.addColorStop(0.55, isl.bgMid);
+  bg.addColorStop(1, isl.bgTop);
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, State.width, State.height);
 
   const pulse = 0.08 + Math.sin(State.time * 1.6) * 0.03;
   const neb1 = ctx.createRadialGradient(State.width * 0.25, State.height * 0.28, 12, State.width * 0.25, State.height * 0.28, State.width * 0.48);
-  neb1.addColorStop(0, `rgba(56, 248, 255, ${pulse})`);
-  neb1.addColorStop(1, 'rgba(56, 248, 255, 0)');
+  neb1.addColorStop(0, `${isl.accent}24`);
+  neb1.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = neb1;
-  ctx.fillRect(0, 0, State.width, State.height);
-
-  const neb2 = ctx.createRadialGradient(State.width * 0.78, State.height * 0.22, 10, State.width * 0.78, State.height * 0.22, State.width * 0.44);
-  neb2.addColorStop(0, `rgba(192, 132, 252, ${pulse})`);
-  neb2.addColorStop(1, 'rgba(192, 132, 252, 0)');
-  ctx.fillStyle = neb2;
   ctx.fillRect(0, 0, State.width, State.height);
 
   const driftX = State.running ? State.camX : State.time * 24;
@@ -1359,7 +1547,7 @@ function renderFrame() {
       const sx = (((s.x * State.width * 1.6 - driftX * s.sp) % State.width) + State.width) % State.width;
       const sy = (((s.y * State.height * 1.4 - driftY * s.sp) % State.height) + State.height) % State.height;
       const twinkle = s.a * (0.75 + 0.25 * Math.sin(State.time * 4 + s.x * 40));
-      ctx.fillStyle = `rgba(185,235,255,${twinkle})`;
+      ctx.fillStyle = `rgba(215,242,255,${twinkle})`;
       ctx.beginPath();
       ctx.arc(sx, sy, s.r, 0, Math.PI * 2);
       ctx.fill();
@@ -1373,29 +1561,16 @@ function renderFrame() {
   ctx.translate(-State.camX + shX, -State.camY + shY);
 
   for (let gx = 180; gx < State.worldW; gx += 380) {
-    ctx.fillStyle = 'rgba(24, 40, 82, 0.42)';
+    ctx.fillStyle = 'rgba(24, 40, 82, 0.36)';
     ctx.fillRect(gx, State.worldH - 260, 28, 180);
-    ctx.fillStyle = 'rgba(56, 248, 255, 0.14)';
+    ctx.fillStyle = `${isl.accent}26`;
     ctx.fillRect(gx + 11, State.worldH - 245, 6, 150);
-    ctx.fillStyle = 'rgba(30, 48, 96, 0.52)';
-    ctx.fillRect(gx - 32, State.worldH - 260, 92, 14);
   }
 
   for (const pl of State.platforms) {
-    ctx.fillStyle = pl.main ? '#111d3c' : '#182852';
+    ctx.fillStyle = isl.platBody;
     ctx.fillRect(pl.x, pl.y, pl.w, pl.h);
-    if (pl.main) {
-      ctx.fillStyle = 'rgba(56, 248, 255, 0.08)';
-      for (let rx = pl.x + 24; rx < pl.x + pl.w - 24; rx += 64) {
-        ctx.fillRect(rx, pl.y + 14, 34, 6);
-      }
-    } else {
-      ctx.fillStyle = 'rgba(56, 248, 255, 0.16)';
-      for (let px = pl.x + 18; px < pl.x + pl.w - 18; px += 46) {
-        ctx.fillRect(px, pl.y + 7, 14, 4);
-      }
-    }
-    ctx.fillStyle = '#38f8ff';
+    ctx.fillStyle = isl.platTop;
     ctx.fillRect(pl.x, pl.y, pl.w, 3.5);
   }
 
@@ -1413,6 +1588,7 @@ function renderFrame() {
     ctx.restore();
   }
 
+  if (State.mentor) drawMentor(State.mentor);
   for (const e of State.enemies) drawEnemy(e);
 
   if (State.player) {
@@ -1420,8 +1596,7 @@ function renderFrame() {
     const arc = State.player.slashArc;
     if (arc) {
       ctx.save();
-      const alpha = clamp(arc.life / 0.12, 0, 1) * 0.55;
-      ctx.globalAlpha = alpha;
+      ctx.globalAlpha = clamp(arc.life / 0.12, 0, 1) * 0.55;
       ctx.strokeStyle = '#38f8ff';
       ctx.lineWidth = 3;
       const base = arc.dir > 0 ? -0.6 : Math.PI - 0.6;
@@ -1432,7 +1607,7 @@ function renderFrame() {
     }
   }
 
-  // Additive lighting pass for beams, bolts, shockwaves, projectiles & sparks
+  // Additive lighting pass
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
 
@@ -1448,15 +1623,8 @@ function renderFrame() {
     ctx.stroke();
 
     ctx.globalAlpha = alpha;
-    ctx.strokeStyle = '#fda4af';
-    ctx.lineWidth = 8 * alpha;
-    ctx.beginPath();
-    ctx.moveTo(bm.x1, bm.y1);
-    ctx.lineTo(bm.x2, bm.y2);
-    ctx.stroke();
-
     ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 3 * alpha;
+    ctx.lineWidth = 4 * alpha;
     ctx.beginPath();
     ctx.moveTo(bm.x1, bm.y1);
     ctx.lineTo(bm.x2, bm.y2);
@@ -1465,22 +1633,13 @@ function renderFrame() {
 
   for (const bl of State.bolts) {
     const alpha = clamp(bl.life / bl.maxLife, 0, 1);
-    const segs = 5;
-    ctx.globalAlpha = alpha * 0.5;
-    ctx.strokeStyle = '#f59e0b';
-    ctx.lineWidth = 8;
-    ctx.beginPath();
-    ctx.moveTo(bl.x1, bl.y1);
-    for (let i = 1; i < segs; i++) {
-      const t = i / segs;
-      ctx.lineTo(lerp(bl.x1, bl.x2, t) + rand(-14, 14), lerp(bl.y1, bl.y2, t) + rand(-14, 14));
-    }
-    ctx.lineTo(bl.x2, bl.y2);
-    ctx.stroke();
-
     ctx.globalAlpha = alpha;
     ctx.strokeStyle = '#fef08a';
-    ctx.lineWidth = 2.6;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(bl.x1, bl.y1);
+    ctx.lineTo(lerp(bl.x1, bl.x2, 0.5) + rand(-12, 12), lerp(bl.y1, bl.y2, 0.5) + rand(-12, 12));
+    ctx.lineTo(bl.x2, bl.y2);
     ctx.stroke();
   }
 
@@ -1506,13 +1665,8 @@ function renderFrame() {
         ctx.fill();
       }
     }
-    ctx.globalAlpha = 0.34;
-    ctx.fillStyle = pr.color;
-    ctx.beginPath();
-    ctx.arc(pr.x, pr.y, pr.r * 1.55, 0, Math.PI * 2);
-    ctx.fill();
-
     ctx.globalAlpha = 0.92;
+    ctx.fillStyle = pr.color;
     ctx.beginPath();
     ctx.arc(pr.x, pr.y, pr.r, 0, Math.PI * 2);
     ctx.fill();
@@ -1566,16 +1720,73 @@ function tick(now) {
 }
 requestAnimationFrame(tick);
 
-// ===== SCREENS & UI =====
+// ===== STORY & WORLDS SCREENS =====
 function showOverlay(id) {
   document.querySelectorAll('.overlay').forEach(s => s.classList.add('hidden'));
   if (id) $(id).classList.remove('hidden');
+}
+
+function openStoryForIsland(islId, afterFn) {
+  const isl = ISLANDS.find(i => i.id === islId) || ISLANDS[0];
+  pendingStoryAction = afterFn || (() => { refreshMenu(); showOverlay('screenMenu'); });
+  $('storyBadge').textContent = isl.id === 1 ? 'المستوى 1 • مشهد البداية مع المرشد' : `الجزيرة ${isl.id}/10 • مستويات ${(isl.id - 1) * 10 + 1}–${isl.id * 10}`;
+  $('storyTitle').textContent = `جزيرة ${isl.name}`;
+  $('storyArtBox').innerHTML = buildStorySceneSvg(isl);
+  $('storyMentorLine').textContent = `المرشد: "${isl.mentorLine}"`;
+  $('storyNarrative').textContent = isl.story;
+  showOverlay('screenStory');
+}
+
+function renderWorlds() {
+  const strip = $('islandsStrip');
+  strip.innerHTML = '';
+  for (const isl of ISLANDS) {
+    const pill = document.createElement('button');
+    pill.className = 'isl-pill' + (isl.id === selectedWorldsIsland ? ' active' : '');
+    pill.textContent = `${isl.id}. ${isl.name} (★${getIslandStars(isl.id)})`;
+    pill.onclick = () => {
+      selectedWorldsIsland = isl.id;
+      renderWorlds();
+    };
+    strip.appendChild(pill);
+  }
+
+  const curIsl = ISLANDS.find(i => i.id === selectedWorldsIsland) || ISLANDS[0];
+  const earned = getIslandStars(curIsl.id);
+  const bossUnlocked = earned >= curIsl.gateStars;
+  $('islandGateInfo').innerHTML = `
+    <span>بوابة الزعيم (المستوى ${curIsl.id * 10} — ${curIsl.bossName}): <strong>${earned} / ${curIsl.gateStars} ★</strong></span>
+    <span>${bossUnlocked ? '✅ بوابة الزعيم مفتوحة' : `🔒 اجمع ${curIsl.gateStars} نجوم في الجزيرة`}</span>
+  `;
+
+  const grid = $('levelsGrid');
+  grid.innerHTML = '';
+  const startLv = (curIsl.id - 1) * 10 + 1;
+  for (let i = 0; i < 10; i++) {
+    const lv = startLv + i;
+    const unlocked = isLevelUnlocked(lv);
+    const stars = Save.data.levelStars[lv] || 0;
+    const isBoss = (i === 9);
+    const tile = document.createElement('div');
+    tile.className = 'lv-tile' + (isBoss ? ' boss-tile' : '') + (!unlocked ? ' locked' : '');
+    const starText = isBoss ? (unlocked ? '👑 زعيم' : `🔒 ${curIsl.gateStars}★`) : ('★'.repeat(stars) + '☆'.repeat(3 - stars));
+    tile.innerHTML = `<span class="num">${lv}</span><span class="stars">${starText}</span><span class="tag-mini">${isBoss ? curIsl.bossName : `م${i + 1}`}</span>`;
+    tile.onclick = () => {
+      if (!unlocked) {
+        toast(isBoss ? `تحتاج ${curIsl.gateStars} نجوم لفتح الزعيم` : 'أنهِ المستوى السابق أولاً');
+        return;
+      }
+      beginStage(lv);
+    };
+    grid.appendChild(tile);
+  }
 }
 
 function refreshMenu() {
   $('menuCoins').textContent = Save.data.coins;
   $('menuGems').textContent = Save.data.gems;
   $('menuBest').textContent = Save.data.bestScore;
+  $('menuNextLv').textContent = Save.data.unlockedLevel;
 }
 
 function evaluateAchievements() {
@@ -1589,11 +1800,14 @@ function evaluateAchievements() {
   Save.save();
 }
 
-function startRun() {
+function beginStage(lv) {
   Sound.ensure();
   hydrateAbilityIcons();
+  State.levelStage = clamp(lv, 1, 100);
+  const isl = getIslandByLevel(State.levelStage);
   buildPlatforms();
   State.player = createPlayer();
+  State.mentor = createMentor();
   State.enemies = [];
   State.projectiles = [];
   State.particles = [];
@@ -1602,10 +1816,9 @@ function startRun() {
   State.bolts = [];
   State.pickups = [];
   State.popups = [];
-  State.wave = 1;
-  State.waveType = getWaveProfile(1);
-  State.waveKills = 0;
-  State.waveTarget = 6;
+  State.stageKills = 0;
+  State.stageTarget = 5 + ((State.levelStage - 1) % 10);
+  State.bossSpawned = false;
   State.score = 0;
   State.runCoins = 0;
   State.runGems = 0;
@@ -1629,19 +1842,33 @@ function startRun() {
   $('pauseBtn').classList.remove('hidden');
   $('abilitiesBar').classList.remove('hidden');
   $('touchControls').classList.remove('hidden');
+  showMentorTip(isl.mentorTip, 4.2);
   Sound.startMusic();
 }
 
-function finishRun() {
+function startRunFromLv(lv) {
+  const isl = getIslandByLevel(lv);
+  const isFirstOfIsland = ((lv - 1) % 10 === 0);
+  if (isFirstOfIsland) {
+    openStoryForIsland(isl.id, () => beginStage(lv));
+  } else {
+    beginStage(lv);
+  }
+}
+
+function endRunScreen(won, stars = 0) {
+  lastOutcomeWon = won;
   State.running = false;
   State.paused = false;
   Sound.stopMusic();
-  Sound.gameover();
+  $('mentorBanner').classList.add('hidden');
+  if (won) Sound.levelup(); else Sound.gameover();
   hideToast();
+
   Save.data.coins += State.runCoins;
   Save.data.gems += State.runGems;
   Save.data.bestScore = Math.max(Save.data.bestScore, State.score);
-  Save.data.bestWave = Math.max(Save.data.bestWave, State.wave);
+  Save.data.bestWave = Math.max(Save.data.bestWave, State.levelStage);
   Save.data.totalKills += State.kills;
   evaluateAchievements();
   Save.save();
@@ -1650,10 +1877,18 @@ function finishRun() {
   $('pauseBtn').classList.add('hidden');
   $('abilitiesBar').classList.add('hidden');
   $('touchControls').classList.add('hidden');
+
+  const h = $('ovHeading');
+  h.textContent = won ? `اكتمل المستوى ${State.levelStage}` : 'سقطت الطليعة';
+  h.className = won ? 'win-title' : 'danger-title';
+  $('ovStarsRow').textContent = won ? ('★'.repeat(stars) + '☆'.repeat(3 - stars)) : '☆☆☆';
+  $('ovLevel').textContent = `${State.levelStage}/100`;
   $('ovScore').textContent = State.score;
-  $('ovWave').textContent = State.wave;
   $('ovKills').textContent = State.kills;
   $('ovGain').textContent = `🪙 +${State.runCoins} • 💎 +${State.runGems}`;
+
+  const nextLv = Math.min(100, State.levelStage + 1);
+  $('btnNextLevel').classList.toggle('hidden', !won || !isLevelUnlocked(nextLv));
   showOverlay('screenOver');
 }
 
@@ -1666,7 +1901,7 @@ function openLevelup() {
   for (const c of picks) {
     const div = document.createElement('div');
     div.className = 'card';
-    div.innerHTML = `<div class="art-box">${artSvg(c.art)}</div><div class="nm">${c.name}</div><span class="meta-pill">${c.tag}</span><div class="ds">${c.desc}</div>`;
+    div.innerHTML = `<div class="art-box">${artSvg(c.art)}</div><div class="nm">${c.name}</div><div class="ds">${c.desc}</div>`;
     div.onclick = () => {
       if (State.player) c.apply(State.player);
       State.paused = false;
@@ -1692,7 +1927,7 @@ function renderShop() {
       const cost = u.price * (lvl + 1);
       const div = document.createElement('div');
       div.className = 'card' + (maxed ? ' owned' : '');
-      div.innerHTML = `<div class="art-box">${artSvg(u.art)}</div><div class="nm">${u.name}</div><span class="meta-pill">مستوى ${lvl}/${u.max}</span><div class="ds">${u.desc}</div><div class="pr">${maxed ? 'مكتمل' : `🪙 ${cost}`}</div>`;
+      div.innerHTML = `<div class="art-box">${artSvg(u.art)}</div><div class="nm">${u.name} (${lvl}/${u.max})</div><div class="ds">${u.desc}</div><div class="pr">${maxed ? 'مكتمل' : `🪙 ${cost}`}</div>`;
       div.onclick = () => {
         if (maxed) return;
         if (Save.data.coins < cost) { toast('عملات غير كافية'); return; }
@@ -1710,7 +1945,7 @@ function renderShop() {
       const eq = Save.data.weapon === w.id;
       const div = document.createElement('div');
       div.className = 'card' + (owned ? ' owned' : '') + (eq ? ' equipped' : '');
-      div.innerHTML = `<div class="art-box">${artSvg(w.art)}</div><div class="nm">${w.name}</div><span class="meta-pill">سرعة ${w.speed}</span><div class="ds">${w.desc}</div><div class="pr">${eq ? 'مجهّز' : owned ? 'تجهيز' : `🪙 ${w.price} • 💎 ${w.gems}`}</div>`;
+      div.innerHTML = `<div class="art-box">${artSvg(w.art)}</div><div class="nm">${w.name}</div><div class="ds">${w.desc}</div><div class="pr">${eq ? 'مجهّز' : owned ? 'تجهيز' : `🪙 ${w.price} • 💎 ${w.gems}`}</div>`;
       div.onclick = () => {
         if (owned) {
           Save.data.weapon = w.id;
@@ -1734,7 +1969,7 @@ function renderShop() {
       const has = Save.data.unlockedAbilities.includes(ab.id);
       const div = document.createElement('div');
       div.className = 'card' + (has ? ' owned' : '');
-      div.innerHTML = `<div class="art-box">${artSvg(ab.art)}</div><div class="nm">${ab.name}</div><span class="meta-pill">تبريد ${ab.cd}ث</span><div class="ds">${ab.desc}</div><div class="pr">${has ? 'مفتوحة' : `🪙 ${ab.price}`}</div>`;
+      div.innerHTML = `<div class="art-box">${artSvg(ab.art)}</div><div class="nm">${ab.name}</div><div class="ds">${ab.desc}</div><div class="pr">${has ? 'مفتوحة' : `🪙 ${ab.price}`}</div>`;
       div.onclick = () => {
         if (has) return;
         if (Save.data.coins < ab.price) { toast('عملات غير كافية'); return; }
@@ -1756,7 +1991,7 @@ function renderChars() {
     const sel = Save.data.char === c.id;
     const div = document.createElement('div');
     div.className = 'card' + (sel ? ' equipped' : '');
-    div.innerHTML = `<div class="art-box">${artSvg(c.art)}</div><div class="nm">${c.name}</div><span class="meta-pill">❤ ${c.hp} • ⚔ ${c.dmg}</span><div class="ds">${c.desc}</div><div class="pr">${sel ? 'مختارة' : 'اختيار'}</div>`;
+    div.innerHTML = `<div class="art-box">${artSvg(c.art)}</div><div class="nm">${c.name}</div><div class="ds">${c.desc}</div><div class="pr">${sel ? 'مختارة' : 'اختيار'}</div>`;
     div.onclick = () => {
       Save.data.char = c.id;
       Save.save();
@@ -1774,16 +2009,18 @@ function renderAchiev() {
     const done = !!Save.data.achievements[a.id];
     const div = document.createElement('div');
     div.className = 'card' + (done ? ' owned' : '');
-    div.innerHTML = `<div class="art-box">${artSvg(done ? 'parry' : 'shield')}</div><div class="nm">${a.name}</div><span class="meta-pill">${done ? 'مكتمل (+120 🪙)' : 'قيد التقدم'}</span><div class="ds">${a.desc}</div><div class="pr">${done ? 'مفتوح' : 'مغلق'}</div>`;
+    div.innerHTML = `<div><div class="nm">${a.name}</div><div class="ds">${a.desc}</div></div><div class="pr">${done ? '✅ مفتوح' : '🔒 مغلق'}</div>`;
     grid.appendChild(div);
   }
 }
 
 function renderStats() {
   const d = Save.data;
+  const totalStars = Object.values(d.levelStars || {}).reduce((a, b) => a + b, 0);
   const rows = [
+    ['أعلى مستوى مفتوح', `${d.unlockedLevel}/100`],
+    ['إجمالي النجوم', `${totalStars}/300`],
     ['أعلى نتيجة', d.bestScore],
-    ['أعلى موجة', d.bestWave],
     ['إجمالي القتلات', d.totalKills],
     ['إجمالي الصد', d.totalParries],
     ['عدد الجولات', d.totalGames],
@@ -1794,7 +2031,27 @@ function renderStats() {
 }
 
 // ===== CONTROLS WIRING =====
-$('btnStartPlay').onclick = startRun;
+$('btnStartPlay').onclick = () => startRunFromLv(Save.data.unlockedLevel);
+$('btnOpenWorlds').onclick = () => {
+  selectedWorldsIsland = getIslandByLevel(Save.data.unlockedLevel).id;
+  renderWorlds();
+  showOverlay('screenWorlds');
+};
+$('btnReplayStory').onclick = () => openStoryForIsland(selectedWorldsIsland, () => {
+  renderWorlds();
+  showOverlay('screenWorlds');
+});
+$('btnStoryProceed').onclick = () => {
+  const fn = pendingStoryAction;
+  pendingStoryAction = null;
+  if (fn) fn();
+};
+$('btnStorySkip').onclick = () => {
+  const fn = pendingStoryAction;
+  pendingStoryAction = null;
+  if (fn) fn();
+};
+
 $('btnOpenShop').onclick = () => { renderShop(); showOverlay('screenShop'); };
 $('btnOpenChars').onclick = () => { renderChars(); showOverlay('screenChars'); };
 $('btnOpenAchiev').onclick = () => { evaluateAchievements(); renderAchiev(); showOverlay('screenAchiev'); };
@@ -1825,11 +2082,12 @@ $('pauseBtn').onclick = () => {
   showOverlay(State.paused ? 'screenPause' : null);
 };
 $('btnResume').onclick = () => { State.paused = false; showOverlay(null); };
-$('btnRestartPause').onclick = () => { showOverlay(null); startRun(); };
+$('btnRestartPause').onclick = () => { showOverlay(null); beginStage(State.levelStage); };
 $('btnExitToMenu').onclick = () => {
   State.running = false;
   State.paused = false;
   Sound.stopMusic();
+  $('mentorBanner').classList.add('hidden');
   $('hud').classList.add('hidden');
   $('pauseBtn').classList.add('hidden');
   $('abilitiesBar').classList.add('hidden');
@@ -1838,8 +2096,13 @@ $('btnExitToMenu').onclick = () => {
   showOverlay('screenMenu');
 };
 
-$('btnRetryGame').onclick = startRun;
-$('btnOverShop').onclick = () => { renderShop(); showOverlay('screenShop'); };
+$('btnNextLevel').onclick = () => startRunFromLv(Math.min(100, State.levelStage + 1));
+$('btnRetryGame').onclick = () => beginStage(State.levelStage);
+$('btnOverWorlds').onclick = () => {
+  selectedWorldsIsland = getIslandByLevel(State.levelStage).id;
+  renderWorlds();
+  showOverlay('screenWorlds');
+};
 $('btnOverMenu').onclick = () => { refreshMenu(); showOverlay('screenMenu'); };
 
 $('rngMusic').oninput = e => { Save.data.settings.music = +e.target.value; Save.save(); };
