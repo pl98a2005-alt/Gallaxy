@@ -63,46 +63,11 @@
     </div>
   </div>
 
-  <section id="screenOnboarding" class="overlay">
+  <section id="screenMenu" class="overlay lobby-mode">
     <div class="lobby-card">
-      <div class="tag">NEBULA VANGUARD • IDENTITY & LORE</div>
-      <h2 id="obTitle">تأسيس هوية الطليعة</h2>
-      <p class="lead" id="obLead">حدد اسمك، عمرك، ولغتك لتتشكل عليها حوارات المدرب، الغدر، القصص السرية، ومسار المدار.</p>
-      <div class="settings-box">
-        <label>
-          <span id="lblObName">الاسم</span>
-          <input id="inpPlayerName" type="text" maxlength="20" placeholder="مثلاً: علي / نورس" />
-        </label>
-        <label>
-          <span id="lblObAge">العمر</span>
-          <select id="selPlayerAge">
-            <option value="young">شاب / صغير (15 - 20)</option>
-            <option value="prime">متوسط العمر / خبير (21 - 39)</option>
-            <option value="elder">كبير بالسن / مخضرم (40+)</option>
-          </select>
-        </label>
-        <label>
-          <span id="lblObLang">اللغة</span>
-          <select id="selObLang">
-            <option value="SOUTH_IRAQI">عراقية جنوبية بحتة</option>
-            <option value="MIX_ALL">مزيج (جنوبية + فصحى + خليجي + EN)</option>
-            <option value="MSA">عربية فصحى</option>
-            <option value="GULF">عربية خليجية</option>
-            <option value="EN">English</option>
-          </select>
-        </label>
-      </div>
-      <div class="btn-row">
-        <button id="btnConfirmIdentity" class="primary">تأكيد الهوية والدخول ←</button>
-      </div>
-    </div>
-  </section>
-
-  <section id="screenMenu" class="overlay lobby-mode hidden">
-    <div class="lobby-card">
-      <div class="tag" id="playerIdentityBadge">طليعة المدار</div>
+      <div class="tag">أوفلاين • ISLANDS & ARENA ROGUELITE</div>
       <h1>NEBULA VANGUARD</h1>
-      <p class="lead" id="mentorBanner"></p>
+      <p class="lead" id="mentorBanner">المدرب: المستوى يعلّي إيدك، والجولة تمتحن قلبك — ولا ترجع من الصفر إذا صعدت.</p>
       <div class="wallet">🪙 <span id="menuCoins">0</span> • 💎 <span id="menuGems">0</span> • ★ <span id="menuBest">0</span></div>
       <div class="btn-row main-actions">
         <button id="btnStartPlay" class="primary">▶ أكمل المستوى الحالي</button>
@@ -110,17 +75,17 @@
       </div>
       <div class="btn-row sub-actions">
         <button id="btnOpenShop">المتجر</button>
-        <button id="btnOpenChars">الجلود والطلائع</button>
-        <button id="btnOpenAchiev">العلامات والأرشيف</button>
+        <button id="btnOpenChars">الطلائع</button>
+        <button id="btnOpenAchiev">الإنجازات</button>
         <button id="btnOpenStats">الإحصائيات</button>
-        <button id="btnOpenSettings">الإعدادات والهوية</button>
+        <button id="btnOpenSettings">الإعدادات</button>
       </div>
     </div>
   </section>
 
   <section id="screenIslands" class="overlay hidden">
-    <h2 id="titleIslands">مود الجزر • سكانها وقصصها</h2>
-    <p class="lead" id="islandMentorNote"></p>
+    <h2 id="titleIslands">مود الجزر • القصص والمستويات</h2>
+    <p class="lead" id="islandMentorNote">اختر الجزيرة، ثم القصة (3 قصص بكل جزيرة)، ثم المستوى (9 مستويات للمبتدئ: 3×3).</p>
     <div id="islandsGrid" class="cards"></div>
     <div id="storiesGrid" class="cards"></div>
     <div id="levelsGrid" class="cards"></div>
@@ -140,27 +105,25 @@
   </section>
 
   <section id="screenChars" class="overlay hidden">
-    <h2 id="titleChars">الجلود وفئات الطليعة</h2>
+    <h2 id="titleChars">اختر فئة الطليعة</h2>
     <div id="charsGrid" class="cards"></div>
     <button class="back-btn" data-back="screenMenu">← رجوع</button>
   </section>
 
   <section id="screenAchiev" class="overlay hidden">
-    <h2 id="titleAchiev">العلامات والأرشيف</h2>
-    <div id="marksBar" class="marks-row"></div>
-    <div id="codexBox" class="list-box"></div>
+    <h2 id="titleAchiev">الإنجازات</h2>
     <div id="achievGrid" class="cards"></div>
     <button class="back-btn" data-back="screenMenu">← رجوع</button>
   </section>
 
   <section id="screenStats" class="overlay hidden">
-    <h2 id="titleStats">الإحصائيات والسجل</h2>
+    <h2 id="titleStats">الإحصائيات</h2>
     <div id="statsBox" class="list-box"></div>
     <button class="back-btn" data-back="screenMenu">← رجوع</button>
   </section>
 
   <section id="screenSettings" class="overlay hidden">
-    <h2 id="titleSettings">الإعدادات والهوية والبيانات</h2>
+    <h2 id="titleSettings">الإعدادات والبيانات</h2>
     <div class="settings-box">
       <label>
         <span id="lblLang">اللغة</span>
@@ -172,11 +135,10 @@
           <option value="EN">English</option>
         </select>
       </label>
-      <label><span id="lblMusic">الموسيقى / اللحن</span> <input id="rngMusic" type="range" min="0" max="100" /></label>
+      <label><span id="lblMusic">الموسيقى</span> <input id="rngMusic" type="range" min="0" max="100" /></label>
       <label><span id="lblSfx">المؤثرات</span> <input id="rngSfx" type="range" min="0" max="100" /></label>
       <label><span id="lblVibe">الاهتزاز</span> <input id="rngVibe" type="range" min="0" max="100" /></label>
       <div class="btn-row">
-        <button id="btnEditIdentity">تعديل الاسم والعمر</button>
         <button id="btnExportSave">تصدير الحفظ</button>
         <button id="btnImportSave">استيراد الحفظ</button>
         <button id="btnResetSave" class="danger">تصفير</button>
@@ -187,10 +149,9 @@
 
   <section id="screenDialogue" class="overlay hidden">
     <div class="dialogue-card">
-      <div class="tag" id="dlgBadge">حوار • LORE</div>
+      <div class="tag" id="dlgBadge">فاصل / حوار • LORE</div>
       <h2 id="dlgSpeaker">المدرب</h2>
       <p class="lead dialogue-text" id="dlgText"></p>
-      <div id="dlgChoices" class="choices-col"></div>
       <div class="btn-row">
         <button id="btnDlgContinue" class="primary">متابعة / تخطي ←</button>
       </div>
