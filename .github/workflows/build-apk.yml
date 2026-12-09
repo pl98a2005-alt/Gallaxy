@@ -11,53 +11,73 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up JDK 17
-        uses: actions/setup-jdk@v4
-        with:
-          java-version: '17'
-          distribution: 'temurin'
-
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Set up Node.js
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: "20"
 
-      - name: Build Android APK
+      - name: Setup Java JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Prepare Android SDK packages
         run: |
+          set -euo pipefail
+          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -name "sdkmanager" -type f 2>/dev/null | head -n 1 || true)
+          if [ -n "$SDKMANAGER" ]; then
+            yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses >/dev/null 2>&1 || true
+            "$SDKMANAGER" --sdk_root="$ANDROID_HOME" "platform-tools" "platforms;android-35" "build-tools;35.0.0" || true
+          fi
+
+      - name: Install dependencies and build Android APK
+        run: |
+          set -euo pipefail
           if [ -f package.json ]; then
-            npm ci || npm install
+            npm install --no-audit --no-fund
           fi
           if [ -f capacitor.config.json ] || [ -f capacitor.config.ts ]; then
             npx cap sync android || true
-          fi
-          if [ -d android ]; then
-            cd android
-            chmod +x gradlew
-            ./gradlew assembleDebug --stacktrace
+            if [ -d android ]; then
+              cd android
+              chmod +x gradlew
+              ./gradlew assembleDebug --stacktrace
+            fi
           else
-            gradle assembleDebug --stacktrace
+            if ! command -v cordova >/dev/null 2>&1; then
+              npm install -g cordova
+            fi
+            if [ ! -d platforms/android ]; then
+              cordova platform add android --no-telemetry
+            fi
+            cordova prepare android --no-telemetry
+            cordova build android --debug --no-telemetry
           fi
 
-      - name: Collect built APK into dist-apk
+      - name: Collect APK into dist-apk
         run: |
+          set -euo pipefail
           rm -rf dist-apk
           mkdir -p dist-apk
-          APK_FILE=$(find . -type f -name "*.apk" ! -path "./dist-apk/*" | head -n 1)
-          echo "APK_FILE=$APK_FILE"
+          APK_FILE=$(find . -type f -name "*.apk" ! -name "*unsigned*" ! -path "./dist-apk/*" | head -n 1 || true)
           if [ -z "$APK_FILE" ]; then
-            echo "لم يتم العثور على أي ملف APK بعد البناء!"
-            find . -maxdepth 5 -type f
+            APK_FILE=$(find . -type f -name "*.apk" ! -path "./dist-apk/*" | head -n 1 || true)
+          fi
+          if [ -z "$APK_FILE" ]; then
+            echo "لم يتم العثور على ملف APK بعد البناء!"
+            find . -maxdepth 6 -type f
             exit 1
           fi
+          echo "Selected APK: $APK_FILE ($(du -h "$APK_FILE" | cut -f1))"
           cp "$APK_FILE" dist-apk/NEBULA-VANGUARD-debug.apk
-          ls -lh dist-apk/NEBULA-VANGUARD-debug.apk
 
       - name: Upload APK Artifact
         if: always()
