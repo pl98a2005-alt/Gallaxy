@@ -160,3 +160,6 @@ button.back-btn{background:rgba(15,23,42,.68)}
 .stat-item strong{color:#fde047;font-weight:800}
 .settings-box label{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:4px 0}
 .settings-box input[type=range]{flex:1;accent-color:#38f8ff}
+
+.card .art-box{width:84px;height:56px;display:flex;align-items:center;justify-content:center;flex-shrink:0;filter:drop-shadow(0 4px 10px rgba(0,0,0,.45))}
+.card .art-box svg{width:82px;height:54px;overflow:visible}
