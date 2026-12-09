@@ -268,7 +268,7 @@ const Save = {
   data: sanitizeSavePayload(DEFAULT_SAVE),
   load() {
     try {
-      const raw = localStorage.getItem('nebula_vanguard_save_v5');
+      const raw = localStorage.getItem('nebula_vanguard_save_v6');
       if (raw) {
         this.data = sanitizeSavePayload(JSON.parse(raw));
       }
@@ -277,10 +277,10 @@ const Save = {
     }
   },
   save() {
-    try { localStorage.setItem('nebula_vanguard_save_v5', JSON.stringify(this.data)); } catch (_) {}
+    try { localStorage.setItem('nebula_vanguard_save_v6', JSON.stringify(this.data)); } catch (_) {}
   },
   reset() {
-    localStorage.removeItem('nebula_vanguard_save_v5');
+    localStorage.removeItem('nebula_vanguard_save_v6');
     location.reload();
   }
 };
@@ -2285,14 +2285,12 @@ function drawEnemy(e) {
     ctx.stroke();
     drawJoint(2 * s, -4 * s, 2.8 * s, bodyCol);
   } else {
-    const legLift = e.kind === 'tank' ? 0 : 0;
-
     ctx.strokeStyle = '#64748b';
     ctx.lineWidth = 5.5 * s;
     ctx.beginPath();
     ctx.moveTo(-4 * s, 7 * s);
-    ctx.lineTo(-6 * s - step * 0.6, 15 * s + legLift);
-    ctx.lineTo(-8 * s - step, (e.r + 2) * s + legLift);
+    ctx.lineTo(-6 * s - step * 0.6, 15 * s);
+    ctx.lineTo(-8 * s - step, (e.r + 2) * s);
     ctx.stroke();
 
     ctx.fillStyle = bodyCol;
@@ -2311,8 +2309,8 @@ function drawEnemy(e) {
     ctx.lineWidth = 6 * s;
     ctx.beginPath();
     ctx.moveTo(4 * s, 7 * s);
-    ctx.lineTo(6 * s + step * 0.6, 15 * s + legLift);
-    ctx.lineTo(8 * s + step, (e.r + 2) * s + legLift);
+    ctx.lineTo(6 * s + step * 0.6, 15 * s);
+    ctx.lineTo(8 * s + step, (e.r + 2) * s);
     ctx.stroke();
 
     ctx.fillStyle = '#f8fafc';
@@ -2630,6 +2628,7 @@ function renderWorlds() {
   strip.innerHTML = '';
   for (const isl of ISLANDS) {
     const pill = document.createElement('button');
+    pill.type = 'button';
     pill.className = 'isl-pill' + (isl.id === selectedWorldsIsland ? ' active' : '');
     pill.textContent = `${isl.id}. ${isl.name} (★${getIslandStars(isl.id)})`;
     pill.onclick = () => {
@@ -2655,7 +2654,8 @@ function renderWorlds() {
     const unlocked = isLevelUnlocked(lv);
     const stars = Save.data.levelStars[lv] || 0;
     const isBoss = (i === 9);
-    const tile = document.createElement('div');
+    const tile = document.createElement('button');
+    tile.type = 'button';
     tile.className = 'lv-tile' + (isBoss ? ' boss-tile' : '') + (!unlocked ? ' locked' : '');
     const starText = isBoss ? (unlocked ? '👑 زعيم' : `🔒 ${curIsl.gateStars}★`) : ('★'.repeat(stars) + '☆'.repeat(3 - stars));
     tile.innerHTML = `<span class="num">${lv}</span><span class="stars">${starText}</span><span class="tag-mini">${isBoss ? curIsl.bossName : `م${i + 1}`}</span>`;
@@ -2810,17 +2810,18 @@ function openLevelup() {
   const weapPick = [...getWeaponDraftCards()].sort(() => Math.random() - 0.5).slice(0, 1);
   const picks = [...charPicks, ...weapPick].sort(() => Math.random() - 0.5);
   for (const c of picks) {
-    const div = document.createElement('div');
-    div.className = `card ${c.kind === 'weap' ? 'card-weap' : 'card-char'}`;
-    div.innerHTML = `<span class="card-tag">${c.tag}</span><div class="art-box">${artSvg(c.art)}</div><div class="nm">${c.name}</div><div class="ds">${c.desc}</div>`;
-    div.onclick = () => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `card ${c.kind === 'weap' ? 'card-weap' : 'card-char'}`;
+    btn.innerHTML = `<span class="card-tag">${c.tag}</span><div class="art-box">${artSvg(c.art)}</div><div class="nm">${c.name}</div><div class="ds">${c.desc}</div>`;
+    btn.onclick = () => {
       if (State.player) c.apply(State.player);
       State.paused = false;
       showOverlay(null);
       toast(c.name);
       checkStageWinCondition();
     };
-    grid.appendChild(div);
+    grid.appendChild(btn);
   }
   showOverlay('screenLevelup');
 }
@@ -2837,10 +2838,11 @@ function renderShop() {
       const lvl = Save.data.upgrades[u.id] || 0;
       const maxed = lvl >= u.max;
       const cost = u.price * (lvl + 1);
-      const div = document.createElement('div');
-      div.className = 'card' + (maxed ? ' owned' : '');
-      div.innerHTML = `<div class="art-box">${artSvg(u.art)}</div><div class="nm">${u.name} (${lvl}/${u.max})</div><div class="ds">${u.desc}</div><div class="pr">${maxed ? 'مكتمل' : `🪙 ${cost}`}</div>`;
-      div.onclick = () => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'card' + (maxed ? ' owned' : '');
+      btn.innerHTML = `<div class="art-box">${artSvg(u.art)}</div><div class="nm">${u.name} (${lvl}/${u.max})</div><div class="ds">${u.desc}</div><div class="pr">${maxed ? 'مكتمل' : `🪙 ${cost}`}</div>`;
+      btn.onclick = () => {
         if (maxed) return;
         if (Save.data.coins < cost) { toast('عملات غير كافية'); return; }
         Save.data.coins -= cost;
@@ -2849,16 +2851,17 @@ function renderShop() {
         Sound.pickup();
         renderShop();
       };
-      grid.appendChild(div);
+      grid.appendChild(btn);
     }
   } else if (currentShopTab === 'weapons') {
     for (const w of WEAPONS) {
       const owned = Save.data.ownedWeapons.includes(w.id);
       const eq = Save.data.weapon === w.id;
-      const div = document.createElement('div');
-      div.className = 'card' + (owned ? ' owned' : '') + (eq ? ' equipped' : '');
-      div.innerHTML = `<div class="art-box">${artSvg(w.art)}</div><div class="nm">${w.name}</div><div class="ds">${w.desc}</div><div class="pr">${eq ? 'مجهّز' : owned ? 'تجهيز' : `🪙 ${w.price} • 💎 ${w.gems}`}</div>`;
-      div.onclick = () => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'card' + (owned ? ' owned' : '') + (eq ? ' equipped' : '');
+      btn.innerHTML = `<div class="art-box">${artSvg(w.art)}</div><div class="nm">${w.name}</div><div class="ds">${w.desc}</div><div class="pr">${eq ? 'مجهّز' : owned ? 'تجهيز' : `🪙 ${w.price} • 💎 ${w.gems}`}</div>`;
+      btn.onclick = () => {
         if (owned) {
           Save.data.weapon = w.id;
           Save.save();
@@ -2874,15 +2877,16 @@ function renderShop() {
         Sound.pickup();
         renderShop();
       };
-      grid.appendChild(div);
+      grid.appendChild(btn);
     }
   } else {
     for (const ab of ABILITY_META) {
       const has = Save.data.unlockedAbilities.includes(ab.id);
-      const div = document.createElement('div');
-      div.className = 'card' + (has ? ' owned' : '');
-      div.innerHTML = `<div class="art-box">${artSvg(ab.art)}</div><div class="nm">${ab.name}</div><div class="ds">${ab.desc}</div><div class="pr">${has ? `مفتوحة (${ab.cost}⚡)` : `🪙 ${ab.price}`}</div>`;
-      div.onclick = () => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'card' + (has ? ' owned' : '');
+      btn.innerHTML = `<div class="art-box">${artSvg(ab.art)}</div><div class="nm">${ab.name}</div><div class="ds">${ab.desc}</div><div class="pr">${has ? `مفتوحة (${ab.cost}⚡)` : `🪙 ${ab.price}`}</div>`;
+      btn.onclick = () => {
         if (has) return;
         if (Save.data.coins < ab.price) { toast('عملات غير كافية'); return; }
         Save.data.coins -= ab.price;
@@ -2891,7 +2895,7 @@ function renderShop() {
         Sound.pickup();
         renderShop();
       };
-      grid.appendChild(div);
+      grid.appendChild(btn);
     }
   }
 }
@@ -2901,16 +2905,17 @@ function renderChars() {
   grid.innerHTML = '';
   for (const c of CHARS) {
     const sel = Save.data.char === c.id;
-    const div = document.createElement('div');
-    div.className = 'card' + (sel ? ' equipped' : '');
-    div.innerHTML = `<div class="art-box">${artSvg(c.art)}</div><div class="nm">${c.name}</div><div class="ds">${c.desc}</div><div class="pr">${sel ? 'مختارة' : 'اختيار'}</div>`;
-    div.onclick = () => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'card' + (sel ? ' equipped' : '');
+    btn.innerHTML = `<div class="art-box">${artSvg(c.art)}</div><div class="nm">${c.name}</div><div class="ds">${c.desc}</div><div class="pr">${sel ? 'مختارة' : 'اختيار'}</div>`;
+    btn.onclick = () => {
       Save.data.char = c.id;
       Save.save();
       toast(`تم اختيار ${c.name}`);
       renderChars();
     };
-    grid.appendChild(div);
+    grid.appendChild(btn);
   }
 }
 
@@ -2919,10 +2924,11 @@ function renderAchiev() {
   grid.innerHTML = '';
   for (const a of ACHIEVEMENTS) {
     const done = !!Save.data.achievements[a.id];
-    const div = document.createElement('div');
-    div.className = 'card' + (done ? ' owned' : '');
-    div.innerHTML = `<div><div class="nm">${a.name}</div><div class="ds">${a.desc}</div></div><div class="pr">${done ? '✅ مفتوح' : '🔒 مغلق'}</div>`;
-    grid.appendChild(div);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'card' + (done ? ' owned' : '');
+    btn.innerHTML = `<div><div class="nm">${a.name}</div><div class="ds">${a.desc}</div></div><div class="pr">${done ? '✅ مفتوح' : '🔒 مغلق'}</div>`;
+    grid.appendChild(btn);
   }
 }
 
@@ -2942,33 +2948,48 @@ function renderStats() {
   $('statsBox').innerHTML = rows.map(([k, v]) => `<div class="stat-item"><span>${k}</span><strong>${v}</strong></div>`).join('');
 }
 
-// ===== CONTROLS WIRING =====
-$('btnStartPlay').onclick = () => startRunFromLv(Save.data.unlockedLevel);
-$('btnOpenWorlds').onclick = () => {
+// ===== RELIABLE ACTION BUTTON WIRING =====
+function bindActionButton(id, fn) {
+  const el = $(id);
+  if (!el) return;
+  let lastFire = 0;
+  const run = ev => {
+    if (ev && ev.cancelable) ev.preventDefault();
+    const now = performance.now();
+    if (now - lastFire < 45) return;
+    lastFire = now;
+    fn(ev);
+  };
+  el.addEventListener('pointerdown', run, { passive: false });
+  el.addEventListener('click', run);
+}
+
+bindActionButton('btnStartPlay', () => startRunFromLv(Save.data.unlockedLevel));
+bindActionButton('btnOpenWorlds', () => {
   selectedWorldsIsland = getIslandByLevel(Save.data.unlockedLevel).id;
   renderWorlds();
   showOverlay('screenWorlds');
-};
-$('btnReplayStory').onclick = () => openStoryForIsland(selectedWorldsIsland, () => {
+});
+bindActionButton('btnReplayStory', () => openStoryForIsland(selectedWorldsIsland, () => {
   renderWorlds();
   showOverlay('screenWorlds');
+}));
+bindActionButton('btnStoryProceed', () => {
+  const fn = pendingStoryAction;
+  pendingStoryAction = null;
+  if (fn) fn();
 });
-$('btnStoryProceed').onclick = () => {
+bindActionButton('btnStorySkip', () => {
   const fn = pendingStoryAction;
   pendingStoryAction = null;
   if (fn) fn();
-};
-$('btnStorySkip').onclick = () => {
-  const fn = pendingStoryAction;
-  pendingStoryAction = null;
-  if (fn) fn();
-};
+});
 
-$('btnOpenShop').onclick = () => { renderShop(); showOverlay('screenShop'); };
-$('btnOpenChars').onclick = () => { renderChars(); showOverlay('screenChars'); };
-$('btnOpenAchiev').onclick = () => { evaluateAchievements(); renderAchiev(); showOverlay('screenAchiev'); };
-$('btnOpenStats').onclick = () => { renderStats(); showOverlay('screenStats'); };
-$('btnOpenSettings').onclick = () => {
+bindActionButton('btnOpenShop', () => { renderShop(); showOverlay('screenShop'); });
+bindActionButton('btnOpenChars', () => { renderChars(); showOverlay('screenChars'); });
+bindActionButton('btnOpenAchiev', () => { evaluateAchievements(); renderAchiev(); showOverlay('screenAchiev'); });
+bindActionButton('btnOpenStats', () => { renderStats(); showOverlay('screenStats'); });
+bindActionButton('btnOpenSettings', () => {
   $('rngMusic').value = Save.data.settings.music;
   $('rngSfx').value = Save.data.settings.sfx;
   $('rngVibe').value = Save.data.settings.vibe;
@@ -2976,29 +2997,29 @@ $('btnOpenSettings').onclick = () => {
   $('rngPadAlpha').value = Save.data.settings.padAlpha || 92;
   $('chkHitFlash').checked = Save.data.settings.hitFlash !== false;
   showOverlay('screenSettings');
-};
+});
 
 document.querySelectorAll('.back-btn[data-back]').forEach(b => {
-  b.onclick = () => { refreshMenu(); showOverlay(b.dataset.back); };
+  b.addEventListener('click', () => { refreshMenu(); showOverlay(b.dataset.back); });
 });
 
 document.querySelectorAll('.tab[data-shop]').forEach(t => {
-  t.onclick = () => {
+  t.addEventListener('click', () => {
     document.querySelectorAll('.tab[data-shop]').forEach(x => x.classList.remove('active'));
     t.classList.add('active');
     currentShopTab = t.dataset.shop;
     renderShop();
-  };
+  });
 });
 
-$('pauseBtn').onclick = () => {
+bindActionButton('pauseBtn', () => {
   if (!State.running || State.stageCleared) return;
   State.paused = !State.paused;
   showOverlay(State.paused ? 'screenPause' : null);
-};
-$('btnResume').onclick = () => { State.paused = false; showOverlay(null); };
-$('btnRestartPause').onclick = () => { showOverlay(null); beginStage(State.levelStage); };
-$('btnExitToMenu').onclick = () => {
+});
+bindActionButton('btnResume', () => { State.paused = false; showOverlay(null); });
+bindActionButton('btnRestartPause', () => { showOverlay(null); beginStage(State.levelStage); });
+bindActionButton('btnExitToMenu', () => {
   State.running = false;
   State.paused = false;
   State.stageCleared = false;
@@ -3010,16 +3031,16 @@ $('btnExitToMenu').onclick = () => {
   $('touchControls').classList.add('hidden');
   refreshMenu();
   showOverlay('screenMenu');
-};
+});
 
-$('btnNextLevel').onclick = () => startRunFromLv(Math.min(100, State.levelStage + 1));
-$('btnRetryGame').onclick = () => beginStage(State.levelStage);
-$('btnOverWorlds').onclick = () => {
+bindActionButton('btnNextLevel', () => startRunFromLv(Math.min(100, State.levelStage + 1)));
+bindActionButton('btnRetryGame', () => beginStage(State.levelStage));
+bindActionButton('btnOverWorlds', () => {
   selectedWorldsIsland = getIslandByLevel(State.levelStage).id;
   renderWorlds();
   showOverlay('screenWorlds');
-};
-$('btnOverMenu').onclick = () => { refreshMenu(); showOverlay('screenMenu'); };
+});
+bindActionButton('btnOverMenu', () => { refreshMenu(); showOverlay('screenMenu'); });
 
 $('rngMusic').oninput = e => { Save.data.settings.music = +e.target.value; Save.save(); };
 $('rngSfx').oninput = e => { Save.data.settings.sfx = +e.target.value; Save.save(); };
@@ -3028,14 +3049,14 @@ $('rngPadScale').oninput = e => { Save.data.settings.padScale = +e.target.value;
 $('rngPadAlpha').oninput = e => { Save.data.settings.padAlpha = +e.target.value; Save.save(); applyTouchPadLayout(); };
 $('chkHitFlash').onchange = e => { Save.data.settings.hitFlash = !!e.target.checked; Save.save(); };
 
-$('btnExportSave').onclick = () => {
+bindActionButton('btnExportSave', () => {
   const blob = new Blob([JSON.stringify(Save.data, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = 'nebula_vanguard_save.json';
   a.click();
-};
-$('btnImportSave').onclick = () => {
+});
+bindActionButton('btnImportSave', () => {
   const inp = document.createElement('input');
   inp.type = 'file';
   inp.accept = '.json';
@@ -3055,24 +3076,22 @@ $('btnImportSave').onclick = () => {
     r.readAsText(f);
   };
   inp.click();
-};
-$('btnResetSave').onclick = () => { if (confirm('تصفير كل التقدم؟')) Save.reset(); };
+});
+bindActionButton('btnResetSave', () => { if (confirm('تصفير كل التقدم؟')) Save.reset(); });
 
-$('btnSwapPad').addEventListener('pointerdown', e => {
-  e.preventDefault();
+bindActionButton('btnSwapPad', () => {
   Save.data.settings.padSwapped = !Save.data.settings.padSwapped;
   Save.save();
   applyTouchPadLayout();
   toast(Save.data.settings.padSwapped ? 'تم عكس ترتيب الأزرار' : 'الترتيب الافتراضي للأزرار');
 });
-$('btnAtk').addEventListener('pointerdown', e => { e.preventDefault(); triggerAttack(); });
-$('btnJump').addEventListener('pointerdown', e => { e.preventDefault(); triggerJump(); });
-$('btnParry').addEventListener('pointerdown', e => { e.preventDefault(); triggerParry(); });
-$('btnDash').addEventListener('pointerdown', e => { e.preventDefault(); triggerDash(); });
+bindActionButton('btnAtk', triggerAttack);
+bindActionButton('btnJump', triggerJump);
+bindActionButton('btnParry', triggerParry);
+bindActionButton('btnDash', triggerDash);
 
 for (const ab of ABILITY_META) {
-  const el = $('ab' + ab.id[0].toUpperCase() + ab.id.slice(1));
-  if (el) el.addEventListener('pointerdown', e => { e.preventDefault(); useAbility(ab.id); });
+  bindActionButton('ab' + ab.id[0].toUpperCase() + ab.id.slice(1), () => useAbility(ab.id));
 }
 
 const stickZone = $('stickZone');
@@ -3082,7 +3101,7 @@ let stickPointerId = null;
 stickZone.addEventListener('pointerdown', e => {
   e.preventDefault();
   stickPointerId = e.pointerId;
-  stickZone.setPointerCapture(e.pointerId);
+  try { stickZone.setPointerCapture(e.pointerId); } catch (_) {}
   updateStick(e.clientX, e.clientY);
 });
 stickZone.addEventListener('pointermove', e => {
