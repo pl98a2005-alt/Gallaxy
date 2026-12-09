@@ -58,7 +58,9 @@ jobs:
             if [ ! -d platforms/android ]; then
               cordova platform add android --no-telemetry
             fi
-            cordova prepare android --no-telemetry
+            rm -rf platforms/android/app/src/main/assets/www platforms/android/assets/www
+          cordova prepare android --no-telemetry
+          grep -n "NEBULA_ENEMY_ARMS_V1\|dashCost\|parryCost" platforms/android/app/src/main/assets/www/game.js || true
             cordova build android --debug --no-telemetry
           fi
 
