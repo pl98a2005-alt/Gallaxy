@@ -3,133 +3,137 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
-<title>THE WHISPER BELOW — لعبة رعب</title>
+<title>الطابق المفقود | ECHOES OF THE LOST FLOOR</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
-html,body,#app{width:100%;height:100%;overflow:hidden;background:#030408;color:#f1f5f9;font-family:system-ui,-apple-system,Segoe UI,Tahoma,sans-serif;touch-action:none}
-#gameCanvas{display:block;width:100%;height:100%}
+html,body,#wrap{width:100%;height:100%;overflow:hidden;background:#020306;color:#e2e8f0;font-family:system-ui,-apple-system,Segoe UI,Tahoma,sans-serif;touch-action:none}
+#view{display:block;width:100%;height:100%}
 .hidden{display:none!important}
 
-#hud{position:fixed;top:0;left:0;right:0;padding:8px 10px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none;z-index:5}
-.panel{background:linear-gradient(165deg,rgba(14,17,28,.94),rgba(5,6,11,.98));border:1px solid rgba(248,113,113,.35);border-radius:14px;padding:7px 10px;font-size:11px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.65)}
-.meters{width:162px;display:flex;flex-direction:column;gap:5px}
-.row{display:flex;justify-content:space-between;align-items:center;font-size:10.5px}
-.bar{width:100%;height:6px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden}
-#hpBar{height:100%;width:100%;background:linear-gradient(90deg,#dc2626,#f87171);transition:width .12s}
-#batBar{height:100%;width:100%;background:linear-gradient(90deg,#d97706,#fde047);transition:width .12s}
-#fearBar{height:100%;width:0%;background:linear-gradient(90deg,#7c3aed,#ef4444);transition:width .12s}
+#hud{position:fixed;inset:0;pointer-events:none;z-index:5}
+.top-bar{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.panel{background:linear-gradient(165deg,rgba(12,16,24,.9),rgba(5,7,12,.95));border:1px solid rgba(148,163,184,.28);border-radius:12px;padding:8px 11px;backdrop-filter:blur(6px);box-shadow:0 8px 24px rgba(0,0,0,.7)}
+.vitals{width:165px;display:flex;flex-direction:column;gap:5px}
+.v-row{display:flex;justify-content:space-between;font-size:11px;font-weight:700}
+.bar{width:100%;height:6px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden}
+#hpFill{height:100%;width:100%;background:linear-gradient(90deg,#991b1b,#ef4444);transition:width .15s}
+#batFill{height:100%;width:100%;background:linear-gradient(90deg,#ca8a04,#fde047);transition:width .15s}
+#stamFill{height:100%;width:100%;background:linear-gradient(90deg,#0284c7,#38bdf8);transition:width .1s}
 
-.center-info{text-align:center;border-color:rgba(251,191,36,.38)}
-.stage-txt{color:#fca5a5;font-size:12px;font-weight:900}
-.obj-txt{color:#fde68a;font-size:10px;margin-top:2px}
-.hide-badge{margin-top:4px;padding:2px 8px;border-radius:999px;font-size:10px;background:rgba(34,197,94,.18);border:1px solid rgba(74,222,128,.5);color:#bbf7d0;display:inline-block}
+.obj-box{max-width:250px;text-align:center;border-color:rgba(239,68,68,.35)}
+.chap-tag{font-size:10px;color:#f87171;font-weight:800;letter-spacing:.5px}
+.obj-text{font-size:11.5px;color:#f1f5f9;font-weight:700;margin-top:2px;line-height:1.35}
 
-.right-box{text-align:left;margin-left:42px;border-color:rgba(148,163,184,.35)}
-.best-txt{color:#93c5fd;font-size:11px}
-.keys-txt{color:#fde047;font-size:10px;margin-top:3px}
+.inv-box{display:flex;gap:8px;align-items:center;font-size:11px;font-weight:800}
+.inv-item{padding:3px 8px;border-radius:8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14)}
+.inv-item.ok{border-color:#4ade80;color:#86efac}
 
-#pauseBtn{position:fixed;top:8px;left:10px;width:36px;height:36px;border-radius:50%;border:1.5px solid #f87171;background:rgba(15,18,30,.95);color:#fecaca;font-size:12px;font-weight:900;cursor:pointer;z-index:8}
+#reticle{position:absolute;top:50%;left:50%;width:10px;height:10px;transform:translate(-50%,-50%);border:1.5px solid rgba(255,255,255,.45);border-radius:50%;transition:transform .12s,border-color .12s}
+#reticle.active{transform:translate(-50%,-50%) scale(1.7);border-color:#fde047;box-shadow:0 0 12px rgba(253,224,71,.7)}
 
-#toast{position:fixed;top:86px;left:50%;transform:translateX(-50%);background:rgba(12,14,24,.96);border:1px solid #f87171;color:#fecaca;padding:6px 14px;border-radius:999px;font-size:11px;font-weight:700;opacity:0;transition:opacity .22s;pointer-events:none;z-index:25;white-space:nowrap}
-#toast.show{opacity:1}
+#promptBox{position:absolute;top:56%;left:50%;transform:translateX(-50%);background:rgba(8,11,18,.92);border:1px solid #fde047;color:#fef08a;padding:6px 14px;border-radius:999px;font-size:12px;font-weight:800;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.75)}
 
-#controls{position:fixed;inset:auto 10px 10px 10px;display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none;z-index:7}
-#stickZone{width:112px;height:112px;border-radius:50%;background:radial-gradient(circle,rgba(248,113,113,.14),rgba(10,12,22,.78));border:2px solid rgba(248,113,113,.45);position:relative;pointer-events:auto}
-#stickKnob{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fee2e2,#ef4444 65%,#7f1d1d);border:1.5px solid rgba(255,255,255,.7);position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none}
-#pad{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end;max-width:68%;pointer-events:auto}
-.cbtn{min-width:58px;height:54px;padding:0 11px;border-radius:26px;border:1.5px solid rgba(248,113,113,.55);background:linear-gradient(170deg,rgba(28,22,36,.96),rgba(9,10,18,.99));color:#f8fafc;font-size:11px;font-weight:800;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.6)}
-.cbtn:active{transform:scale(.93)}
-.cbtn.flash{border-color:#fde047;color:#fef08a}
-.cbtn.hide{border-color:#4ade80;color:#bbf7d0}
-.cbtn.dash{border-color:#38bdf8;color:#bae6fd}
+#storyModal{position:fixed;inset:0;background:rgba(2,4,9,.86);display:flex;align-items:center;justify-content:center;padding:18px;z-index:18;backdrop-filter:blur(5px)}
+.note-card{width:100%;max-width:480px;background:linear-gradient(175deg,#141821,#0a0d13);border:1px solid rgba(248,113,113,.45);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px;box-shadow:0 20px 60px rgba(0,0,0,.85)}
+.note-head{font-size:11px;color:#f87171;font-weight:900}
+.note-title{font-size:18px;color:#f8fafc;font-weight:900}
+.note-body{font-size:13px;line-height:1.7;color:#cbd5e1;background:rgba(0,0,0,.35);padding:12px;border-radius:10px;border-right:3px solid #ef4444}
 
-.overlay{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;text-align:center;gap:12px;background:radial-gradient(circle at 50% 20%,rgba(69,10,10,.72),rgba(3,4,8,.96));z-index:20}
-.card{width:100%;max-width:460px;padding:20px 16px;border-radius:20px;background:linear-gradient(165deg,rgba(17,19,32,.96),rgba(6,7,13,.99));border:1px solid rgba(248,113,113,.45);display:flex;flex-direction:column;align-items:center;gap:11px;box-shadow:0 20px 50px rgba(0,0,0,.8)}
-.tag{font-size:10px;letter-spacing:1.4px;color:#fca5a5;background:rgba(239,68,68,.15);border:1px solid rgba(248,113,113,.35);padding:3px 10px;border-radius:999px}
-h1{font-size:clamp(24px,4.8vw,38px);font-weight:900;background:linear-gradient(90deg,#f87171,#fde047,#c084fc);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-h2{font-size:22px;color:#fca5a5}
-.lead{font-size:12px;line-height:1.6;color:#cbd5e1;max-width:410px}
-.row-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-button.act{padding:10px 18px;border-radius:12px;border:1px solid rgba(248,113,113,.5);background:rgba(25,28,46,.95);color:#fff;font-size:12px;font-weight:800;cursor:pointer}
-button.act.primary{background:linear-gradient(135deg,#ef4444,#f97316);color:#fff;border:none}
-.sum-box{width:100%;background:rgba(10,12,22,.85);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px 12px;font-size:12px;display:flex;flex-direction:column;gap:6px}
-.sum-item{display:flex;justify-content:space-between}
+#touchUI{position:fixed;inset:auto 12px 12px 12px;display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none;z-index:8}
+#movePad{width:116px;height:116px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.08),rgba(8,12,20,.72));border:1.5px solid rgba(255,255,255,.28);position:relative;pointer-events:auto}
+#moveKnob{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e2e8f0,#64748b);position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);box-shadow:0 4px 14px rgba(0,0,0,.7)}
+#lookZone{position:fixed;top:64px;right:0;width:54%;height:62%;z-index:4;pointer-events:auto}
+.act-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:64%;pointer-events:auto}
+.h-btn{min-width:56px;height:52px;padding:0 12px;border-radius:14px;border:1px solid rgba(255,255,255,.3);background:linear-gradient(175deg,rgba(24,31,44,.92),rgba(10,13,20,.96));color:#f1f5f9;font-size:11.5px;font-weight:800;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.6)}
+.h-btn:active{transform:scale(.93)}
+.h-btn.light{border-color:#fde047;color:#fef08a}
+.h-btn.act{border-color:#4ade80;color:#bbf7d0}
+.h-btn.run{border-color:#38bdf8;color:#bae6fd}
+
+.screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;background:radial-gradient(circle at 50% 25%,rgba(45,12,18,.88),rgba(2,3,7,.97));z-index:20;text-align:center}
+.box{width:100%;max-width:520px;background:linear-gradient(170deg,rgba(15,19,29,.95),rgba(7,9,15,.98));border:1px solid rgba(239,68,68,.42);border-radius:20px;padding:22px 18px;display:flex;flex-direction:column;align-items:center;gap:12px;box-shadow:0 24px 64px rgba(0,0,0,.85)}
+h1{font-size:clamp(24px,5vw,38px);font-weight:900;color:#f8fafc;text-shadow:0 0 24px rgba(239,68,68,.55)}
+.sub-tag{font-size:10.5px;color:#fca5a5;background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.38);padding:3px 11px;border-radius:999px;font-weight:800}
+.desc{font-size:12.5px;line-height:1.65;color:#cbd5e1}
+button.main-btn{padding:11px 22px;border-radius:12px;border:none;background:linear-gradient(135deg,#dc2626,#991b1b);color:#fff;font-size:13px;font-weight:900;cursor:pointer;box-shadow:0 8px 24px rgba(220,38,38,.4)}
+button.sec-btn{padding:10px 18px;border-radius:12px;border:1px solid rgba(255,255,255,.28);background:rgba(20,26,38,.9);color:#e2e8f0;font-size:12px;font-weight:800;cursor:pointer}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 </style>
 </head>
 <body>
-<div id="app">
-  <canvas id="gameCanvas"></canvas>
+<div id="wrap">
+  <canvas id="view"></canvas>
+  <div id="lookZone" class="hidden"></div>
 
   <div id="hud" class="hidden">
-    <div class="panel meters">
-      <div class="row"><span>❤ الصحة</span><span id="hpTxt">100</span></div>
-      <div class="bar"><div id="hpBar"></div></div>
-      <div class="row"><span>🔦 البطارية</span><span id="batTxt">100%</span></div>
-      <div class="bar"><div id="batBar"></div></div>
-      <div class="row"><span>💓 التوتر</span><span id="fearTxt">0%</span></div>
-      <div class="bar"><div id="fearBar"></div></div>
+    <div class="top-bar">
+      <div class="panel vitals">
+        <div class="v-row"><span style="color:#fca5a5">❤ النبض والصحة</span><span id="hpTxt">100%</span></div>
+        <div class="bar"><div id="hpFill"></div></div>
+        <div class="v-row"><span style="color:#fde047">🔦 بطارية الكشاف</span><span id="batTxt">100%</span></div>
+        <div class="bar"><div id="batFill"></div></div>
+        <div class="v-row"><span style="color:#7dd3fc">💨 التحمّل</span><span id="stamTxt">100%</span></div>
+        <div class="bar"><div id="stamFill"></div></div>
+      </div>
+
+      <div class="panel obj-box">
+        <div class="chap-tag" id="chapTitle">الفصل 1: المدخل المهجور</div>
+        <div class="obj-text" id="objText">استكشف الممر واعثر على سجل الصيانة الأول</div>
+      </div>
+
+      <div class="panel inv-box">
+        <div class="inv-item" id="invKeys">🔑 المفاتيح: 0/3</div>
+        <div class="inv-item" id="invTapes">📼 التسجيلات: 0/3</div>
+      </div>
     </div>
 
-    <div class="panel center-info">
-      <div class="stage-txt" id="floorTxt">الطابق 1</div>
-      <div class="obj-txt" id="objTxt">اجمع المفاتيح (0/3) ثم افتح المخرج</div>
-      <div id="hideBadge" class="hide-badge hidden">مختبئ في الظل</div>
-    </div>
+    <div id="reticle"></div>
+    <div id="promptBox" class="hidden">اضغط (تفاعل) للفحص</div>
+  </div>
 
-    <div class="panel right-box">
-      <div class="best-txt">أعلى طابق: <strong id="bestFloor">1</strong></div>
-      <div class="keys-txt">🔑 <span id="keysCount">0</span>/<span id="keysNeed">3</span> • 🔋 <span id="cellsLeft">0</span></div>
+  <div id="touchUI" class="hidden">
+    <div id="movePad"><div id="moveKnob"></div></div>
+    <div class="act-btns">
+      <button id="btnFlash" class="h-btn light">🔦 كشاف</button>
+      <button id="btnCrouch" class="h-btn">👁 تسلل</button>
+      <button id="btnSprint" class="h-btn run">⚡ ركض</button>
+      <button id="btnInteract" class="h-btn act">✋ تفاعل</button>
     </div>
   </div>
 
-  <button id="pauseBtn" class="hidden">❚❚</button>
-  <div id="toast"></div>
-
-  <div id="controls" class="hidden">
-    <div id="stickZone"><div id="stickKnob"></div></div>
-    <div id="pad">
-      <button id="btnFlash" class="cbtn flash">⚡ وميض</button>
-      <button id="btnHide" class="cbtn hide">🕶 اختباء</button>
-      <button id="btnDash" class="cbtn dash">💨 اندفاع</button>
-      <button id="btnLamp" class="cbtn">🔦 مصباح</button>
+  <div id="storyModal" class="hidden">
+    <div class="note-card">
+      <div class="note-head" id="noteHead">سجل صوتي / وثيقة</div>
+      <div class="note-title" id="noteTitle">ملاحظة</div>
+      <div class="note-body" id="noteBody"></div>
+      <div class="btn-row" id="noteActions">
+        <button id="btnCloseNote" class="main-btn">متابعة</button>
+      </div>
     </div>
   </div>
 
-  <section id="menuScreen" class="overlay">
-    <div class="card">
-      <div class="tag">رعب بقايا الظلال • أوفلاين</div>
-      <h1>THE WHISPER BELOW</h1>
-      <p class="lead">تحرّك في الممرات المظلمة، اجمع المفاتيح المطلوبة، اختبئ خلف الجدران أو استخدم الوميض لإرباك الكيان المطارد، واهرب عبر باب الطابق قبل أن يرتفع توترك للحد الأقصى.</p>
-      <div class="row-btns">
-        <button id="btnPlay" class="act primary">▶ دخول الطابق</button>
-        <button id="btnSound" class="act">🔊 الصوت: مفعّل</button>
-      </div>
+  <section id="screenStart" class="screen">
+    <div class="box">
+      <div class="sub-tag">رعب نفسي وبقاء • منظور أول 3D</div>
+      <h1>الطابق المفقود</h1>
+      <p class="desc">
+        أنت <strong>طارق</strong>، مهندس صيانة ليلية أُرسل إلى الطابق السفلي من <strong>مجمع السديم</strong> بعد انقطاع الاتصالات.
+        في الظلام يتربص <strong>«الصدى»</strong> — كيان مشوّه يتتبع خطواتك السريعة وضوء الكشاف المباشر.
+        اجمع التسجيلات والمفاتيح الثلاثة لكشف الحقيقة والوصول إلى غرفة النواة قبل فوات الأوان.
+      </p>
+      <p class="desc" style="font-size:11px;color:#94a3b8">
+        التحكم: اسحب يساراً للحركة ويميناً للالتفات (أو WASD + الماوس) • أطفئ الكشاف وتسلل عند اقتراب الصدى.
+      </p>
+      <button id="btnPlay" class="main-btn">▶ ادخل الطابق السفلي</button>
     </div>
   </section>
 
-  <section id="pauseScreen" class="overlay hidden">
-    <div class="card">
-      <h2>إيقاف مؤقت</h2>
-      <div class="row-btns">
-        <button id="btnResume" class="act primary">استئناف</button>
-        <button id="btnRestart" class="act">إعادة الطابق</button>
-        <button id="btnToMenu" class="act">الرئيسية</button>
-      </div>
-    </div>
-  </section>
-
-  <section id="overScreen" class="overlay hidden">
-    <div class="card">
-      <h2 id="overTitle">ابتلعك الظلام</h2>
-      <div class="sum-box">
-        <div class="sum-item"><span>الطابق</span><strong id="sumFloor">1</strong></div>
-        <div class="sum-item"><span>المفاتيح المجموعة</span><strong id="sumKeys">0</strong></div>
-        <div class="sum-item"><span>أعلى طابق وصلته</span><strong id="sumBest">1</strong></div>
-      </div>
-      <div class="row-btns">
-        <button id="btnNextOrRetry" class="act primary">المحاولة مجدداً</button>
-        <button id="btnOverMenu" class="act">الرئيسية</button>
-      </div>
+  <section id="screenEnd" class="screen hidden">
+    <div class="box">
+      <div class="sub-tag" id="endTag">نهاية القصة</div>
+      <h1 id="endTitle">ابتلعك الصدى</h1>
+      <p class="desc" id="endDesc"></p>
+      <button id="btnRestart" class="main-btn">↻ إعادة المحاولة</button>
     </div>
   </section>
 </div>
@@ -137,547 +141,809 @@ button.act.primary{background:linear-gradient(135deg,#ef4444,#f97316);color:#fff
 <script>
 (() => {
 'use strict';
+
 const $ = id => document.getElementById(id);
-const canvas = $('gameCanvas');
+const canvas = $('view');
 const ctx = canvas.getContext('2d');
-
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const lerp = (a, b, t) => a + (b - a) * t;
-const rand = (a, b) => a + Math.random() * (b - a);
 
-const AudioEngine = {
-  ctx: null, enabled: true, pulseTimer: 0,
-  ensure() {
-    if (!this.enabled) return;
+// --- توليد خامات بيئية واقعية عالية التفصيل (بدون أي أشكال صماء) ---
+const TEX_SIZE = 128;
+function makeTexture(drawFn) {
+  const c = document.createElement('canvas');
+  c.width = TEX_SIZE;
+  c.height = TEX_SIZE;
+  const g = c.getContext('2d');
+  drawFn(g, TEX_SIZE);
+  return { canvas: c, data: g.getImageData(0, 0, TEX_SIZE, TEX_SIZE).data };
+}
+
+const TEXTURES = {
+  // 1: جدار خرساني متشقق مع أنابيب صدئة وإشارات تحذير
+  1: makeTexture((g, s) => {
+    g.fillStyle = '#252a34';
+    g.fillRect(0, 0, s, s);
+    for (let i = 0; i < 900; i++) {
+      const v = 28 + ((i * 37) % 26);
+      g.fillStyle = `rgb(${v},${v + 3},${v + 8})`;
+      g.fillRect((i * 53) % s, (i * 97) % s, 2, 2);
+    }
+    // شريط تحذير سفلي
+    g.fillStyle = '#3f2e18';
+    g.fillRect(0, s - 26, s, 12);
+    g.fillStyle = '#eab308';
+    for (let x = -16; x < s; x += 16) {
+      g.beginPath();
+      g.moveTo(x, s - 26); g.lineTo(x + 8, s - 26);
+      g.lineTo(x + 2, s - 14); g.lineTo(x - 6, s - 14);
+      g.closePath(); g.fill();
+    }
+    // أنبوب معدني وصدأ
+    g.fillStyle = '#475569';
+    g.fillRect(0, 18, s, 7);
+    g.fillStyle = '#7c2d12';
+    g.fillRect(24, 18, 18, 7);
+    // تشققات
+    g.strokeStyle = '#0f131a';
+    g.lineWidth = 1.6;
+    g.beginPath();
+    g.moveTo(34, 40); g.lineTo(42, 62); g.lineTo(36, 84); g.lineTo(48, 98);
+    g.moveTo(92, 28); g.lineTo(84, 54); g.lineTo(95, 76);
+    g.stroke();
+  }),
+  // 2: جدار مختبر ببلاط طبي متسخ وبقع داكنة
+  2: makeTexture((g, s) => {
+    g.fillStyle = '#1e293b';
+    g.fillRect(0, 0, s, s);
+    const tile = 32;
+    for (let y = 0; y < s; y += tile) {
+      for (let x = 0; x < s; x += tile) {
+        const shade = 34 + (((x + y) / tile) % 2) * 7;
+        g.fillStyle = `rgb(${shade},${shade + 10},${shade + 14})`;
+        g.fillRect(x + 1, y + 1, tile - 2, tile - 2);
+      }
+    }
+    // آثار يد وبقع صدأ داكنة
+    g.fillStyle = 'rgba(127,29,29,0.55)';
+    g.beginPath(); g.arc(68, 72, 14, 0, Math.PI * 2); g.fill();
+    g.fillRect(62, 74, 4, 24); g.fillRect(71, 76, 3, 20);
+  }),
+  // 3: باب معدني ثقيل مع نافذة شبكية
+  3: makeTexture((g, s) => {
+    g.fillStyle = '#1f242d';
+    g.fillRect(0, 0, s, s);
+    g.strokeStyle = '#64748b';
+    g.lineWidth = 4;
+    g.strokeRect(8, 6, s - 16, s - 6);
+    // نافذة شبكية
+    g.fillStyle = '#090d16';
+    g.fillRect(34, 20, 60, 42);
+    g.strokeStyle = '#94a3b8';
+    g.lineWidth = 1.5;
+    for (let x = 34; x <= 94; x += 12) { g.beginPath(); g.moveTo(x, 20); g.lineTo(x, 62); g.stroke(); }
+    for (let y = 20; y <= 62; y += 10) { g.beginPath(); g.moveTo(34, y); g.lineTo(94, y); g.stroke(); }
+    // مقبض وقفل إلكتروني
+    g.fillStyle = '#ef4444';
+    g.fillRect(96, 72, 12, 18);
+    g.fillStyle = '#cbd5e1';
+    g.fillRect(20, 76, 26, 6);
+  }),
+  // 4: بوابة غرفة النواة النهائية
+  4: makeTexture((g, s) => {
+    g.fillStyle = '#181018';
+    g.fillRect(0, 0, s, s);
+    g.strokeStyle = '#ef4444';
+    g.lineWidth = 4;
+    g.strokeRect(6, 6, s - 12, s - 12);
+    g.fillStyle = '#7f1d1d';
+    g.beginPath(); g.arc(64, 54, 24, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = '#fca5a5';
+    g.lineWidth = 2.5;
+    g.stroke();
+    g.fillStyle = '#fef08a';
+    g.fillRect(58, 40, 12, 28);
+  })
+};
+
+// خريطة الطابق السفلي (16x16)
+const MAP_W = 16, MAP_H = 16;
+const WORLD_MAP = [
+  [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+  [1,0,0,0,1,0,0,0,0,0,1,0,0,0,0,1],
+  [1,0,0,0,1,0,2,2,0,0,3,0,2,0,0,1],
+  [1,0,0,0,0,0,2,0,0,0,1,0,2,0,0,1],
+  [1,1,3,1,1,0,0,0,1,1,1,0,0,0,0,1],
+  [1,0,0,0,0,0,0,0,0,0,0,0,1,1,0,1],
+  [1,0,2,2,0,1,1,3,1,1,0,0,0,0,0,1],
+  [1,0,2,0,0,0,0,0,0,1,0,2,2,0,0,1],
+  [1,0,0,0,1,0,0,0,0,1,0,2,0,0,0,1],
+  [1,1,0,1,1,0,2,0,0,0,0,0,0,1,3,1],
+  [1,0,0,0,0,0,2,0,1,1,1,0,0,1,0,1],
+  [1,0,1,1,0,0,0,0,1,4,1,0,0,0,0,1],
+  [1,0,1,0,0,2,2,0,0,0,0,0,2,2,0,1],
+  [1,0,0,0,0,2,0,0,0,0,0,0,2,0,0,1],
+  [1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,1],
+  [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
+];
+
+// العناصر التفاعلية في القصة
+const ITEMS = [
+  { id: 'note1', kind: 'note', x: 2.5, y: 2.5, taken: false, label: 'سجل الصيانة #01', title: 'الفصل 1: رسالة المهندس المفقود', body: '«إذا كنت تقرأ هذا، فلا ترفع إضاءة الكشاف في وجهه طويلاً. مشروع "الصدى" لم يكن جهاز إرسال... لقد نسخ أصواتنا ومخاوفنا. جمعتُ المفاتيح الثلاثة لغرفة النواة ووزعتها في الممرات قبل أن يحاصرني.»' },
+  { id: 'key1', kind: 'key', x: 13.5, y: 2.5, taken: false, label: 'مفتاح الأمان الأزرق', title: 'تم العثور على المفتاح الأول (1/3)', body: 'مفتاح مشفّر عليه شعار مختبر الصوتيات. بقيت بوابتان تمنعان الوصول إلى غرفة النواة في الجنوب.' },
+  { id: 'tape1', kind: 'tape', x: 6.5, y: 7.5, taken: false, label: 'تسجيل صوتي #02', title: 'الفصل 2: قواعد الصدى', body: '«اكتشفت قاعدته: عندما تركض يصبح أسرع في تتبع خطواتك، وعندما تطفئ الكشاف وتنحني يضيع أثره في الظلام. استخدم الصمت لصالحك.»' },
+  { id: 'bat1', kind: 'battery', x: 11.5, y: 5.5, taken: false, label: 'بطارية ليثيوم صناعية' },
+  { id: 'key2', kind: 'key', x: 2.5, y: 12.5, taken: false, label: 'مفتاح الأمان القرمزي', title: 'تم العثور على المفتاح الثاني (2/3)', body: 'رائحة الأوزون تزداد كلما اقتربت من منتصف الطابق. الصدى بدأ يقلّد صوت أنفاسك.' },
+  { id: 'tape2', kind: 'tape', x: 14.5, y: 10.5, taken: false, label: 'تسجيل صوتي #03', title: 'الفصل 3: الحقيقة خلف الجدران', body: '«الصدى ليس وحشاً أتى من الخارج... إنه الوعي المتشظي لكل من حوصر هنا. النواة تغذّيه بالطاقة، وإغلاقها سيحبسه للأبد.»' },
+  { id: 'bat2', kind: 'battery', x: 4.5, y: 13.5, taken: false, label: 'بطارية ليثيوم صناعية' },
+  { id: 'key3', kind: 'key', x: 13.5, y: 13.5, taken: false, label: 'مفتاح النواة الرئيسي', title: 'الفصل 4: اكتملت المفاتيح (3/3)', body: 'معك الآن المفاتيح الثلاثة! توجّه إلى بوابة النواة الحمراء في منتصف الطابق (الإحداثي 9,11) لحسم المصير.' }
+];
+
+// --- نظام الصوت التوليدي للرعب ---
+const AudioSys = {
+  ctx: null, droneTimer: null,
+  init() {
     if (!this.ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (AC) this.ctx = new AC();
     }
     if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
   },
-  tone(freq, dur, type = 'sine', gain = 0.08, slideTo = null) {
-    if (!this.enabled || !this.ctx || this.ctx.state !== 'running') return;
+  tone(freq, dur, type = 'sine', vol = 0.08, endFreq = null) {
+    if (!this.ctx || this.ctx.state !== 'running') return;
     try {
-      const now = this.ctx.currentTime;
-      const osc = this.ctx.createOscillator();
+      const t = this.ctx.currentTime;
+      const o = this.ctx.createOscillator();
       const g = this.ctx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, now);
-      if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(25, slideTo), now + dur);
-      g.gain.setValueAtTime(0.0001, now);
-      g.gain.linearRampToValueAtTime(gain, now + 0.015);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-      osc.connect(g); g.connect(this.ctx.destination);
-      osc.start(now); osc.stop(now + dur + 0.02);
+      o.type = type;
+      o.frequency.setValueAtTime(freq, t);
+      if (endFreq) o.frequency.exponentialRampToValueAtTime(Math.max(25, endFreq), t + dur);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(vol, t + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(this.ctx.destination);
+      o.start(t); o.stop(t + dur + 0.02);
     } catch (_) {}
   },
-  pickup() { this.tone(660, 0.12, 'triangle', 0.1, 990); },
-  stomp() { this.tone(110, 0.14, 'sawtooth', 0.12, 48); },
-  scare() { this.tone(240, 0.25, 'sawtooth', 0.15, 65); },
-  heartbeat(fear) {
-    if (fear < 35) return;
-    this.pulseTimer -= 1;
-    const interval = fear > 75 ? 0.42 : 0.72;
-    if (this.pulseTimer <= 0) {
-      this.pulseTimer = interval * 60;
-      this.tone(62, 0.09, 'sine', clamp(fear / 260, 0.05, 0.18), 38);
-    }
-  }
+  step(sprint) { this.tone(sprint ? 95 : 72, 0.07, 'triangle', sprint ? 0.08 : 0.045, 42); },
+  click() { this.tone(920, 0.05, 'square', 0.06, 480); },
+  pickup() { this.tone(520, 0.12, 'triangle', 0.09, 880); },
+  heartbeat(intensity) {
+    this.tone(58, 0.14, 'sine', 0.08 + intensity * 0.14, 34);
+    setTimeout(() => this.tone(52, 0.16, 'sine', 0.06 + intensity * 0.12, 30), 140);
+  },
+  whisper() { this.tone(240, 0.45, 'sawtooth', 0.04, 110); },
+  startAmbience() {
+    this.stopAmbience();
+    this.droneTimer = setInterval(() => {
+      if (!Game.active || Game.paused) return;
+      this.tone(46, 2.2, 'sine', 0.05, 41);
+      if (Math.random() < 0.35) this.whisper();
+    }, 2400);
+  },
+  stopAmbience() { if (this.droneTimer) { clearInterval(this.droneTimer); this.droneTimer = null; } }
 };
 
-function toast(msg) {
-  const el = $('toast');
-  el.textContent = msg;
-  el.classList.add('show');
-  clearTimeout(toast._t);
-  toast._t = setTimeout(() => el.classList.remove('show'), 1800);
-}
-
 const Game = {
-  running: false, paused: false,
-  w: 360, h: 640, dpr: Math.min(window.devicePixelRatio || 1, 2),
-  worldW: 1500, worldH: 1100,
-  camX: 0, camY: 0, time: 0, shake: 0,
-  floor: 1, bestFloor: Number(localStorage.getItem('whisper_best_floor') || 1),
-  player: null, stalker: null,
-  walls: [], hideSpots: [], items: [], exitDoor: null,
-  keysCollected: 0, keysNeeded: 3,
-  input: { jx: 0, jy: 0, up: false, down: false, left: false, right: false }
+  active: false, paused: false, w: 360, h: 640,
+  px: 2.2, py: 1.8, dir: 0.4,
+  hp: 100, battery: 100, stamina: 100,
+  flashlightOn: true, crouching: false, sprinting: false,
+  keys: 0, tapes: 0, bobPhase: 0, stepAccum: 0, heartAccum: 0,
+  // كيان الصدى بتفاصيله
+  monster: { x: 10.5, y: 10.5, state: 'stalk', alertTimer: 0, anim: 0, roarCd: 0 },
+  input: { moveX: 0, moveY: 0, kFwd: 0, kBack: 0, kLeft: 0, kRight: 0, turn: 0 },
+  nearbyItem: null, nearCoreDoor: false
 };
 
 function resize() {
   const r = canvas.parentElement.getBoundingClientRect();
   Game.w = Math.max(1, Math.floor(r.width));
   Game.h = Math.max(1, Math.floor(r.height));
-  Game.dpr = Math.min(window.devicePixelRatio || 1, 2);
-  canvas.width = Math.floor(Game.w * Game.dpr);
-  canvas.height = Math.floor(Game.h * Game.dpr);
-  ctx.setTransform(Game.dpr, 0, 0, Game.dpr, 0, 0);
+  canvas.width = Game.w;
+  canvas.height = Game.h;
 }
 window.addEventListener('resize', resize);
 resize();
 
-function buildFloor(fl) {
-  Game.floor = fl;
-  Game.keysCollected = 0;
-  Game.keysNeeded = Math.min(5, 2 + Math.floor((fl + 1) / 2));
-
-  Game.player = {
-    x: 160, y: 180, r: 16, spd: 215,
-    hp: 100, maxHp: 100,
-    battery: 100, lampOn: true,
-    fear: 0,
-    aimAngle: 0,
-    dashCd: 0, dashTimer: 0,
-    flashCd: 0, flashBeam: 0,
-    hidden: false, invuln: 0
-  };
-
-  Game.stalker = {
-    x: Game.worldW - 220, y: Game.worldH - 220, r: 22,
-    spd: 145 + Math.min(95, fl * 11),
-    stunTimer: 0, alert: false, pulse: 0
-  };
-
-  Game.walls = [
-    { x: 320, y: 110, w: 34, h: 270 },
-    { x: 580, y: 240, w: 290, h: 34 },
-    { x: 350, y: 510, w: 320, h: 34 },
-    { x: 890, y: 140, w: 34, h: 320 },
-    { x: 1060, y: 380, w: 250, h: 34 },
-    { x: 640, y: 740, w: 420, h: 34 },
-    { x: 240, y: 790, w: 34, h: 210 }
-  ];
-
-  Game.hideSpots = [
-    { x: 265, y: 145, w: 36, h: 36, label: 'ظل' },
-    { x: 525, y: 180, w: 36, h: 36, label: 'ظل' },
-    { x: 830, y: 190, w: 36, h: 36, label: 'ظل' },
-    { x: 740, y: 580, w: 36, h: 36, label: 'ظل' },
-    { x: 1180, y: 690, w: 36, h: 36, label: 'ظل' }
-  ];
-
-  Game.exitDoor = { x: Game.worldW - 140, y: 140, w: 44, h: 56, unlocked: false };
-
-  const keyCoords = [
-    { x: 460, y: 165 },
-    { x: 760, y: 390 },
-    { x: 1190, y: 230 },
-    { x: 450, y: 890 },
-    { x: 1140, y: 880 }
-  ];
-
-  Game.items = [];
-  for (let i = 0; i < Game.keysNeeded; i++) {
-    const pt = keyCoords[i % keyCoords.length];
-    Game.items.push({ kind: 'key', x: pt.x, y: pt.y, r: 12 });
-  }
-  Game.items.push(
-    { kind: 'bat', x: 300, y: 430, r: 11 },
-    { kind: 'bat', x: 970, y: 620, r: 11 },
-    { kind: 'med', x: 690, y: 160, r: 11 },
-    { kind: 'med', x: 950, y: 920, r: 11 }
-  );
-
-  toast(`الطابق ${fl}: اجمع ${Game.keysNeeded} مفاتيح للخروج`);
+function isWall(x, y) {
+  const mx = Math.floor(x), my = Math.floor(y);
+  if (mx < 0 || my < 0 || mx >= MAP_W || my >= MAP_H) return true;
+  return WORLD_MAP[my][mx] > 0;
 }
 
-function circleHitsWall(x, y, r) {
-  if (x - r < 24 || x + r > Game.worldW - 24 || y - r < 24 || y + r > Game.worldH - 24) return true;
-  for (const w of Game.walls) {
-    const cx = clamp(x, w.x, w.x + w.w);
-    const cy = clamp(y, w.y, w.y + w.h);
-    if (Math.hypot(x - cx, y - cy) < r) return true;
-  }
-  return false;
-}
-
-function moveWithSlide(ent, dx, dy) {
-  const nx = ent.x + dx;
-  if (!circleHitsWall(nx, ent.y, ent.r)) ent.x = nx;
-  const ny = ent.y + dy;
-  if (!circleHitsWall(ent.x, ny, ent.r)) ent.y = ny;
-}
-
-function toggleHide() {
-  const p = Game.player;
-  if (!p || !Game.running || Game.paused) return;
-  if (p.hidden) {
-    p.hidden = false;
-    $('hideBadge').classList.add('hidden');
-    toast('خرجت من المخبأ');
-    return;
-  }
-  const nearSpot = Game.hideSpots.find(s => Math.hypot(p.x - (s.x + s.w / 2), p.y - (s.y + s.h / 2)) < 58);
-  if (!nearSpot) {
-    toast('اقترب من منطقة ظل (مخبأ) للاختباء');
-    return;
-  }
-  p.hidden = true;
-  p.x = nearSpot.x + nearSpot.w / 2;
-  p.y = nearSpot.y + nearSpot.h / 2;
-  $('hideBadge').classList.remove('hidden');
-  toast('أنت مختبئ — ابقَ هادئاً');
-}
-
-function triggerFlash() {
-  const p = Game.player, s = Game.stalker;
-  if (!p || !s || !Game.running || Game.paused) return;
-  if (p.flashCd > 0) { toast(`الوميض جاهز خلال ${p.flashCd.toFixed(1)}ث`); return; }
-  if (p.battery < 18) { toast('البطارية منخفضة للوميض'); return; }
-  p.battery = Math.max(0, p.battery - 18);
-  p.flashCd = 3.2;
-  p.flashBeam = 0.25;
-  Game.shake = 10;
-  AudioEngine.tone(920, 0.14, 'sawtooth', 0.12, 210);
-
-  const dist = Math.hypot(s.x - p.x, s.y - p.y);
-  const angToStalker = Math.atan2(s.y - p.y, s.x - p.x);
-  const diff = Math.abs(Math.atan2(Math.sin(angToStalker - p.aimAngle), Math.cos(angToStalker - p.aimAngle)));
-  if (dist < 320 && diff < 0.72) {
-    s.stunTimer = 2.6;
-    p.fear = Math.max(0, p.fear - 28);
-    toast('أبهرت الكيان بالوميض! أهرب الآن');
-  } else {
-    toast('أطلقت وميضاً ضوئياً');
-  }
-}
-
-function triggerDash() {
-  const p = Game.player;
-  if (!p || !Game.running || Game.paused || p.dashCd > 0) return;
-  p.hidden = false;
-  $('hideBadge').classList.add('hidden');
-  p.dashTimer = 0.16;
-  p.dashCd = 1.25;
-  p.invuln = 0.3;
-  AudioEngine.tone(520, 0.08, 'sine', 0.1, 820);
-}
-
-function toggleLamp() {
-  const p = Game.player;
-  if (!p || !Game.running || Game.paused) return;
-  if (!p.lampOn && p.battery <= 1) { toast('البطارية فارغة'); return; }
-  p.lampOn = !p.lampOn;
-  AudioEngine.tone(p.lampOn ? 740 : 320, 0.05, 'triangle', 0.07);
-}
-
-function finishFloor(won) {
-  Game.running = false;
-  if (won) {
-    if (Game.floor >= Game.bestFloor) {
-      Game.bestFloor = Game.floor + 1;
-      localStorage.setItem('whisper_best_floor', String(Game.bestFloor));
+function openStoryNote(head, title, body, choices = null) {
+  Game.paused = true;
+  $('noteHead').textContent = head;
+  $('noteTitle').textContent = title;
+  $('noteBody').textContent = body;
+  const act = $('noteActions');
+  act.innerHTML = '';
+  if (choices) {
+    for (const ch of choices) {
+      const b = document.createElement('button');
+      b.className = ch.primary ? 'main-btn' : 'sec-btn';
+      b.textContent = ch.label;
+      b.onclick = () => { $('storyModal').classList.add('hidden'); ch.fn(); };
+      act.appendChild(b);
     }
-    $('overTitle').textContent = `نجوت من الطابق ${Game.floor}`;
-    $('btnNextOrRetry').textContent = `دخول الطابق ${Game.floor + 1} →`;
-    $('btnNextOrRetry').dataset.mode = 'next';
   } else {
-    AudioEngine.scare();
-    $('overTitle').textContent = 'ابتلعك الظلام';
-    $('btnNextOrRetry').textContent = 'إعادة المحاولة';
-    $('btnNextOrRetry').dataset.mode = 'retry';
+    const b = document.createElement('button');
+    b.className = 'main-btn';
+    b.textContent = 'متابعة الاستكشاف';
+    b.onclick = () => { $('storyModal').classList.add('hidden'); Game.paused = false; };
+    act.appendChild(b);
   }
+  $('storyModal').classList.remove('hidden');
+}
+
+function triggerEnding(type) {
+  Game.active = false;
+  AudioSys.stopAmbience();
   $('hud').classList.add('hidden');
-  $('pauseBtn').classList.add('hidden');
-  $('controls').classList.add('hidden');
-  $('sumFloor').textContent = String(Game.floor);
-  $('sumKeys').textContent = `${Game.keysCollected}/${Game.keysNeeded}`;
-  $('sumBest').textContent = String(Game.bestFloor);
-  $('overScreen').classList.remove('hidden');
+  $('touchUI').classList.add('hidden');
+  $('lookZone').classList.add('hidden');
+  if (type === 'seal') {
+    $('endTag').textContent = 'النهاية الأولى • التضحية والإغلاق';
+    $('endTitle').textContent = 'سُجن الصدى في الأعماق';
+    $('endDesc').textContent = 'أدخلت المفاتيح الثلاثة وأغلقت نواة السديم نهائياً. انقطعت الطاقة عن الطابق السفلي وتلاشى الصدى في الصمت، بينما بقيت تنتظر فريق الإنقاذ في العتمة الهادئة بعد أن أنقذت من في الأعلى.';
+  } else if (type === 'escape') {
+    $('endTag').textContent = 'النهاية الثانية • الهروب المشوّه';
+    $('endTitle').textContent = 'نجوت... لكن الصوت تبعك';
+    $('endDesc').textContent = 'فتحت مصعد الطوارئ وصعدت إلى السطح حياً، لكن مع أول خطوة لك في الخارج سمعت وقع خطواتٍ ثانية خلفك تكرر أنفاسك بنفس الإيقاع.';
+  } else {
+    $('endTag').textContent = 'نهاية مظلمة';
+    $('endTitle').textContent = 'أصبحت صدىً جديداً';
+    $('endDesc').textContent = 'أمسك بك الصدى في ظلام الممرات. الآن ستبقى خطواتك تتردد في الطابق المفقود بانتظار مهندس الصيانة القادم.';
+  }
+  $('screenEnd').classList.remove('hidden');
 }
 
-function step(dt) {
-  const p = Game.player, s = Game.stalker;
-  if (!p || !s) return;
-  Game.time += dt;
-  Game.shake = Math.max(0, Game.shake - dt * 28);
-  p.dashCd = Math.max(0, p.dashCd - dt);
-  p.dashTimer = Math.max(0, p.dashTimer - dt);
-  p.flashCd = Math.max(0, p.flashCd - dt);
-  p.flashBeam = Math.max(0, p.flashBeam - dt);
-  p.invuln = Math.max(0, p.invuln - dt);
-
-  let mx = Game.input.jx + (Game.input.right ? 1 : 0) - (Game.input.left ? 1 : 0);
-  let my = Game.input.jy + (Game.input.down ? 1 : 0) - (Game.input.up ? 1 : 0);
-  const mag = Math.hypot(mx, my);
-  if (mag > 1) { mx /= mag; my /= mag; }
-
-  if (!p.hidden && mag > 0.08) {
-    p.aimAngle = Math.atan2(my, mx);
-    const spd = p.dashTimer > 0 ? p.spd * 2.4 : p.spd;
-    moveWithSlide(p, mx * spd * dt, my * spd * dt);
-  }
-
-  if (p.lampOn && p.battery > 0 && !p.hidden) {
-    p.battery = Math.max(0, p.battery - dt * 2.1);
-    if (p.battery <= 0) { p.lampOn = false; toast('نفدت بطارية المصباح!'); }
-  }
-
-  const dist = Math.hypot(s.x - p.x, s.y - p.y);
-  const proximityFear = p.hidden ? 2 : clamp((1 - dist / 460) * 34, 0, 34);
-  const darkFear = (!p.lampOn && !p.hidden) ? 8 : 0;
-  p.fear = clamp(p.fear + (proximityFear + darkFear - (p.hidden ? 14 : 6)) * dt, 0, 100);
-  AudioEngine.heartbeat(p.fear);
-
-  if (p.fear >= 100 && p.invuln <= 0) {
-    p.hp = Math.max(0, p.hp - 24 * dt);
-    if (p.hp <= 0) { finishFloor(false); return; }
-  }
-
-  if (s.stunTimer > 0) {
-    s.stunTimer = Math.max(0, s.stunTimer - dt);
-  } else {
-    const targetX = p.hidden ? (Game.worldW * 0.5 + Math.cos(Game.time * 0.7) * 260) : p.x;
-    const targetY = p.hidden ? (Game.worldH * 0.5 + Math.sin(Game.time * 0.7) * 220) : p.y;
-    const ang = Math.atan2(targetY - s.y, targetX - s.x);
-    const chaseSpd = (!p.hidden && dist < 340) ? s.spd * 1.16 : s.spd * 0.72;
-    moveWithSlide(s, Math.cos(ang) * chaseSpd * dt, Math.sin(ang) * chaseSpd * dt);
-    s.pulse += dt * 7;
-    if (Math.sin(s.pulse) > 0.96 && dist < 520) AudioEngine.stomp();
-  }
-
-  if (!p.hidden && dist < p.r + s.r - 4 && p.invuln <= 0 && s.stunTimer <= 0) {
-    p.hp = Math.max(0, p.hp - 36);
-    p.invuln = 1.0;
-    p.fear = clamp(p.fear + 25, 0, 100);
-    Game.shake = 16;
-    AudioEngine.scare();
-    toast('الكيان أصابك! اختبئ أو استخدم الوميض');
-    if (p.hp <= 0) { finishFloor(false); return; }
-  }
-
-  Game.items = Game.items.filter(it => {
-    if (Math.hypot(p.x - it.x, p.y - it.y) < p.r + it.r + 6) {
-      AudioEngine.pickup();
-      if (it.kind === 'key') {
-        Game.keysCollected++;
-        toast(`مفتاح (${Game.keysCollected}/${Game.keysNeeded})`);
-        if (Game.keysCollected >= Game.keysNeeded) {
-          Game.exitDoor.unlocked = true;
-          toast('🔓 فُتح باب الخروج! توجّه إليه فوراً');
-        }
-      } else if (it.kind === 'bat') {
-        p.battery = Math.min(100, p.battery + 42);
-        toast('+42% بطارية مصباح');
-      } else if (it.kind === 'med') {
-        p.hp = Math.min(p.maxHp, p.hp + 35);
-        p.fear = Math.max(0, p.fear - 20);
-        toast('+35 صحة وهدأ التوتر');
-      }
-      return false;
+function interact() {
+  if (!Game.active || Game.paused) return;
+  if (Game.nearCoreDoor) {
+    if (Game.keys < 3) {
+      AudioSys.click();
+      openStoryNote('بوابة غرفة النواة', 'البوابة مقفلة إلكترونياً', `تحتاج إلى 3 مفاتيح أمان لفتح بوابة النواة. معك حالياً (${Game.keys}/3).`);
+    } else {
+      openStoryNote('الفصل الرابع • غرفة النواة', 'القرار الأخير أمام النواة',
+        'تقف الآن أمام قلب تجربة السديم. الصدى يطرق البوابة المعدنية خلفك بعنف! كيف ستنهي القصة؟',
+        [
+          { label: '🔒 إغلاق النواة وحبس الصدى للأبد', primary: true, fn: () => triggerEnding('seal') },
+          { label: '🚪 تفعيل مصعد الطوارئ والهروب', primary: false, fn: () => triggerEnding('escape') }
+        ]
+      );
     }
-    return true;
-  });
-
-  const door = Game.exitDoor;
-  if (door.unlocked && Math.hypot(p.x - (door.x + door.w / 2), p.y - (door.y + door.h / 2)) < 46) {
-    finishFloor(true);
     return;
   }
-
-  Game.camX = lerp(Game.camX, clamp(p.x - Game.w * 0.5, 0, Math.max(0, Game.worldW - Game.w)), Math.min(1, dt * 8));
-  Game.camY = lerp(Game.camY, clamp(p.y - Game.h * 0.5, 0, Math.max(0, Game.worldH - Game.h)), Math.min(1, dt * 8));
-
-  $('hpTxt').textContent = Math.ceil(p.hp);
-  $('hpBar').style.width = `${(p.hp / p.maxHp) * 100}%`;
-  $('batTxt').textContent = `${Math.round(p.battery)}%`;
-  $('batBar').style.width = `${p.battery}%`;
-  $('fearTxt').textContent = `${Math.round(p.fear)}%`;
-  $('fearBar').style.width = `${p.fear}%`;
-  $('floorTxt').textContent = `الطابق ${Game.floor}`;
-  $('objTxt').textContent = door.unlocked ? 'توجه إلى باب الخروج المضيء!' : `اجمع المفاتيح (${Game.keysCollected}/${Game.keysNeeded})`;
-  $('bestFloor').textContent = String(Game.bestFloor);
-  $('keysCount').textContent = String(Game.keysCollected);
-  $('keysNeed').textContent = String(Game.keysNeeded);
-  $('cellsLeft').textContent = String(Game.items.filter(i => i.kind === 'bat').length);
+  const it = Game.nearbyItem;
+  if (!it) return;
+  it.taken = true;
+  AudioSys.pickup();
+  if (it.kind === 'battery') {
+    Game.battery = clamp(Game.battery + 55, 0, 100);
+    return;
+  }
+  if (it.kind === 'key') {
+    Game.keys++;
+    $('invKeys').textContent = `🔑 المفاتيح: ${Game.keys}/3`;
+    if (Game.keys >= 3) $('invKeys').classList.add('ok');
+  } else if (it.kind === 'tape') {
+    Game.tapes++;
+    $('invTapes').textContent = `📼 التسجيلات: ${Game.tapes}/3`;
+    if (Game.tapes >= 3) $('invTapes').classList.add('ok');
+  }
+  updateChapterHud();
+  openStoryNote(it.label, it.title, it.body);
 }
 
-function render() {
-  ctx.fillStyle = '#030408';
-  ctx.fillRect(0, 0, Game.w, Game.h);
+function updateChapterHud() {
+  if (Game.keys >= 3) {
+    $('chapTitle').textContent = 'الفصل 4: غرفة النواة';
+    $('objText').textContent = 'توجّه لبوابة النواة الحمراء (منتصف الطابق) واحسم القصة';
+  } else if (Game.keys === 2) {
+    $('chapTitle').textContent = 'الفصل 3: ممر التسجيلات';
+    $('objText').textContent = 'ابحث عن المفتاح الثالث الأخير في الركن الجنوبي الشرقي';
+  } else if (Game.keys === 1) {
+    $('chapTitle').textContent = 'الفصل 2: مختبر الصدى';
+    $('objText').textContent = 'اجمع المفتاح الثاني وتجنب الركض أو الكشاف عند اقتراب الصدى';
+  } else {
+    $('chapTitle').textContent = 'الفصل 1: المدخل المهجور';
+    $('objText').textContent = 'استكشف الممرات واجمع المفاتيح الثلاثة والتسجيلات';
+  }
+}
 
-  const p = Game.player, s = Game.stalker;
-  if (!p || !s) return;
+function stepGame(dt) {
+  if (!Game.active || Game.paused) return;
 
-  const shX = Game.shake > 0 ? rand(-Game.shake, Game.shake) : 0;
-  const shY = Game.shake > 0 ? rand(-Game.shake, Game.shake) : 0;
+  // حركة اللاعب
+  const fwdInput = clamp(-Game.input.moveY + Game.input.kFwd - Game.input.kBack, -1, 1);
+  const strafeInput = clamp(Game.input.moveX + Game.input.kRight - Game.input.kLeft, -1, 1);
+  Game.dir += Game.input.turn * 2.3 * dt;
 
+  const canSprint = Game.sprinting && Game.stamina > 5 && !Game.crouching && Math.abs(fwdInput) > 0.1;
+  const speed = Game.crouching ? 1.35 : (canSprint ? 3.55 : 2.35);
+  if (canSprint) Game.stamina = Math.max(0, Game.stamina - 24 * dt);
+  else Game.stamina = Math.min(100, Game.stamina + 14 * dt);
+
+  const cos = Math.cos(Game.dir), sin = Math.sin(Game.dir);
+  const vx = (cos * fwdInput - sin * strafeInput) * speed * dt;
+  const vy = (sin * fwdInput + cos * strafeInput) * speed * dt;
+  const pad = 0.24;
+  if (!isWall(Game.px + vx + Math.sign(vx) * pad, Game.py)) Game.px += vx;
+  if (!isWall(Game.px, Game.py + vy + Math.sign(vy) * pad)) Game.py += vy;
+
+  const moving = Math.hypot(vx, vy) > 0.001;
+  if (moving) {
+    Game.bobPhase += dt * (canSprint ? 13 : 8);
+    Game.stepAccum += dt * (canSprint ? 2.8 : 1.7);
+    if (Game.stepAccum >= 1) { Game.stepAccum = 0; AudioSys.step(canSprint); }
+  }
+
+  // استهلاك البطارية
+  if (Game.flashlightOn && Game.battery > 0) {
+    Game.battery = Math.max(0, Game.battery - 1.55 * dt);
+    if (Game.battery <= 0) Game.flashlightOn = false;
+  }
+
+  // ذكاء "الصدى" القائم على الصوت والضوء
+  const m = Game.monster;
+  m.anim += dt * 7;
+  const distToPlayer = Math.hypot(Game.px - m.x, Game.py - m.y);
+  const noiseLevel = (canSprint ? 7.5 : (moving && !Game.crouching ? 4.2 : 1.4)) + (Game.flashlightOn ? 3.2 : 0);
+
+  if (distToPlayer < noiseLevel) m.alertTimer = 4.0;
+  else m.alertTimer = Math.max(0, m.alertTimer - dt);
+
+  const mSpeed = m.alertTimer > 0 ? (1.85 + Game.keys * 0.18) : 0.95;
+  let targetX = Game.px, targetY = Game.py;
+  if (m.alertTimer <= 0) {
+    targetX = 8 + Math.cos(m.anim * 0.12) * 5;
+    targetY = 8 + Math.sin(m.anim * 0.12) * 5;
+  }
+  const ang = Math.atan2(targetY - m.y, targetX - m.x);
+  const mx = Math.cos(ang) * mSpeed * dt;
+  const my = Math.sin(ang) * mSpeed * dt;
+  if (!isWall(m.x + mx, m.y)) m.x += mx;
+  else if (!isWall(m.x, m.y + Math.sign(my || 1) * mSpeed * dt)) m.y += Math.sign(my || 1) * mSpeed * dt;
+  if (!isWall(m.x, m.y + my)) m.y += my;
+
+  if (distToPlayer < 6.5) {
+    const danger = clamp(1 - distToPlayer / 6.5, 0, 1);
+    Game.heartAccum += dt * (1.2 + danger * 2.2);
+    if (Game.heartAccum >= 1) { Game.heartAccum = 0; AudioSys.heartbeat(danger); }
+  }
+  if (distToPlayer < 0.62) {
+    Game.hp = Math.max(0, Game.hp - 55 * dt);
+    if (Game.hp <= 0) { triggerEnding('caught'); return; }
+  } else {
+    Game.hp = Math.min(100, Game.hp + 3 * dt);
+  }
+
+  // فحص العناصر القريبة وبوابة النواة
+  Game.nearbyItem = ITEMS.find(it => !it.taken && Math.hypot(it.x - Game.px, it.y - Game.py) < 1.15) || null;
+  const lookX = Game.px + Math.cos(Game.dir) * 1.15;
+  const lookY = Game.py + Math.sin(Game.dir) * 1.15;
+  Game.nearCoreDoor = (WORLD_MAP[Math.floor(lookY)] && WORLD_MAP[Math.floor(lookY)][Math.floor(lookX)] === 4);
+
+  const pr = $('promptBox');
+  const ret = $('reticle');
+  if (Game.nearCoreDoor) {
+    pr.textContent = Game.keys >= 3 ? '✋ افتح بوابة النواة (3/3)' : `🔒 بوابة النواة (${Game.keys}/3 مفاتيح)`;
+    pr.classList.remove('hidden'); ret.classList.add('active');
+  } else if (Game.nearbyItem) {
+    pr.textContent = `✋ التقط: ${Game.nearbyItem.label}`;
+    pr.classList.remove('hidden'); ret.classList.add('active');
+  } else {
+    pr.classList.add('hidden'); ret.classList.remove('active');
+  }
+
+  $('hpFill').style.width = `${Game.hp}%`; $('hpTxt').textContent = `${Math.ceil(Game.hp)}%`;
+  $('batFill').style.width = `${Game.battery}%`; $('batTxt').textContent = `${Math.ceil(Game.battery)}%`;
+  $('stamFill').style.width = `${Game.stamina}%`; $('stamTxt').textContent = `${Math.ceil(Game.stamina)}%`;
+}
+
+// --- رسم كائن "الصدى" بتشريح مرعب مفصل (بدون أي دوائر صماء) ---
+function drawEchoMonster(sx, sy, size, lightLevel) {
+  const m = Game.monster;
+  const sway = Math.sin(m.anim * 1.6) * size * 0.06;
+  const clawSwing = Math.cos(m.anim * 2.1) * size * 0.08;
   ctx.save();
-  ctx.translate(-Game.camX + shX, -Game.camY + shY);
+  ctx.translate(sx, sy);
+  ctx.globalAlpha = clamp(0.35 + lightLevel * 0.85, 0.35, 1);
 
-  ctx.strokeStyle = 'rgba(255,255,255,0.03)';
-  ctx.lineWidth = 1;
-  for (let gx = 0; gx <= Game.worldW; gx += 60) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, Game.worldH); ctx.stroke(); }
-  for (let gy = 0; gy <= Game.worldH; gy += 60) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(Game.worldW, gy); ctx.stroke(); }
+  // هالة تشويش ظلية خلف الكيان
+  const aura = ctx.createRadialGradient(0, -size * 0.1, size * 0.05, 0, 0, size * 0.65);
+  aura.addColorStop(0, 'rgba(127,29,29,0.55)');
+  aura.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = aura;
+  ctx.fillRect(-size * 0.7, -size * 0.7, size * 1.4, size * 1.4);
 
-  for (const hs of Game.hideSpots) {
-    ctx.fillStyle = 'rgba(22,101,52,0.28)';
-    ctx.strokeStyle = 'rgba(74,222,128,0.55)';
-    ctx.lineWidth = 1.5;
-    ctx.fillRect(hs.x, hs.y, hs.w, hs.h);
-    ctx.strokeRect(hs.x, hs.y, hs.w, hs.h);
-  }
+  // الأرجل الطويلة المنحنية
+  ctx.strokeStyle = '#090b10';
+  ctx.lineWidth = Math.max(3, size * 0.055);
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(-size * 0.09, size * 0.12);
+  ctx.lineTo(-size * 0.18 + sway * 0.4, size * 0.32);
+  ctx.lineTo(-size * 0.13, size * 0.52);
+  ctx.moveTo(size * 0.09, size * 0.12);
+  ctx.lineTo(size * 0.19 - sway * 0.4, size * 0.32);
+  ctx.lineTo(size * 0.14, size * 0.52);
+  ctx.stroke();
 
-  const d = Game.exitDoor;
-  ctx.fillStyle = d.unlocked ? 'rgba(34,197,94,0.35)' : 'rgba(127,29,29,0.35)';
-  ctx.strokeStyle = d.unlocked ? '#4ade80' : '#ef4444';
-  ctx.lineWidth = 2.5;
-  ctx.fillRect(d.x, d.y, d.w, d.h);
-  ctx.strokeRect(d.x, d.y, d.w, d.h);
+  // الجذع الهزيل والأضلاع البارزة
+  ctx.fillStyle = '#0d1017';
+  ctx.strokeStyle = '#334155';
+  ctx.lineWidth = Math.max(1.5, size * 0.02);
+  ctx.beginPath();
+  ctx.moveTo(-size * 0.14, -size * 0.22);
+  ctx.lineTo(size * 0.14, -size * 0.22);
+  ctx.lineTo(size * 0.09, size * 0.14);
+  ctx.lineTo(-size * 0.09, size * 0.14);
+  ctx.closePath();
+  ctx.fill(); ctx.stroke();
 
-  for (const it of Game.items) {
-    ctx.save();
-    ctx.translate(it.x, it.y + Math.sin(Game.time * 4 + it.x) * 3);
-    ctx.fillStyle = it.kind === 'key' ? '#fde047' : (it.kind === 'bat' ? '#38bdf8' : '#4ade80');
-    ctx.beginPath(); ctx.arc(0, 0, it.r, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
-  }
-
-  for (const w of Game.walls) {
-    ctx.fillStyle = '#111625';
-    ctx.strokeStyle = '#334155';
-    ctx.lineWidth = 2;
-    ctx.fillRect(w.x, w.y, w.w, w.h);
-    ctx.strokeRect(w.x, w.y, w.w, w.h);
-  }
-
-  ctx.save();
-  ctx.translate(s.x, s.y);
-  ctx.fillStyle = s.stunTimer > 0 ? '#64748b' : '#991b1b';
-  ctx.strokeStyle = s.stunTimer > 0 ? '#fde047' : '#ff4d6d';
-  ctx.lineWidth = 2.5;
-  ctx.beginPath(); ctx.arc(0, 0, s.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = '#fef08a';
-  ctx.beginPath(); ctx.arc(-6, -4, 3.5, 0, Math.PI * 2); ctx.arc(6, -4, 3.5, 0, Math.PI * 2); ctx.fill();
-  ctx.restore();
-
-  if (!p.hidden) {
-    ctx.save();
-    ctx.translate(p.x, p.y);
-    ctx.fillStyle = '#e2e8f0';
-    ctx.strokeStyle = '#38bdf8';
-    ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(0, 0, p.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.restore();
-  }
-
-  if (p.flashBeam > 0) {
-    ctx.save();
-    ctx.fillStyle = 'rgba(254,240,138,0.35)';
+  // أضلاع شاحبة
+  ctx.strokeStyle = 'rgba(148,163,184,0.45)';
+  for (let r = -0.14; r <= 0.04; r += 0.06) {
     ctx.beginPath();
-    ctx.moveTo(p.x, p.y);
-    ctx.arc(p.x, p.y, 320, p.aimAngle - 0.55, p.aimAngle + 0.55);
-    ctx.closePath(); ctx.fill();
-    ctx.restore();
+    ctx.moveTo(-size * 0.09, size * r);
+    ctx.quadraticCurveTo(0, size * (r + 0.025), size * 0.09, size * r);
+    ctx.stroke();
   }
 
+  // الأذرع الطويلة جداً بمخالب حادة
+  ctx.strokeStyle = '#0b0e14';
+  ctx.lineWidth = Math.max(2.5, size * 0.042);
+  ctx.beginPath();
+  ctx.moveTo(-size * 0.14, -size * 0.19);
+  ctx.lineTo(-size * 0.28, size * 0.05 + clawSwing);
+  ctx.lineTo(-size * 0.22, size * 0.34 + clawSwing);
+  ctx.moveTo(size * 0.14, -size * 0.19);
+  ctx.lineTo(size * 0.29, size * 0.05 - clawSwing);
+  ctx.lineTo(size * 0.23, size * 0.34 - clawSwing);
+  ctx.stroke();
+
+  // مخالب معدنية/عظمية
+  ctx.strokeStyle = '#cbd5e1';
+  ctx.lineWidth = Math.max(1.2, size * 0.015);
+  for (const side of [-1, 1]) {
+    const hx = side * size * 0.225;
+    const hy = size * 0.34 + (side < 0 ? clawSwing : -clawSwing);
+    for (let f = -1; f <= 1; f++) {
+      ctx.beginPath();
+      ctx.moveTo(hx, hy);
+      ctx.lineTo(hx + f * size * 0.035, hy + size * 0.09);
+      ctx.stroke();
+    }
+  }
+
+  // الرأس المائل والقناع المشوّه
+  ctx.save();
+  ctx.translate(sway * 0.8, -size * 0.31);
+  ctx.rotate(Math.sin(m.anim) * 0.14);
+  ctx.fillStyle = '#cbd5e1';
+  ctx.strokeStyle = '#1e293b';
+  ctx.lineWidth = Math.max(1.5, size * 0.02);
+  ctx.beginPath();
+  ctx.moveTo(0, -size * 0.13);
+  ctx.quadraticCurveTo(size * 0.12, -size * 0.08, size * 0.08, size * 0.09);
+  ctx.lineTo(0, size * 0.13);
+  ctx.lineTo(-size * 0.08, size * 0.09);
+  ctx.quadraticCurveTo(-size * 0.12, -size * 0.08, 0, -size * 0.13);
+  ctx.closePath();
+  ctx.fill(); ctx.stroke();
+
+  // العيون الغائرة المتوهجة بالأحمر
+  ctx.fillStyle = m.alertTimer > 0 ? '#ff2a2a' : '#991b1b';
+  ctx.shadowColor = '#ef4444';
+  ctx.shadowBlur = 12;
+  ctx.beginPath();
+  ctx.ellipse(-size * 0.038, -size * 0.02, size * 0.022, size * 0.014, -0.2, 0, Math.PI * 2);
+  ctx.ellipse(size * 0.038, -size * 0.02, size * 0.022, size * 0.014, 0.2, 0, Math.PI * 2);
+  ctx.fill();
   ctx.restore();
+  ctx.restore();
+}
 
-  const sx = p.x - Game.camX + shX;
-  const sy = p.y - Game.camY + shY;
-  const rad = p.hidden ? 115 : (p.lampOn ? 250 : 95);
-  const dark = ctx.createRadialGradient(sx, sy, 28, sx, sy, rad);
-  dark.addColorStop(0, 'rgba(3,4,8,0.05)');
-  dark.addColorStop(0.55, 'rgba(3,4,8,0.72)');
-  dark.addColorStop(1, 'rgba(3,4,8,0.97)');
-  ctx.fillStyle = dark;
-  ctx.fillRect(0, 0, Game.w, Game.h);
+// --- رسم مجسمات العناصر 3D على الأرضية ---
+function drawWorldProp(item, sx, sy, size, lightLevel) {
+  ctx.save();
+  ctx.translate(sx, sy + size * 0.22);
+  ctx.globalAlpha = clamp(0.25 + lightLevel * 0.9, 0.25, 1);
+  if (item.kind === 'key') {
+    ctx.strokeStyle = '#fde047'; ctx.fillStyle = '#ca8a04'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(0, -size * 0.12, size * 0.09, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillRect(-size * 0.02, -size * 0.03, size * 0.04, size * 0.2);
+    ctx.fillRect(0, size * 0.08, size * 0.08, size * 0.035);
+  } else if (item.kind === 'tape') {
+    ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+    ctx.fillRect(-size * 0.16, -size * 0.08, size * 0.32, size * 0.2);
+    ctx.strokeRect(-size * 0.16, -size * 0.08, size * 0.32, size * 0.2);
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fillRect(-size * 0.1, -size * 0.02, size * 0.07, size * 0.07);
+    ctx.fillRect(size * 0.03, -size * 0.02, size * 0.07, size * 0.07);
+  } else if (item.kind === 'battery') {
+    ctx.fillStyle = '#064e3b'; ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 2;
+    ctx.fillRect(-size * 0.09, -size * 0.12, size * 0.18, size * 0.26);
+    ctx.strokeRect(-size * 0.09, -size * 0.12, size * 0.18, size * 0.26);
+    ctx.fillStyle = '#fde047'; ctx.fillRect(-size * 0.04, -size * 0.16, size * 0.08, size * 0.04);
+  } else {
+    // سجل ورقي / ملف تحقيق
+    ctx.fillStyle = '#e2e8f0'; ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2;
+    ctx.fillRect(-size * 0.15, -size * 0.1, size * 0.3, size * 0.22);
+    ctx.strokeRect(-size * 0.15, -size * 0.1, size * 0.3, size * 0.22);
+    ctx.fillStyle = '#475569';
+    ctx.fillRect(-size * 0.1, -size * 0.04, size * 0.2, 2);
+    ctx.fillRect(-size * 0.1, size * 0.02, size * 0.16, 2);
+  }
+  ctx.restore();
+}
 
-  if (p.fear > 45) {
-    ctx.fillStyle = `rgba(220,38,38,${((p.fear - 45) / 55) * 0.16})`;
+// --- رسم يد المهندس والكشاف في المنظور الأول ---
+function drawFirstPersonHand() {
+  const bobX = Math.cos(Game.bobPhase * 0.5) * 8;
+  const bobY = Math.abs(Math.sin(Game.bobPhase)) * 9 + (Game.crouching ? 18 : 0);
+  const bx = Game.w * 0.78 + bobX;
+  const by = Game.h * 0.84 + bobY;
+
+  ctx.save();
+  ctx.translate(bx, by);
+  ctx.rotate(-0.28);
+
+  // ساعد سترة الصيانة
+  const sleeve = ctx.createLinearGradient(-30, 0, 40, 120);
+  sleeve.addColorStop(0, '#1e293b');
+  sleeve.addColorStop(1, '#090d16');
+  ctx.fillStyle = sleeve;
+  ctx.strokeStyle = '#475569';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(-26, 12); ctx.lineTo(32, 12); ctx.lineTo(48, 140); ctx.lineTo(-14, 140);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+
+  // شريط عاكس على الكم
+  ctx.fillStyle = '#ca8a04';
+  ctx.fillRect(-20, 44, 56, 8);
+
+  // جسم الكشاف المعدني الصناعي
+  ctx.fillStyle = '#334155';
+  ctx.strokeStyle = '#94a3b8';
+  ctx.lineWidth = 2;
+  ctx.fillRect(-22, -46, 36, 66);
+  ctx.strokeRect(-22, -46, 36, 66);
+  // رأس الكشاف العريض
+  ctx.fillStyle = '#1e293b';
+  ctx.fillRect(-28, -66, 48, 22);
+  ctx.strokeRect(-28, -66, 48, 22);
+
+  // عدسة الكشاف المضيئة
+  if (Game.flashlightOn && Game.battery > 0) {
+    ctx.fillStyle = '#fef9c3';
+    ctx.shadowColor = '#fde047';
+    ctx.shadowBlur = 24;
+    ctx.fillRect(-23, -69, 38, 5);
+  }
+  ctx.restore();
+}
+
+// --- محرك العرض 3D (Raycasting) ---
+function render3D() {
+  const W = Game.w, H = Game.h;
+  const pitchOffset = (Game.crouching ? -42 : 0) + Math.sin(Game.bobPhase) * 6;
+  const horizon = H * 0.5 + pitchOffset;
+
+  // السقف المظلم والأرضية المبللة العاكسة
+  const ceilGrad = ctx.createLinearGradient(0, 0, 0, horizon);
+  ceilGrad.addColorStop(0, '#020306');
+  ceilGrad.addColorStop(1, '#0b0f18');
+  ctx.fillStyle = ceilGrad;
+  ctx.fillRect(0, 0, W, horizon);
+
+  const floorGrad = ctx.createLinearGradient(0, horizon, 0, H);
+  floorGrad.addColorStop(0, '#090c12');
+  floorGrad.addColorStop(1, '#18202c');
+  ctx.fillStyle = floorGrad;
+  ctx.fillRect(0, horizon, W, H - horizon);
+
+  const fov = Math.PI / 3;
+  const numRays = Math.min(320, Math.floor(W / 2.5));
+  const colW = W / numRays;
+  const zBuf = new Float32Array(numRays);
+
+  for (let i = 0; i < numRays; i++) {
+    const camX = (i / numRays) * 2 - 1;
+    const rayAngle = Game.dir + Math.atan(camX * Math.tan(fov * 0.5));
+    const rayDirX = Math.cos(rayAngle);
+    const rayDirY = Math.sin(rayAngle);
+
+    let mapX = Math.floor(Game.px);
+    let mapY = Math.floor(Game.py);
+    const deltaDistX = Math.abs(1 / (rayDirX || 1e-6));
+    const deltaDistY = Math.abs(1 / (rayDirY || 1e-6));
+    let stepX, stepY, sideDistX, sideDistY;
+
+    if (rayDirX < 0) { stepX = -1; sideDistX = (Game.px - mapX) * deltaDistX; }
+    else { stepX = 1; sideDistX = (mapX + 1.0 - Game.px) * deltaDistX; }
+    if (rayDirY < 0) { stepY = -1; sideDistY = (Game.py - mapY) * deltaDistY; }
+    else { stepY = 1; sideDistY = (mapY + 1.0 - Game.py) * deltaDistY; }
+
+    let hit = 0, side = 0;
+    while (hit === 0) {
+      if (sideDistX < sideDistY) { sideDistX += deltaDistX; mapX += stepX; side = 0; }
+      else { sideDistY += deltaDistY; mapY += stepY; side = 1; }
+      if (mapX < 0 || mapY < 0 || mapX >= MAP_W || mapY >= MAP_H) { hit = 1; break; }
+      if (WORLD_MAP[mapY][mapX] > 0) hit = WORLD_MAP[mapY][mapX];
+    }
+
+    const perpWallDist = Math.max(0.08, side === 0 ? (sideDistX - deltaDistX) : (sideDistY - deltaDistY));
+    zBuf[i] = perpWallDist;
+
+    const lineH = H / perpWallDist;
+    const drawStart = horizon - lineH * 0.5;
+    let wallX = side === 0 ? (Game.py + perpWallDist * rayDirY) : (Game.px + perpWallDist * rayDirX);
+    wallX -= Math.floor(wallX);
+    const texX = Math.floor(wallX * TEX_SIZE);
+
+    const tex = TEXTURES[hit] || TEXTURES[1];
+    ctx.drawImage(tex.canvas, texX, 0, 1, TEX_SIZE, i * colW, drawStart, colW + 0.8, lineH);
+
+    // حساب الإضاءة الديناميكية (المسافة + مخروط الكشاف)
+    const centerFactor = 1 - Math.min(1, Math.abs(camX) * 1.15);
+    const flicker = Game.battery < 22 && Math.random() < 0.08 ? 0.35 : 1;
+    const beam = (Game.flashlightOn && Game.battery > 0) ? (centerFactor * 0.95 * flicker) : 0.14;
+    const shade = clamp(1 - (perpWallDist / (7.5 + beam * 5.5)) * (side === 1 ? 1.15 : 1.0) + beam * 0.25, 0.03, 0.96);
+
+    ctx.fillStyle = `rgba(2,4,9,${1 - shade})`;
+    ctx.fillRect(i * colW, drawStart, colW + 0.8, lineH);
+  }
+
+  // ترتيب ورسم الكائنات ثلاثية الأبعاد (الصدى + الأدوات) مع عمق Z-Buffer
+  const sprites = [];
+  sprites.push({ type: 'monster', x: Game.monster.x, y: Game.monster.y });
+  for (const it of ITEMS) if (!it.taken) sprites.push({ type: 'item', item: it, x: it.x, y: it.y });
+  sprites.sort((a, b) => Math.hypot(b.x - Game.px, b.y - Game.py) - Math.hypot(a.x - Game.px, a.y - Game.py));
+
+  const dirX = Math.cos(Game.dir), dirY = Math.sin(Game.dir);
+  const planeX = -dirY * Math.tan(fov * 0.5), planeY = dirX * Math.tan(fov * 0.5);
+  const invDet = 1.0 / (planeX * dirY - dirX * planeY);
+
+  for (const sp of sprites) {
+    const sx = sp.x - Game.px, sy = sp.y - Game.py;
+    const transX = invDet * (dirY * sx - dirX * sy);
+    const transY = invDet * (-planeY * sx + planeX * sy);
+    if (transY <= 0.18) continue;
+
+    const screenX = (W * 0.5) * (1 + transX / transY);
+    const rayIdx = clamp(Math.floor(screenX / colW), 0, numRays - 1);
+    if (transY >= zBuf[rayIdx]) continue;
+
+    const spSize = Math.abs(H / transY);
+    const light = clamp(1 - transY / (Game.flashlightOn ? 9.5 : 4.2), 0.12, 1);
+    if (sp.type === 'monster') drawEchoMonster(screenX, horizon, spSize, light);
+    else drawWorldProp(sp.item, screenX, horizon, spSize, light);
+  }
+
+  // مخروط إضاءة الكشاف والظلال المحيطية
+  const vig = ctx.createRadialGradient(W * 0.5, H * 0.5, W * (Game.flashlightOn ? 0.14 : 0.05), W * 0.5, H * 0.5, W * 0.65);
+  vig.addColorStop(0, Game.flashlightOn ? 'rgba(254,249,195,0.06)' : 'rgba(0,0,0,0.45)');
+  vig.addColorStop(1, 'rgba(1,2,5,0.92)');
+  ctx.fillStyle = vig;
+  ctx.fillRect(0, 0, W, H);
+
+  // تشويش بصري أحمر عند الخطر الشديد
+  const mDist = Math.hypot(Game.monster.x - Game.px, Game.monster.y - Game.py);
+  if (mDist < 4.5 || Game.hp < 65) {
+    const pulse = clamp(1 - mDist / 4.5, 0, 0.45);
+    ctx.fillStyle = `rgba(185,28,28,${pulse * (0.6 + 0.4 * Math.sin(performance.now() * 0.015))})`;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  drawFirstPersonHand();
+}
+
+let lastT = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, Math.max(0.001, (now - lastT) / 1000));
+  lastT = now;
+  stepGame(dt);
+  if (Game.active) render3D();
+  else {
+    ctx.fillStyle = '#03050a';
     ctx.fillRect(0, 0, Game.w, Game.h);
   }
-}
-
-let prev = performance.now();
-function loop(now) {
-  const dt = Math.min(0.05, Math.max(0.001, (now - prev) / 1000));
-  prev = now;
-  if (Game.running && !Game.paused) step(dt);
-  render();
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
 
-function startFloor(fl) {
-  AudioEngine.ensure();
-  $('menuScreen').classList.add('hidden');
-  $('pauseScreen').classList.add('hidden');
-  $('overScreen').classList.add('hidden');
-  $('hideBadge').classList.add('hidden');
+function startGame() {
+  AudioSys.init();
+  Game.px = 2.2; Game.py = 1.8; Game.dir = 0.35;
+  Game.hp = 100; Game.battery = 100; Game.stamina = 100;
+  Game.flashlightOn = true; Game.crouching = false; Game.sprinting = false;
+  Game.keys = 0; Game.tapes = 0;
+  Game.monster = { x: 10.5, y: 10.5, state: 'stalk', alertTimer: 0, anim: 0, roarCd: 0 };
+  for (const it of ITEMS) it.taken = false;
+  $('invKeys').textContent = '🔑 المفاتيح: 0/3'; $('invKeys').classList.remove('ok');
+  $('invTapes').textContent = '📼 التسجيلات: 0/3'; $('invTapes').classList.remove('ok');
+  updateChapterHud();
+
+  $('screenStart').classList.add('hidden');
+  $('screenEnd').classList.add('hidden');
   $('hud').classList.remove('hidden');
-  $('pauseBtn').classList.remove('hidden');
-  $('controls').classList.remove('hidden');
-  buildFloor(fl);
-  Game.running = true;
-  Game.paused = false;
+  $('touchUI').classList.remove('hidden');
+  $('lookZone').classList.remove('hidden');
+  Game.active = true; Game.paused = false;
+  AudioSys.startAmbience();
+  openStoryNote('مقدمة • مجمع السديم', 'الطابق المفقود — 02:15 صباحاً',
+    'انقطع المصعد بك في الطابق البحثي السفلي. الكشاف في يدك هو وسيلتك الوحيدة للرؤية، لكن تذكّر: صوت خطواتك السريعة وضوء الكشاف يجذبان ما يختبئ في الظلام.');
 }
 
-$('btnPlay').onclick = () => startFloor(Game.bestFloor);
-$('btnSound').onclick = () => {
-  AudioEngine.enabled = !AudioEngine.enabled;
-  $('btnSound').textContent = AudioEngine.enabled ? '🔊 الصوت: مفعّل' : '🔇 الصوت: مكتوم';
-  if (AudioEngine.enabled) AudioEngine.ensure();
-};
-$('pauseBtn').onclick = () => {
-  if (!Game.running) return;
-  Game.paused = !Game.paused;
-  $('pauseScreen').classList.toggle('hidden', !Game.paused);
-};
-$('btnResume').onclick = () => { Game.paused = false; $('pauseScreen').classList.add('hidden'); };
-$('btnRestart').onclick = () => startFloor(Game.floor);
-$('btnToMenu').onclick = () => {
-  Game.running = false; Game.paused = false;
-  $('hud').classList.add('hidden'); $('pauseBtn').classList.add('hidden'); $('controls').classList.add('hidden'); $('pauseScreen').classList.add('hidden');
-  $('menuScreen').classList.remove('hidden');
-};
-$('btnNextOrRetry').onclick = () => {
-  const mode = $('btnNextOrRetry').dataset.mode;
-  startFloor(mode === 'next' ? Game.floor + 1 : Game.floor);
-};
-$('btnOverMenu').onclick = () => {
-  $('overScreen').classList.add('hidden');
-  $('menuScreen').classList.remove('hidden');
-};
+$('btnPlay').onclick = startGame;
+$('btnRestart').onclick = startGame;
 
-$('btnFlash').addEventListener('pointerdown', e => { e.preventDefault(); triggerFlash(); });
-$('btnHide').addEventListener('pointerdown', e => { e.preventDefault(); toggleHide(); });
-$('btnDash').addEventListener('pointerdown', e => { e.preventDefault(); triggerDash(); });
-$('btnLamp').addEventListener('pointerdown', e => { e.preventDefault(); toggleLamp(); });
+$('btnFlash').addEventListener('pointerdown', e => {
+  e.preventDefault(); AudioSys.init(); AudioSys.click();
+  if (Game.battery > 0) Game.flashlightOn = !Game.flashlightOn;
+});
+$('btnCrouch').addEventListener('pointerdown', e => {
+  e.preventDefault(); Game.crouching = !Game.crouching;
+  $('btnCrouch').style.borderColor = Game.crouching ? '#fde047' : 'rgba(255,255,255,.3)';
+});
+$('btnSprint').addEventListener('pointerdown', e => { e.preventDefault(); Game.sprinting = true; });
+$('btnSprint').addEventListener('pointerup', () => { Game.sprinting = false; });
+$('btnSprint').addEventListener('pointercancel', () => { Game.sprinting = false; });
+$('btnInteract').addEventListener('pointerdown', e => { e.preventDefault(); interact(); });
 
-const stickZone = $('stickZone'), stickKnob = $('stickKnob');
-let pid = null;
-function setStick(cx, cy) {
-  const r = stickZone.getBoundingClientRect(), maxR = r.width * 0.36;
+// عصا الحركة اليسرى + الالتفات بالسحب على يمين الشاشة
+const pad = $('movePad'), knob = $('moveKnob');
+let movePid = null;
+pad.addEventListener('pointerdown', e => { e.preventDefault(); movePid = e.pointerId; pad.setPointerCapture(e.pointerId); updateMove(e.clientX, e.clientY); });
+pad.addEventListener('pointermove', e => { if (e.pointerId === movePid) updateMove(e.clientX, e.clientY); });
+function stopMove(e) { if (e.pointerId !== movePid) return; movePid = null; Game.input.moveX = 0; Game.input.moveY = 0; knob.style.transform = 'translate(-50%,-50%)'; }
+pad.addEventListener('pointerup', stopMove); pad.addEventListener('pointercancel', stopMove);
+
+function updateMove(cx, cy) {
+  const r = pad.getBoundingClientRect(), maxR = r.width * 0.36;
   let dx = cx - (r.left + r.width / 2), dy = cy - (r.top + r.height / 2);
   const d = Math.hypot(dx, dy);
   if (d > maxR) { dx = (dx / d) * maxR; dy = (dy / d) * maxR; }
-  stickKnob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
-  Game.input.jx = dx / maxR; Game.input.jy = dy / maxR;
+  knob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+  Game.input.moveX = dx / maxR; Game.input.moveY = dy / maxR;
 }
-stickZone.addEventListener('pointerdown', e => { e.preventDefault(); pid = e.pointerId; stickZone.setPointerCapture(e.pointerId); setStick(e.clientX, e.clientY); });
-stickZone.addEventListener('pointermove', e => { if (e.pointerId === pid) setStick(e.clientX, e.clientY); });
-function endStick(e) { if (e.pointerId !== pid) return; pid = null; Game.input.jx = 0; Game.input.jy = 0; stickKnob.style.transform = 'translate(-50%,-50%)'; }
-stickZone.addEventListener('pointerup', endStick); stickZone.addEventListener('pointercancel', endStick);
+
+const lookZone = $('lookZone');
+let lookPid = null, lastLookX = 0;
+lookZone.addEventListener('pointerdown', e => { e.preventDefault(); lookPid = e.pointerId; lastLookX = e.clientX; lookZone.setPointerCapture(e.pointerId); });
+lookZone.addEventListener('pointermove', e => {
+  if (e.pointerId !== lookPid || !Game.active || Game.paused) return;
+  const dx = e.clientX - lastLookX; lastLookX = e.clientX;
+  Game.dir += dx * 0.0065;
+});
+function stopLook(e) { if (e.pointerId === lookPid) lookPid = null; }
+lookZone.addEventListener('pointerup', stopLook); lookZone.addEventListener('pointercancel', stopLook);
 
 window.addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
-  if (k === 'w' || k === 'arrowup') Game.input.up = true;
-  if (k === 's' || k === 'arrowdown') Game.input.down = true;
-  if (k === 'a' || k === 'arrowleft') Game.input.left = true;
-  if (k === 'd' || k === 'arrowright') Game.input.right = true;
-  if (k === 'f' || k === ' ') { e.preventDefault(); triggerFlash(); }
-  if (k === 'e' || k === 'h') toggleHide();
-  if (k === 'shift') triggerDash();
-  if (k === 'l') toggleLamp();
+  if (k === 'w' || k === 'arrowup') Game.input.kFwd = 1;
+  if (k === 's' || k === 'arrowdown') Game.input.kBack = 1;
+  if (k === 'a') Game.input.kLeft = 1;
+  if (k === 'd') Game.input.kRight = 1;
+  if (k === 'arrowleft') Game.input.turn = -1;
+  if (k === 'arrowright') Game.input.turn = 1;
+  if (k === 'shift') Game.sprinting = true;
+  if (k === 'c') Game.crouching = !Game.crouching;
+  if (k === 'f') { AudioSys.click(); if (Game.battery > 0) Game.flashlightOn = !Game.flashlightOn; }
+  if (k === 'e' || k === ' ') interact();
 });
 window.addEventListener('keyup', e => {
   const k = e.key.toLowerCase();
-  if (k === 'w' || k === 'arrowup') Game.input.up = false;
-  if (k === 's' || k === 'arrowdown') Game.input.down = false;
-  if (k === 'a' || k === 'arrowleft') Game.input.left = false;
-  if (k === 'd' || k === 'arrowright') Game.input.right = false;
+  if (k === 'w' || k === 'arrowup') Game.input.kFwd = 0;
+  if (k === 's' || k === 'arrowdown') Game.input.kBack = 0;
+  if (k === 'a') Game.input.kLeft = 0;
+  if (k === 'd') Game.input.kRight = 0;
+  if (k === 'arrowleft' || k === 'arrowright') Game.input.turn = 0;
+  if (k === 'shift') Game.sprinting = false;
 });
 })();
 </script>
