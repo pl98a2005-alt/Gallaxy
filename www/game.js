@@ -3342,139 +3342,136 @@ applyPadSwapState();
 refreshMenu();
 })();
 
-
-/* NEBULA_UI_SAFE_GUARD_V1 */
+/* NEBULA_ROOT_TOUCH_FIX_V3 */
 (function () {
-  window.addEventListener('error', function (ev) {
+  function showFatalBanner(msg) {
     try {
-      console.error('JS Runtime Error:', ev.message, ev.filename, ev.lineno);
+      let box = document.getElementById('nebulaDebugBanner');
+      if (!box) {
+        box = document.createElement('div');
+        box.id = 'nebulaDebugBanner';
+        box.style.cssText = 'position:fixed;bottom:6px;left:6px;right:6px;z-index:999999;background:rgba(127,29,29,0.92);color:#fff;font-size:11px;padding:6px 8px;border-radius:6px;direction:ltr;text-align:left;pointer-events:none;max-height:70px;overflow:auto;';
+        document.body.appendChild(box);
+      }
+      box.textContent = String(msg).slice(0, 260);
     } catch (_) {}
+  }
+
+  window.addEventListener('error', function (e) {
+    showFatalBanner('ERR: ' + (e.message || '') + ' @' + (e.lineno || 0));
   });
 
-  function ensureUiInteractive() {
+  window.addEventListener('unhandledrejection', function (e) {
+    showFatalBanner('PROMISE: ' + (e.reason && e.reason.message ? e.reason.message : e.reason));
+  });
+
+  function unlockAllButtons() {
     try {
-      document.querySelectorAll('button, [role="button"], .btn, .shop-btn, .play-btn').forEach(function (el) {
+      if (document.body) {
+        document.body.style.pointerEvents = 'auto';
+        document.body.style.touchAction = 'manipulation';
+      }
+      document.querySelectorAll('button, [role="button"], .btn, .tab, .back-btn, .pad-btn, .ab-btn').forEach(function (el) {
         el.style.pointerEvents = 'auto';
+        el.style.touchAction = 'manipulation';
         if (el.disabled && !el.dataset.keepDisabled) {
           el.disabled = false;
         }
       });
-    } catch (_) {}
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', ensureUiInteractive);
-  } else {
-    ensureUiInteractive();
-  }
-  setTimeout(ensureUiInteractive, 500);
-})();
-
-/* NEBULA_REAL_WIRING_FIX_V2 */
-(function () {
-  function byId(id) {
-    return document.getElementById(id);
-  }
-
-  function wireRealButtons() {
-    try {
-      const startBtn = byId('btnStartPlay');
-      if (startBtn) {
-        startBtn.style.pointerEvents = 'auto';
-        startBtn.disabled = false;
-        startBtn.onclick = function (e) {
-          if (e) e.preventDefault();
-          try {
-            const lv = (typeof Save !== 'undefined' && Save.data && Save.data.unlockedLevel) ? Save.data.unlockedLevel : 1;
-            if (typeof startRunFromLv === 'function') {
-              startRunFromLv(lv);
-            }
-          } catch (err) {
-            console.error('btnStartPlay error:', err);
-          }
-        };
-      }
-
-      const shopBtn = byId('btnOpenShop');
-      if (shopBtn) {
-        shopBtn.style.pointerEvents = 'auto';
-        shopBtn.disabled = false;
-        shopBtn.onclick = function (e) {
-          if (e) e.preventDefault();
-          try {
-            if (typeof renderShop === 'function') renderShop();
-            if (typeof showOverlay === 'function') showOverlay('screenShop');
-          } catch (err) {
-            console.error('btnOpenShop error:', err);
-          }
-        };
-      }
-
-      const worldsBtn = byId('btnOpenWorlds');
-      if (worldsBtn) {
-        worldsBtn.style.pointerEvents = 'auto';
-        worldsBtn.disabled = false;
-        worldsBtn.onclick = function (e) {
-          if (e) e.preventDefault();
-          try {
-            const lv = (typeof Save !== 'undefined' && Save.data && Save.data.unlockedLevel) ? Save.data.unlockedLevel : 1;
-            if (typeof getIslandByLevel === 'function' && typeof selectedWorldsIsland !== 'undefined') {
-              selectedWorldsIsland = getIslandByLevel(lv).id;
-            }
-            if (typeof renderWorlds === 'function') renderWorlds();
-            if (typeof showOverlay === 'function') showOverlay('screenWorlds');
-          } catch (err) {
-            console.error('btnOpenWorlds error:', err);
-          }
-        };
-      }
-
-      const overlayMap = {
-        btnOpenChars: ['renderChars', 'screenChars'],
-        btnOpenAchiev: ['renderAchiev', 'screenAchiev'],
-        btnOpenStats: ['renderStats', 'screenStats'],
-        btnOpenSettings: ['renderSettings', 'screenSettings'],
-      };
-
-      Object.keys(overlayMap).forEach(function (btnId) {
-        const btn = byId(btnId);
-        if (!btn) return;
-        btn.style.pointerEvents = 'auto';
-        btn.disabled = false;
-        const [renderFn, screenId] = overlayMap[btnId];
-        btn.onclick = function (e) {
-          if (e) e.preventDefault();
-          try {
-            if (typeof window[renderFn] === 'function') window[renderFn]();
-            if (typeof showOverlay === 'function') showOverlay(screenId);
-          } catch (err) {
-            console.error(btnId + ' error:', err);
-          }
-        };
-      });
-
-      // ضمان تفعيل أزرار الرجوع (data-back)
-      document.querySelectorAll('[data-back]').forEach(function (backEl) {
-        backEl.style.pointerEvents = 'auto';
-        backEl.onclick = function (e) {
-          if (e) e.preventDefault();
-          const targetScreen = backEl.getAttribute('data-back');
-          if (targetScreen && typeof showOverlay === 'function') {
-            showOverlay(targetScreen);
-          }
-        };
-      });
     } catch (err) {
-      console.error('wireRealButtons error:', err);
+      showFatalBanner('UNLOCK: ' + err.message);
     }
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', wireRealButtons);
-  } else {
-    wireRealButtons();
+  // استدعاء مباشر لأزرار الواجهة الرئيسية مهما حصل
+  function bindCoreActions() {
+    const startBtn = document.getElementById('btnStartPlay');
+    if (startBtn) {
+      startBtn.onclick = function (ev) {
+        if (ev) ev.preventDefault();
+        try {
+          const lv = (typeof Save !== 'undefined' && Save.data && Save.data.unlockedLevel) ? Save.data.unlockedLevel : 1;
+          if (typeof startRunFromLv === 'function') startRunFromLv(lv);
+        } catch (err) {
+          showFatalBanner('START: ' + err.message);
+        }
+      };
+    }
+
+    const shopBtn = document.getElementById('btnOpenShop');
+    if (shopBtn) {
+      shopBtn.onclick = function (ev) {
+        if (ev) ev.preventDefault();
+        try {
+          if (typeof renderShop === 'function') renderShop();
+          if (typeof showOverlay === 'function') showOverlay('screenShop');
+        } catch (err) {
+          showFatalBanner('SHOP: ' + err.message);
+        }
+      };
+    }
+
+    const worldsBtn = document.getElementById('btnOpenWorlds');
+    if (worldsBtn) {
+      worldsBtn.onclick = function (ev) {
+        if (ev) ev.preventDefault();
+        try {
+          const lv = (typeof Save !== 'undefined' && Save.data && Save.data.unlockedLevel) ? Save.data.unlockedLevel : 1;
+          if (typeof getIslandByLevel === 'function' && typeof selectedWorldsIsland !== 'undefined') {
+            selectedWorldsIsland = getIslandByLevel(lv).id;
+          }
+          if (typeof renderWorlds === 'function') renderWorlds();
+          if (typeof showOverlay === 'function') showOverlay('screenWorlds');
+        } catch (err) {
+          showFatalBanner('WORLDS: ' + err.message);
+        }
+      };
+    }
+
+    const map = {
+      btnOpenChars: ['renderChars', 'screenChars'],
+      btnOpenAchiev: ['renderAchiev', 'screenAchiev'],
+      btnOpenStats: ['renderStats', 'screenStats'],
+      btnOpenSettings: ['renderSettings', 'screenSettings'],
+    };
+    Object.keys(map).forEach(function (id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.onclick = function (ev) {
+        if (ev) ev.preventDefault();
+        try {
+          const [fn, scr] = map[id];
+          if (typeof window[fn] === 'function') window[fn]();
+          if (typeof showOverlay === 'function') showOverlay(scr);
+        } catch (err) {
+          showFatalBanner(id + ': ' + err.message);
+        }
+      };
+    });
+
+    document.querySelectorAll('[data-back]').forEach(function (el) {
+      el.onclick = function (ev) {
+        if (ev) ev.preventDefault();
+        try {
+          const target = el.getAttribute('data-back');
+          if (target && typeof showOverlay === 'function') showOverlay(target);
+        } catch (err) {
+          showFatalBanner('BACK: ' + err.message);
+        }
+      };
+    });
   }
-  window.addEventListener('load', wireRealButtons);
-  setTimeout(wireRealButtons, 300);
-  setTimeout(wireRealButtons, 1200);
+
+  function runInit() {
+    unlockAllButtons();
+    bindCoreActions();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', runInit);
+  } else {
+    runInit();
+  }
+  window.addEventListener('load', runInit);
+  setInterval(unlockAllButtons, 1000);
 })();
