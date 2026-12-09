@@ -64,96 +64,121 @@ function isLevelUnlocked(lv) {
 // ===== HIGH-CRAFT VECTOR ARTWORKS (SVG) =====
 function artSvg(kind) {
   const map = {
-    blaster: `<svg viewBox="0 0 92 56">
+    blaster: `<svg viewBox="0 0 84 56">
       <defs>
-        <linearGradient id="blMetal" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#334155"/><stop offset="55%" stop-color="#0f172a"/><stop offset="100%" stop-color="#020617"/>
+        <linearGradient id="blBody" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#334155"/>
+          <stop offset="55%" stop-color="#0f172a"/>
+          <stop offset="100%" stop-color="#060b18"/>
         </linearGradient>
         <linearGradient id="blCore" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stop-color="#22d3ee"/><stop offset="55%" stop-color="#38f8ff"/><stop offset="100%" stop-color="#e0f2fe"/>
+          <stop offset="0%" stop-color="#0284c7"/>
+          <stop offset="50%" stop-color="#38f8ff"/>
+          <stop offset="100%" stop-color="#e0f2fe"/>
         </linearGradient>
       </defs>
-      <path d="M12 18 L44 15 L62 18 L76 20 L76 31 L60 33 L44 35 L24 35 L14 31 Z" fill="url(#blMetal)" stroke="#67e8f9" stroke-width="1.8" stroke-linejoin="round"/>
-      <path d="M18 14 L54 12 L58 16 L20 18 Z" fill="#1e293b" stroke="#38bdf8" stroke-width="1.2"/>
-      <rect x="26" y="21" width="24" height="7" rx="3" fill="#082f49" stroke="#22d3ee" stroke-width="1.2"/>
-      <rect x="28" y="22.8" width="20" height="3.4" rx="1.7" fill="url(#blCore)"/>
-      <path d="M22 35 L16 49 L27 49 L33 35 Z" fill="#0f172a" stroke="#38bdf8" stroke-width="1.6" stroke-linejoin="round"/>
-      <path d="M35 35 L43 35 L41 42 L34 42 Z" fill="none" stroke="#64748b" stroke-width="1.5"/>
-      <circle cx="77" cy="25.5" r="5.5" fill="rgba(56,248,255,0.25)" stroke="#38f8ff" stroke-width="1.4"/>
-      <circle cx="77" cy="25.5" r="2.6" fill="#ffffff"/>
+      <path d="M12 20 L38 17 L64 21 L64 29 L44 31 L14 31 Z" fill="url(#blBody)" stroke="#38f8ff" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M18 31 L13 45 L24 45 L28 31 Z" fill="#0b1224" stroke="#38bdf8" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M28 31 L32 38 L40 38 L42 31" fill="none" stroke="#64748b" stroke-width="1.6"/>
+      <rect x="22" y="21" width="22" height="6.5" rx="2" fill="#071326" stroke="#22d3ee" stroke-width="1.1"/>
+      <rect x="24" y="22.5" width="18" height="3.5" rx="1.5" fill="url(#blCore)"/>
+      <line x1="48" y1="18.5" x2="58" y2="19.5" stroke="#7dd3fc" stroke-width="1.4" stroke-linecap="round"/>
+      <line x1="48" y1="29.5" x2="58" y2="28.5" stroke="#0284c7" stroke-width="1.4" stroke-linecap="round"/>
+      <circle cx="64" cy="25" r="5" fill="#082f49" stroke="#67e8f9" stroke-width="1.5"/>
+      <circle cx="64" cy="25" r="2.5" fill="#ffffff"/>
     </svg>`,
 
-    shotgun: `<svg viewBox="0 0 92 56">
+    shotgun: `<svg viewBox="0 0 84 56">
       <defs>
         <linearGradient id="shBody" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#292524"/><stop offset="60%" stop-color="#18181b"/><stop offset="100%" stop-color="#09090b"/>
+          <stop offset="0%" stop-color="#451a03"/>
+          <stop offset="55%" stop-color="#1c1917"/>
+          <stop offset="100%" stop-color="#0c0a09"/>
         </linearGradient>
-        <linearGradient id="shHeat" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stop-color="#ea580c"/><stop offset="55%" stop-color="#fb923c"/><stop offset="100%" stop-color="#fde047"/>
+        <linearGradient id="shAccent" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#d97706"/>
+          <stop offset="55%" stop-color="#fbbf24"/>
+          <stop offset="100%" stop-color="#fef08a"/>
         </linearGradient>
       </defs>
-      <path d="M10 17 L44 15 L52 18 L52 36 L42 38 L12 36 Z" fill="url(#shBody)" stroke="#fbbf24" stroke-width="1.8" stroke-linejoin="round"/>
-      <rect x="52" y="15.5" width="28" height="4.8" rx="1.6" fill="url(#shHeat)" stroke="#fef08a" stroke-width="0.9"/>
-      <rect x="52" y="22.5" width="31" height="5.5" rx="1.8" fill="url(#shHeat)" stroke="#ffffff" stroke-width="1"/>
-      <rect x="52" y="30" width="28" height="4.8" rx="1.6" fill="#ea580c" stroke="#fdba74" stroke-width="0.9"/>
-      <rect x="56" y="14" width="4" height="22" rx="1.2" fill="#3f3f46" stroke="#fbbf24" stroke-width="1.1"/>
-      <rect x="70" y="14" width="4" height="22" rx="1.2" fill="#3f3f46" stroke="#fbbf24" stroke-width="1.1"/>
-      <path d="M44 33 L64 33 L64 38 L44 38 Z" fill="#451a03" stroke="#fb923c" stroke-width="1.3"/>
-      <path d="M17 36 L11 49 L23 49 L29 36 Z" fill="#18181b" stroke="#fbbf24" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M9 17 L43 16 L46 34 L12 34 Z" fill="url(#shBody)" stroke="url(#shAccent)" stroke-width="1.9" stroke-linejoin="round"/>
+      <path d="M16 34 L10 46 L22 46 L27 34 Z" fill="#18120e" stroke="#f59e0b" stroke-width="1.5"/>
+      <rect x="20" y="21" width="17" height="7" rx="2" fill="#291508" stroke="#fb923c" stroke-width="1.2"/>
+      <line x1="24" y1="22.5" x2="24" y2="26.5" stroke="#fbbf24" stroke-width="1.3"/>
+      <line x1="28" y1="22.5" x2="28" y2="26.5" stroke="#fbbf24" stroke-width="1.3"/>
+      <line x1="32" y1="22.5" x2="32" y2="26.5" stroke="#fbbf24" stroke-width="1.3"/>
+      <rect x="44" y="16" width="27" height="4.6" rx="1.6" fill="#f59e0b" stroke="#fef08a" stroke-width="0.9"/>
+      <rect x="45" y="22.5" width="30" height="5.2" rx="1.6" fill="url(#shAccent)" stroke="#fffbeb" stroke-width="0.9"/>
+      <rect x="44" y="29.8" width="27" height="4.6" rx="1.6" fill="#ea580c" stroke="#fed7aa" stroke-width="0.9"/>
+      <rect x="47" y="15" width="4" height="20.5" rx="1" fill="#292524" stroke="#fbbf24" stroke-width="1.1"/>
+      <rect x="61" y="15" width="4" height="20.5" rx="1" fill="#292524" stroke="#fbbf24" stroke-width="1.1"/>
     </svg>`,
 
-    laser: `<svg viewBox="0 0 92 56">
+    laser: `<svg viewBox="0 0 84 56">
       <defs>
-        <linearGradient id="lsHull" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stop-color="#1e1b4b"/><stop offset="50%" stop-color="#090d16"/><stop offset="100%" stop-color="#27121e"/>
+        <linearGradient id="lsBody" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#18181b"/>
+          <stop offset="60%" stop-color="#27272a"/>
+          <stop offset="100%" stop-color="#3f1122"/>
         </linearGradient>
         <linearGradient id="lsBeam" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stop-color="#f43f5e"/><stop offset="65%" stop-color="#fb7185"/><stop offset="100%" stop-color="#ffffff"/>
+          <stop offset="0%" stop-color="#e11d48"/>
+          <stop offset="60%" stop-color="#fb7185"/>
+          <stop offset="100%" stop-color="#ffffff"/>
         </linearGradient>
       </defs>
-      <path d="M9 18 L42 15 L52 19 L52 35 L42 38 L10 36 Z" fill="url(#lsHull)" stroke="#fb7185" stroke-width="1.8" stroke-linejoin="round"/>
-      <rect x="18" y="21" width="24" height="10" rx="4" fill="#1f0712" stroke="#fda4af" stroke-width="1.3"/>
-      <rect x="20" y="23.5" width="20" height="5" rx="2.5" fill="#fb7185"/>
-      <rect x="52" y="23" width="12" height="6" rx="1.5" fill="#334155" stroke="#fb7185" stroke-width="1.1"/>
-      <circle cx="56" cy="26" r="5" fill="none" stroke="#fda4af" stroke-width="1.4"/>
-      <circle cx="64" cy="26" r="5" fill="none" stroke="#fda4af" stroke-width="1.4"/>
-      <line x1="68" y1="26" x2="88" y2="26" stroke="url(#lsBeam)" stroke-width="7" stroke-linecap="round" opacity="0.45"/>
-      <line x1="68" y1="26" x2="88" y2="26" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
-      <path d="M18 36 L13 48 L23 48 L28 36 Z" fill="#090d16" stroke="#fb7185" stroke-width="1.5"/>
+      <path d="M9 18 L39 17 L50 21 L50 33 L39 36 L11 36 Z" fill="url(#lsBody)" stroke="#fb7185" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M16 36 L12 46 L22 46 L25 36 Z" fill="#18181b" stroke="#f43f5e" stroke-width="1.4"/>
+      <rect x="17" y="22.5" width="23" height="7" rx="3" fill="#1f0914" stroke="#fda4af" stroke-width="1.2"/>
+      <rect x="19" y="24.3" width="19" height="3.4" rx="1.7" fill="url(#lsBeam)"/>
+      <rect x="52" y="20" width="3" height="14" rx="1.2" fill="#fda4af"/>
+      <rect x="58" y="21.5" width="2.5" height="11" rx="1" fill="#fb7185"/>
+      <line x1="61" y1="27" x2="78" y2="27" stroke="#fb7185" stroke-width="6.5" stroke-linecap="round" opacity="0.45"/>
+      <line x1="61" y1="27" x2="78" y2="27" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
     </svg>`,
 
-    meteor: `<svg viewBox="0 0 92 56">
+    meteor: `<svg viewBox="0 0 84 56">
       <defs>
-        <linearGradient id="mtTail" x1="0" y1="0.5" x2="1" y2="0.5">
-          <stop offset="0%" stop-color="#7f1d1d" stop-opacity="0"/><stop offset="45%" stop-color="#ea580c" stop-opacity="0.72"/><stop offset="100%" stop-color="#fde047" stop-opacity="0.98"/>
-        </linearGradient>
-        <radialGradient id="mtOrb" cx="35%" cy="32%" r="68%">
-          <stop offset="0%" stop-color="#ffffff"/><stop offset="32%" stop-color="#fef08a"/><stop offset="68%" stop-color="#f97316"/><stop offset="100%" stop-color="#991b1b"/>
+        <radialGradient id="mtOrb" cx="38%" cy="35%" r="65%">
+          <stop offset="0%" stop-color="#ffffff"/>
+          <stop offset="32%" stop-color="#fef08a"/>
+          <stop offset="68%" stop-color="#f97316"/>
+          <stop offset="100%" stop-color="#991b1b"/>
         </radialGradient>
+        <linearGradient id="mtTail" x1="1" y1="0.5" x2="0" y2="0.5">
+          <stop offset="0%" stop-color="#fb923c" stop-opacity="0.9"/>
+          <stop offset="55%" stop-color="#dc2626" stop-opacity="0.55"/>
+          <stop offset="100%" stop-color="#7f1d1d" stop-opacity="0"/>
+        </linearGradient>
       </defs>
-      <path d="M10 27 Q34 9 62 16 L62 39 Q34 45 10 27 Z" fill="url(#mtTail)"/>
-      <path d="M14 19 L40 16 M16 36 L42 38 M22 27 L48 27" stroke="#fed7aa" stroke-width="1.5" stroke-linecap="round" opacity="0.8"/>
-      <circle cx="63" cy="27.5" r="13.5" fill="url(#mtOrb)" stroke="#fff7ed" stroke-width="1.8"/>
-      <path d="M55 21 L61 25 L57 32 L66 34" fill="none" stroke="#7c2d12" stroke-width="1.7" stroke-linecap="round" opacity="0.75"/>
-      <circle cx="67" cy="23.5" r="4.2" fill="#ffffff" opacity="0.9"/>
+      <path d="M8 28 Q26 11 54 17 L54 39 Q26 45 8 28 Z" fill="url(#mtTail)"/>
+      <path d="M12 20 L34 16 M14 36 L36 40 M18 28 L42 28" stroke="#fde047" stroke-width="1.6" stroke-linecap="round" opacity="0.8"/>
+      <path d="M36 16 L52 14 L52 42 L36 40 Z" fill="#29110c" stroke="#fb923c" stroke-width="1.7"/>
+      <circle cx="56" cy="28" r="12.5" fill="url(#mtOrb)" stroke="#ffedd5" stroke-width="1.8"/>
+      <circle cx="53" cy="24" r="3.2" fill="#9a3412" opacity="0.55"/>
+      <circle cx="60" cy="31" r="2.3" fill="#7c2d12" opacity="0.55"/>
     </svg>`,
 
-    volt: `<svg viewBox="0 0 92 56">
+    volt: `<svg viewBox="0 0 84 56">
       <defs>
-        <linearGradient id="voCoil" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#312e81"/><stop offset="100%" stop-color="#090d16"/>
+        <linearGradient id="voBody" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#312e81"/>
+          <stop offset="55%" stop-color="#1e1b4b"/>
+          <stop offset="100%" stop-color="#09081c"/>
         </linearGradient>
-        <linearGradient id="voArc" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stop-color="#facc15"/><stop offset="50%" stop-color="#fef08a"/><stop offset="100%" stop-color="#ffffff"/>
+        <linearGradient id="voBolt" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#ffffff"/>
+          <stop offset="45%" stop-color="#fef08a"/>
+          <stop offset="100%" stop-color="#eab308"/>
         </linearGradient>
       </defs>
-      <path d="M10 19 L38 17 L44 20 L44 35 L36 37 L11 35 Z" fill="url(#voCoil)" stroke="#fde047" stroke-width="1.8" stroke-linejoin="round"/>
-      <circle cx="24" cy="27" r="6.5" fill="#1e1b4b" stroke="#fde047" stroke-width="1.4"/>
-      <circle cx="24" cy="27" r="3" fill="#fef08a"/>
-      <path d="M44 19 L58 14 L58 19 L46 23 Z" fill="#cbd5e1" stroke="#fde047" stroke-width="1.2"/>
-      <path d="M44 33 L58 38 L58 33 L46 29 Z" fill="#cbd5e1" stroke="#fde047" stroke-width="1.2"/>
-      <polyline points="55,18 64,24 58,27 72,33 66,21 79,26" fill="none" stroke="url(#voArc)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M18 35 L13 48 L22 48 L27 35 Z" fill="#0f172a" stroke="#fde047" stroke-width="1.5"/>
+      <path d="M9 19 L40 18 L44 35 L11 35 Z" fill="url(#voBody)" stroke="#fde047" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M16 35 L12 45 L22 45 L25 35 Z" fill="#17153b" stroke="#facc15" stroke-width="1.4"/>
+      <rect x="17" y="22.5" width="18" height="7" rx="2" fill="#0f0d29" stroke="#fde047" stroke-width="1.2"/>
+      <circle cx="26" cy="26" r="2.6" fill="#fef08a"/>
+      <path d="M42 18 L57 12 L62 15" fill="none" stroke="#e2e8f0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M43 35 L58 41 L63 38" fill="none" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <polygon points="48,14 60,24 51,26 66,41 44,29 54,26" fill="url(#voBolt)" stroke="#ffffff" stroke-width="1.2" stroke-linejoin="round"/>
     </svg>`,
 
     bomb: `<svg viewBox="0 0 68 46">
@@ -1912,100 +1937,118 @@ function drawJoint(x, y, r, fill, stroke = null) {
 
 function drawEquippedWeaponInHand(wId, color) {
   if (wId === 'shotgun') {
-    ctx.fillStyle = '#18181b';
+    ctx.fillStyle = '#1c1917';
     ctx.strokeStyle = '#fbbf24';
     ctx.lineWidth = 1.9;
     ctx.beginPath();
-    ctx.roundRect(12, -5.5, 16, 11, 2);
+    ctx.moveTo(13, -6);
+    ctx.lineTo(27, -6);
+    ctx.lineTo(28, 6.5);
+    ctx.lineTo(13, 6.5);
+    ctx.closePath();
     ctx.fill();
     ctx.stroke();
+
     ctx.fillStyle = '#fb923c';
-    ctx.fillRect(28, -4.5, 13, 3);
+    ctx.fillRect(16, -2.5, 9, 5);
+
     ctx.fillStyle = '#fde047';
-    ctx.fillRect(28, -0.8, 15, 3.2);
-    ctx.fillStyle = '#ea580c';
-    ctx.fillRect(28, 3.2, 13, 2.6);
-    ctx.fillStyle = '#451a03';
-    ctx.fillRect(29, -4.8, 3, 10.8);
+    ctx.fillRect(27, -5.2, 12, 2.5);
+    ctx.fillRect(28, -1.3, 13, 2.8);
+    ctx.fillRect(27, 2.6, 12, 2.5);
   } else if (wId === 'laser') {
-    ctx.fillStyle = '#090d16';
+    ctx.fillStyle = '#18181b';
     ctx.strokeStyle = '#fb7185';
-    ctx.lineWidth = 1.8;
+    ctx.lineWidth = 1.9;
     ctx.beginPath();
-    ctx.roundRect(12, -4.5, 15, 9, 2);
+    ctx.moveTo(13, -5);
+    ctx.lineTo(28, -4.2);
+    ctx.lineTo(28, 4.2);
+    ctx.lineTo(13, 5);
+    ctx.closePath();
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = '#fb7185';
-    ctx.fillRect(16, -1.8, 9, 3.6);
-    ctx.fillStyle = '#334155';
-    ctx.fillRect(27, -2.5, 9, 5);
-    ctx.strokeStyle = '#fda4af';
-    ctx.lineWidth = 1.3;
-    ctx.beginPath();
-    ctx.arc(33, 0, 3.5, 0, Math.PI * 2);
-    ctx.stroke();
+
+    ctx.fillStyle = '#f43f5e';
+    ctx.fillRect(16, -2, 10, 4);
+
+    ctx.fillStyle = '#fda4af';
+    ctx.fillRect(29, -4.5, 2.4, 9);
     ctx.fillStyle = '#ffffff';
-    ctx.fillRect(36, -1.3, 6, 2.6);
+    ctx.fillRect(32, -1.6, 10, 3.2);
   } else if (wId === 'meteor') {
-    ctx.fillStyle = '#451a03';
+    ctx.fillStyle = '#29110c';
     ctx.strokeStyle = '#fb923c';
-    ctx.lineWidth = 1.8;
+    ctx.lineWidth = 1.9;
     ctx.beginPath();
-    ctx.roundRect(12, -5, 13, 10, 2);
+    ctx.moveTo(13, -6);
+    ctx.lineTo(24, -7);
+    ctx.lineTo(24, 7);
+    ctx.lineTo(13, 6);
+    ctx.closePath();
     ctx.fill();
     ctx.stroke();
-    const grad = ctx.createRadialGradient(31, -1, 1.5, 31, 0, 8.5);
-    grad.addColorStop(0, '#ffffff');
-    grad.addColorStop(0.45, '#fde047');
-    grad.addColorStop(0.85, '#f97316');
-    grad.addColorStop(1, '#991b1b');
-    ctx.fillStyle = grad;
+
+    const mGrad = ctx.createRadialGradient(29, -1, 1.5, 29, 0, 8.5);
+    mGrad.addColorStop(0, '#ffffff');
+    mGrad.addColorStop(0.45, '#fde047');
+    mGrad.addColorStop(0.8, '#f97316');
+    mGrad.addColorStop(1, '#991b1b');
+    ctx.fillStyle = mGrad;
     ctx.beginPath();
-    ctx.arc(31, 0, 8.2, 0, Math.PI * 2);
+    ctx.arc(29, 0, 8, 0, Math.PI * 2);
     ctx.fill();
+    ctx.strokeStyle = '#ffedd5';
+    ctx.lineWidth = 1.3;
+    ctx.stroke();
   } else if (wId === 'volt') {
     ctx.fillStyle = '#1e1b4b';
     ctx.strokeStyle = '#fde047';
-    ctx.lineWidth = 1.8;
+    ctx.lineWidth = 1.9;
+    ctx.fillRect(13, -5, 15, 10);
+    ctx.strokeRect(13, -5, 15, 10);
+
+    ctx.fillStyle = '#fef08a';
     ctx.beginPath();
-    ctx.roundRect(12, -4.5, 14, 9, 2);
+    ctx.arc(20, 0, 2.3, 0, Math.PI * 2);
     ctx.fill();
+
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(28, -4.5);
+    ctx.lineTo(36, -6.5);
+    ctx.moveTo(28, 4.5);
+    ctx.lineTo(36, 6.5);
     ctx.stroke();
-    ctx.fillStyle = '#cbd5e1';
+
+    ctx.fillStyle = '#fef08a';
     ctx.beginPath();
-    ctx.moveTo(26, -3.5);
-    ctx.lineTo(35, -6.5);
-    ctx.lineTo(35, -3);
-    ctx.lineTo(26, -1);
-    ctx.moveTo(26, 2.5);
-    ctx.lineTo(35, 6);
-    ctx.lineTo(35, 2.5);
-    ctx.lineTo(26, 0.5);
-    ctx.fill();
-    ctx.strokeStyle = '#fef08a';
-    ctx.lineWidth = 1.8;
-    ctx.beginPath();
-    ctx.moveTo(34, -4.5);
+    ctx.moveTo(31, -5.5);
     ctx.lineTo(41, 0);
-    ctx.lineTo(35, 1.2);
-    ctx.lineTo(43, 5);
-    ctx.stroke();
+    ctx.lineTo(33, 1.4);
+    ctx.lineTo(42, 6.8);
+    ctx.closePath();
+    ctx.fill();
   } else {
     ctx.fillStyle = '#0f172a';
     ctx.strokeStyle = color;
-    ctx.lineWidth = 1.8;
+    ctx.lineWidth = 1.9;
     ctx.beginPath();
-    ctx.roundRect(13, -4.5, 15, 9, 2);
+    ctx.moveTo(13, -5);
+    ctx.lineTo(29, -4);
+    ctx.lineTo(33, -2.5);
+    ctx.lineTo(33, 2.5);
+    ctx.lineTo(29, 4);
+    ctx.lineTo(13, 5);
+    ctx.closePath();
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = '#22d3ee';
-    ctx.fillRect(17, -1.6, 8, 3.2);
-    ctx.fillStyle = '#e0f2fe';
-    ctx.fillRect(28, -2.5, 8, 5);
+
+    ctx.fillStyle = '#38f8ff';
+    ctx.fillRect(16, -2.2, 11, 4.4);
     ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.arc(37, 0, 2.2, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.fillRect(32, -1.6, 5.5, 3.2);
   }
 }
 
