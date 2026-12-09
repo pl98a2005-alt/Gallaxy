@@ -2392,13 +2392,14 @@ function drawEnemyTelegraph(e) {
 }
 
 function drawEnemy(e) {
+  /* NEBULA_ENEMY_ARMS_V1 */
   if (typeof drawEnemyTelegraph === 'function') drawEnemyTelegraph(e);
 
   const dir = e.facing || (State.player && State.player.x < e.x ? -1 : 1);
   const step = Math.sin(State.time * (e.enraged ? 21 : 15) + e.x * 0.02) * 10;
   const armSwing = e.state === 'windup'
-    ? -10
-    : (e.state === 'attack' ? 13 : Math.sin(State.time * 12 + e.x * 0.02) * 5);
+    ? -11
+    : (e.state === 'attack' ? 14 : Math.sin(State.time * 12 + e.x * 0.02) * 5);
   const bodyCol = e.hitFlash > 0 ? '#ffffff' : (e.state === 'staggered' ? '#4ade80' : (e.enraged ? '#ff4d6d' : e.color));
   const s = e.kind === 'boss' ? 1.38 : 1;
 
@@ -2474,16 +2475,23 @@ function drawEnemy(e) {
   ctx.stroke();
 
   // Back arm & hand
+  const bHandX = (-5 - armSwing * 0.65) * s;
+  const bHandY = 5 * s;
   ctx.strokeStyle = '#64748b';
-  ctx.lineWidth = 4.5 * s;
+  ctx.lineWidth = 4.6 * s;
   ctx.lineCap = 'round';
   ctx.beginPath();
   ctx.moveTo(-4 * s, -8 * s);
-  ctx.lineTo(-9 * s - armSwing * 0.4 * s, -1 * s);
-  ctx.lineTo(-4 * s - armSwing * 0.65 * s, 5 * s);
+  ctx.lineTo((-9 - armSwing * 0.4) * s, -1 * s);
+  ctx.lineTo(bHandX, bHandY);
   ctx.stroke();
   if (typeof drawJoint === 'function') {
-    drawJoint(-4 * s - armSwing * 0.65 * s, 5 * s, 2.8 * s, '#94a3b8', bodyCol);
+    drawJoint(bHandX, bHandY, 3 * s, '#94a3b8', bodyCol);
+  } else {
+    ctx.fillStyle = '#cbd5e1';
+    ctx.beginPath();
+    ctx.arc(bHandX, bHandY, 3 * s, 0, Math.PI * 2);
+    ctx.fill();
   }
 
   // Torso
@@ -2500,9 +2508,9 @@ function drawEnemy(e) {
   ctx.stroke();
 
   // Front arm & hand / weapon / support orb
-  const fHandX = e.state === 'windup' ? 4 * s : (e.state === 'attack' ? 18 * s : (11 + armSwing * 0.35) * s);
+  const fHandX = (e.state === 'windup' ? 4 : (e.state === 'attack' ? 18 : 11 + armSwing * 0.35)) * s;
   const fHandY = e.kind === 'shooter'
-    ? -4 * s + Math.sin(e.aimAngle || 0) * 5 * s
+    ? (-4 + Math.sin(e.aimAngle || 0) * 5) * s
     : (e.kind === 'support' ? -9 * s : 2 * s);
   ctx.strokeStyle = '#e2e8f0';
   ctx.lineWidth = 5 * s;
@@ -2526,7 +2534,12 @@ function drawEnemy(e) {
     ctx.arc(fHandX + 3 * s, fHandY, 6.5 * s, 0, Math.PI * 2);
     ctx.stroke();
   } else if (typeof drawJoint === 'function') {
-    drawJoint(fHandX, fHandY, 3.4 * s, bodyCol, '#ffffff');
+    drawJoint(fHandX, fHandY, 3.5 * s, bodyCol, '#ffffff');
+  } else {
+    ctx.fillStyle = bodyCol;
+    ctx.beginPath();
+    ctx.arc(fHandX, fHandY, 3.5 * s, 0, Math.PI * 2);
+    ctx.fill();
   }
 
   // Front shield for tank role
