@@ -12,6 +12,39 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Setup Java JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install dependencies and build Cordova Android APK
+        run: |
+          set -euo pipefail
+          if [ -f package.json ]; then
+            npm install --no-audit --no-fund
+          fi
+          if ! command -v cordova >/dev/null 2>&1; then
+            npm install -g cordova
+          fi
+          if [ ! -d platforms/android ]; then
+            cordova platform add android --no-telemetry
+          fi
+          cordova prepare android --no-telemetry
+          cordova build android --debug --no-telemetry
+          ls -la platforms/android/app/build/outputs/apk/debug/ || true
+
       - name: Publish Android Release Artifact
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -27,7 +60,7 @@ jobs:
 
           if [ -z "$ARTIFACTS" ]; then
             echo "No .apk or .aab files found. Listing build/outputs if present:"
-            find . -path "*/build/outputs/*" -maxdepth 5 2>/dev/null || true
+            find . -path "*/build/outputs/*" -maxdepth 6 2>/dev/null || true
             exit 1
           fi
 
