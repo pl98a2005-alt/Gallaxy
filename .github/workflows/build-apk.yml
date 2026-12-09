@@ -52,9 +52,11 @@ jobs:
           )
 
           REL_JSON=$(curl -sS "${AUTH[@]}" "$API/releases/tags/latest-debug" || true)
+            tag_name: v1.0.${{ github.run_number }}
           REL_ID=$(printf '%s' "$REL_JSON" | jq -r '.id // empty')
           if [ -n "$REL_ID" ]; then
             curl -sS -X DELETE "${AUTH[@]}" "$API/releases/$REL_ID" > /dev/null || true
+              tag_name: v1.0.${{ github.run_number }}
           fi
 
           curl -sS -o /dev/null -X DELETE "${AUTH[@]}" "$API/git/refs/tags/latest-debug" || true
@@ -75,6 +77,7 @@ jobs:
             }')
 
           CREATE_RES=$(curl -sS -w '\n%{http_code}' -X POST "${AUTH[@]}" "$API/releases" -d "$PAYLOAD")
+            tag_name: v1.0.${{ github.run_number }}
           HTTP_CODE=$(printf '%s' "$CREATE_RES" | tail -n1)
           BODY_RES=$(printf '%s' "$CREATE_RES" | sed '$d')
 
