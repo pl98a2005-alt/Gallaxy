@@ -52,7 +52,7 @@ jobs:
           fi
           cordova prepare android --no-telemetry
           cordova build android --debug --no-telemetry
-          ls -la platforms/android/app/build/outputs/apk/debug/ || true
+          find platforms/android/app/build/outputs/apk -type f -name "*.apk" | sort -u
 
       - name: Publish Android Release Artifact
         env:
@@ -64,14 +64,20 @@ jobs:
           TAG_NAME="v1.0.${RUN_NUM}"
           RELEASE_NAME="GalaxyRunner ${TAG_NAME}"
 
-          echo "Searching for APK and AAB files..."
-          ARTIFACTS=$(find . -type f \( -name "*.apk" -o -name "*.aab" \) | sort -u)
+          APK_FILE=$(find platforms/android/app/build/outputs/apk -type f -name "*.apk" ! -name "*unsigned*" | head -n 1 || true)
+          if [ -z "$APK_FILE" ]; then
+            APK_FILE=$(find . -type f -name "*.apk" ! -name "*unsigned*" | head -n 1 || true)
+          fi
+          if [ -z "$APK_FILE" ]; then
+            APK_FILE=$(find . -type f -name "*.apk" | head -n 1 || true)
+          fi
 
-          if [ -z "$ARTIFACTS" ]; then
-            echo "No .apk or .aab files found. Listing build/outputs if present:"
-            find . -path "*/build/outputs/*" -maxdepth 6 2>/dev/null || true
+          if [ -z "$APK_FILE" ]; then
+            echo "No APK file found."
             exit 1
           fi
+
+          echo "Selected APK: $APK_FILE ($(du -h "$APK_FILE" | cut -f1))"
 
           REL_JSON=$(curl -sS -f -X POST \
             -H "Authorization: Bearer ${GH_TOKEN}" \
@@ -82,18 +88,10 @@ jobs:
 
           UPLOAD_URL=$(printf '%s' "$REL_JSON" | python3 -c "import sys, json; print(json.load(sys.stdin)['upload_url'].split('{')[0])")
 
-          while IFS= read -r art; do
-            [ -z "$art" ] && continue
-            fname=$(basename "$art")
-            ctype="application/octet-stream"
-            case "$fname" in
-              *.apk) ctype="application/vnd.android.package-archive" ;;
-              *.aab) ctype="application/x-authorware-bin" ;;
-            esac
-            echo "Uploading $fname ($ctype) -> $TAG_NAME"
-            curl -sS -f -X POST \
-              -H "Authorization: Bearer ${GH_TOKEN}" \
-              -H "Content-Type: ${ctype}" \
-              --data-binary @"$art" \
-              "${UPLOAD_URL}?name=${fname}" > /dev/null
-          done <<< "$ARTIFACTS"
+          OUT_NAME="NEBULA-VANGUARD-${TAG_NAME}.apk"
+          echo "Uploading $OUT_NAME..."
+          curl -sS -f -X POST \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            -H "Content-Type: application/vnd.android.package-archive" \
+            --data-binary @"$APK_FILE" \
+            "${UPLOAD_URL}?name=${OUT_NAME}" > /dev/null
