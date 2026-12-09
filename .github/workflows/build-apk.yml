@@ -12,7 +12,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Publish Android APK Release
+      - name: Publish Android Release Artifact
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
@@ -21,9 +21,13 @@ jobs:
           set -euo pipefail
           TAG_NAME="v1.0.${RUN_NUM}"
           RELEASE_NAME="GalaxyRunner ${TAG_NAME}"
-          APK_FILES=$(find . -type f -name "*.apk" | sort -u)
-          if [ -z "$APK_FILES" ]; then
-            echo "No APK files found to attach."
+
+          echo "Searching for APK and AAB files..."
+          ARTIFACTS=$(find . -type f \( -name "*.apk" -o -name "*.aab" \) | sort -u)
+
+          if [ -z "$ARTIFACTS" ]; then
+            echo "No .apk or .aab files found. Listing build/outputs if present:"
+            find . -path "*/build/outputs/*" -maxdepth 5 2>/dev/null || true
             exit 1
           fi
 
@@ -36,13 +40,18 @@ jobs:
 
           UPLOAD_URL=$(printf '%s' "$REL_JSON" | python3 -c "import sys, json; print(json.load(sys.stdin)['upload_url'].split('{')[0])")
 
-          while IFS= read -r apk; do
-            [ -z "$apk" ] && continue
-            fname=$(basename "$apk")
-            echo "Uploading $fname -> $TAG_NAME"
+          while IFS= read -r art; do
+            [ -z "$art" ] && continue
+            fname=$(basename "$art")
+            ctype="application/octet-stream"
+            case "$fname" in
+              *.apk) ctype="application/vnd.android.package-archive" ;;
+              *.aab) ctype="application/x-authorware-bin" ;;
+            esac
+            echo "Uploading $fname ($ctype) -> $TAG_NAME"
             curl -sS -f -X POST \
               -H "Authorization: Bearer ${GH_TOKEN}" \
-              -H "Content-Type: application/vnd.android.package-archive" \
-              --data-binary @"$apk" \
+              -H "Content-Type: ${ctype}" \
+              --data-binary @"$art" \
               "${UPLOAD_URL}?name=${fname}" > /dev/null
-          done <<< "$APK_FILES"
+          done <<< "$ARTIFACTS"
