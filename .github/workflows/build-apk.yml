@@ -95,3 +95,21 @@ jobs:
             -H "Content-Type: application/vnd.android.package-archive" \
             --data-binary @"$APK_FILE" \
             "${UPLOAD_URL}?name=${OUT_NAME}" > /dev/null
+
+      - name: Prepare APK for Release Asset
+        run: |
+          APK_PATH=$(find . -name "*-debug.apk" -o -name "*.apk" | grep -v "dist-apk/" | head -n 1)
+          test -n "$APK_PATH"
+          mkdir -p dist-apk
+          cp "$APK_PATH" dist-apk/NEBULA-VANGUARD-debug.apk
+
+      - name: Publish APK to latest-apk Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest-apk
+          name: NEBULA VANGUARD Latest APK
+          body: "أحدث نسخة APK مبنية تلقائياً من آخر تشغيل ناجح."
+          files: dist-apk/NEBULA-VANGUARD-debug.apk
+          make_latest: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
