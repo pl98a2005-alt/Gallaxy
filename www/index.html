@@ -3,218 +3,683 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
-<title>NEBULA VANGUARD</title>
-<link rel="stylesheet" href="style.css" />
+<title>THE WHISPER BELOW — لعبة رعب</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body,#app{width:100%;height:100%;overflow:hidden;background:#030408;color:#f1f5f9;font-family:system-ui,-apple-system,Segoe UI,Tahoma,sans-serif;touch-action:none}
+#gameCanvas{display:block;width:100%;height:100%}
+.hidden{display:none!important}
+
+#hud{position:fixed;top:0;left:0;right:0;padding:8px 10px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none;z-index:5}
+.panel{background:linear-gradient(165deg,rgba(14,17,28,.94),rgba(5,6,11,.98));border:1px solid rgba(248,113,113,.35);border-radius:14px;padding:7px 10px;font-size:11px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.65)}
+.meters{width:162px;display:flex;flex-direction:column;gap:5px}
+.row{display:flex;justify-content:space-between;align-items:center;font-size:10.5px}
+.bar{width:100%;height:6px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden}
+#hpBar{height:100%;width:100%;background:linear-gradient(90deg,#dc2626,#f87171);transition:width .12s}
+#batBar{height:100%;width:100%;background:linear-gradient(90deg,#d97706,#fde047);transition:width .12s}
+#fearBar{height:100%;width:0%;background:linear-gradient(90deg,#7c3aed,#ef4444);transition:width .12s}
+
+.center-info{text-align:center;border-color:rgba(251,191,36,.38)}
+.stage-txt{color:#fca5a5;font-size:12px;font-weight:900}
+.obj-txt{color:#fde68a;font-size:10px;margin-top:2px}
+.hide-badge{margin-top:4px;padding:2px 8px;border-radius:999px;font-size:10px;background:rgba(34,197,94,.18);border:1px solid rgba(74,222,128,.5);color:#bbf7d0;display:inline-block}
+
+.right-box{text-align:left;margin-left:42px;border-color:rgba(148,163,184,.35)}
+.best-txt{color:#93c5fd;font-size:11px}
+.keys-txt{color:#fde047;font-size:10px;margin-top:3px}
+
+#pauseBtn{position:fixed;top:8px;left:10px;width:36px;height:36px;border-radius:50%;border:1.5px solid #f87171;background:rgba(15,18,30,.95);color:#fecaca;font-size:12px;font-weight:900;cursor:pointer;z-index:8}
+
+#toast{position:fixed;top:86px;left:50%;transform:translateX(-50%);background:rgba(12,14,24,.96);border:1px solid #f87171;color:#fecaca;padding:6px 14px;border-radius:999px;font-size:11px;font-weight:700;opacity:0;transition:opacity .22s;pointer-events:none;z-index:25;white-space:nowrap}
+#toast.show{opacity:1}
+
+#controls{position:fixed;inset:auto 10px 10px 10px;display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none;z-index:7}
+#stickZone{width:112px;height:112px;border-radius:50%;background:radial-gradient(circle,rgba(248,113,113,.14),rgba(10,12,22,.78));border:2px solid rgba(248,113,113,.45);position:relative;pointer-events:auto}
+#stickKnob{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fee2e2,#ef4444 65%,#7f1d1d);border:1.5px solid rgba(255,255,255,.7);position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none}
+#pad{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end;max-width:68%;pointer-events:auto}
+.cbtn{min-width:58px;height:54px;padding:0 11px;border-radius:26px;border:1.5px solid rgba(248,113,113,.55);background:linear-gradient(170deg,rgba(28,22,36,.96),rgba(9,10,18,.99));color:#f8fafc;font-size:11px;font-weight:800;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.6)}
+.cbtn:active{transform:scale(.93)}
+.cbtn.flash{border-color:#fde047;color:#fef08a}
+.cbtn.hide{border-color:#4ade80;color:#bbf7d0}
+.cbtn.dash{border-color:#38bdf8;color:#bae6fd}
+
+.overlay{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;text-align:center;gap:12px;background:radial-gradient(circle at 50% 20%,rgba(69,10,10,.72),rgba(3,4,8,.96));z-index:20}
+.card{width:100%;max-width:460px;padding:20px 16px;border-radius:20px;background:linear-gradient(165deg,rgba(17,19,32,.96),rgba(6,7,13,.99));border:1px solid rgba(248,113,113,.45);display:flex;flex-direction:column;align-items:center;gap:11px;box-shadow:0 20px 50px rgba(0,0,0,.8)}
+.tag{font-size:10px;letter-spacing:1.4px;color:#fca5a5;background:rgba(239,68,68,.15);border:1px solid rgba(248,113,113,.35);padding:3px 10px;border-radius:999px}
+h1{font-size:clamp(24px,4.8vw,38px);font-weight:900;background:linear-gradient(90deg,#f87171,#fde047,#c084fc);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+h2{font-size:22px;color:#fca5a5}
+.lead{font-size:12px;line-height:1.6;color:#cbd5e1;max-width:410px}
+.row-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+button.act{padding:10px 18px;border-radius:12px;border:1px solid rgba(248,113,113,.5);background:rgba(25,28,46,.95);color:#fff;font-size:12px;font-weight:800;cursor:pointer}
+button.act.primary{background:linear-gradient(135deg,#ef4444,#f97316);color:#fff;border:none}
+.sum-box{width:100%;background:rgba(10,12,22,.85);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px 12px;font-size:12px;display:flex;flex-direction:column;gap:6px}
+.sum-item{display:flex;justify-content:space-between}
+</style>
 </head>
 <body>
 <div id="app">
   <canvas id="gameCanvas"></canvas>
 
   <div id="hud" class="hidden">
-    <div class="hud-group vitals-box">
-      <div class="stat-row hp-row">
-        <span class="stat-label">❤ دم</span>
-        <span class="stat-num"><span id="hpVal">110</span>/<span id="maxHpVal">110</span></span>
-      </div>
-      <div class="bar hp-track"><div id="hpBar"></div></div>
-
-      <div class="stat-row en-row">
-        <span class="stat-label">⚡ طاقة</span>
-        <span class="stat-num"><span id="energyVal">100</span>%</span>
-      </div>
-      <div class="bar en-track"><div id="energyBar"></div></div>
-
-      <div class="stat-row lv-row">
-        <span class="lv-badge">مستوى <strong id="lvVal">1</strong></span>
-        <div class="bar xp-track"><div id="xpBar"></div></div>
-      </div>
+    <div class="panel meters">
+      <div class="row"><span>❤ الصحة</span><span id="hpTxt">100</span></div>
+      <div class="bar"><div id="hpBar"></div></div>
+      <div class="row"><span>🔦 البطارية</span><span id="batTxt">100%</span></div>
+      <div class="bar"><div id="batBar"></div></div>
+      <div class="row"><span>💓 التوتر</span><span id="fearTxt">0%</span></div>
+      <div class="bar"><div id="fearBar"></div></div>
     </div>
 
-    <div class="hud-group wave-box">
-      <div class="wave-title" id="stageHudTitle">المستوى 1/100</div>
-      <div class="stage-sub" id="stageHudSub">الفجر السديمي • 0/5</div>
-      <div class="stage-sub challenge-sub" id="challengeHud">تحدي: اهزم الداعم أولاً</div>
-      <div class="combo-pill">كومبو <span id="comboVal">x1</span></div>
+    <div class="panel center-info">
+      <div class="stage-txt" id="floorTxt">الطابق 1</div>
+      <div class="obj-txt" id="objTxt">اجمع المفاتيح (0/3) ثم افتح المخرج</div>
+      <div id="hideBadge" class="hide-badge hidden">مختبئ في الظل</div>
     </div>
 
-    <div class="hud-group score-box">
-      <div class="score-main">★ <span id="scoreVal">0</span></div>
-      <div class="wallet-mini">
-        <span class="c-gold">🪙 <span id="coinVal">0</span></span>
-        <span class="c-gem">💎 <span id="gemVal">0</span></span>
-      </div>
+    <div class="panel right-box">
+      <div class="best-txt">أعلى طابق: <strong id="bestFloor">1</strong></div>
+      <div class="keys-txt">🔑 <span id="keysCount">0</span>/<span id="keysNeed">3</span> • 🔋 <span id="cellsLeft">0</span></div>
     </div>
   </div>
 
-  <div id="mentorBanner" class="hidden">
-    <span class="mentor-tag">المرشد</span>
-    <span id="mentorText">اضغط (صد) لحظة وصول الهجمة أو المقذوف، واستخدم (اندفاع) للمناورة!</span>
-  </div>
-
-  <button id="pauseBtn" class="hidden" title="إيقاف مؤقت" aria-label="إيقاف مؤقت">❚❚</button>
+  <button id="pauseBtn" class="hidden">❚❚</button>
   <div id="toast"></div>
 
-  <div id="abilitiesBar" class="hidden">
-    <button id="abBomb" class="ab-btn ab-bomb" title="قنبلة نبضية (25 طاقة)"><span class="ab-icon"></span><span class="ab-cost">25⚡</span><span class="cd"></span></button>
-    <button id="abShield" class="ab-btn ab-shield" title="درع طاقة (20 طاقة)"><span class="ab-icon"></span><span class="ab-cost">20⚡</span><span class="cd"></span></button>
-    <button id="abSlow" class="ab-btn ab-slow" title="إبطاء الزمن (20 طاقة)"><span class="ab-icon"></span><span class="ab-cost">20⚡</span><span class="cd"></span></button>
-    <button id="abBolt" class="ab-btn ab-bolt" title="صاعقة سلسلة (15 طاقة)"><span class="ab-icon"></span><span class="ab-cost">15⚡</span><span class="cd"></span></button>
-  </div>
-
-  <div id="touchControls" class="hidden">
+  <div id="controls" class="hidden">
     <div id="stickZone"><div id="stickKnob"></div></div>
-    <div id="actionPad">
-      <button id="btnSwapPad" class="pad-btn swap" title="تبديل ترتيب الأزرار">⇄ تبديل</button>
-      <button id="btnParry" class="pad-btn parry">🛡 صد <small>8⚡</small></button>
-      <button id="btnDash" class="pad-btn dash">⚡ اندفاع <small>12⚡</small></button>
-      <button id="btnAtk" class="pad-btn atk">هجوم</button>
-      <button id="btnJump" class="pad-btn">▲ قفز</button>
+    <div id="pad">
+      <button id="btnFlash" class="cbtn flash">⚡ وميض</button>
+      <button id="btnHide" class="cbtn hide">🕶 اختباء</button>
+      <button id="btnDash" class="cbtn dash">💨 اندفاع</button>
+      <button id="btnLamp" class="cbtn">🔦 مصباح</button>
     </div>
   </div>
 
-  <section id="screenMenu" class="overlay lobby-mode menu-lobby">
-    <div class="lobby-card">
-      <div class="tag">100 مستوى • 10 جزر • أوفلاين</div>
-      <h1>NEBULA VANGUARD</h1>
-      <p class="lead">رحلة عبر 10 جزر و100 مستوى مع مرشد دفاعي يقاتل معك، أدوار أعداء تكتيكية، ساحات تفاعلية، وزعماء بأنماط متغيرة.</p>
-      <div class="wallet">🪙 <span id="menuCoins">0</span> • 💎 <span id="menuGems">0</span> • ★ <span id="menuBest">0</span></div>
-      <div class="btn-row main-actions">
-        <button id="btnStartPlay" class="primary">▶ ابدأ المستوى <span id="menuNextLv">1</span></button>
-        <button id="btnOpenWorlds" class="accent">الجزر والمستويات (100)</button>
-      </div>
-      <div class="btn-row sub-actions">
-        <button id="btnOpenShop">المتجر</button>
-        <button id="btnOpenChars">الطلائع</button>
-        <button id="btnOpenAchiev">الإنجازات</button>
-        <button id="btnOpenStats">الإحصائيات</button>
-        <button id="btnOpenSettings">الإعدادات</button>
+  <section id="menuScreen" class="overlay">
+    <div class="card">
+      <div class="tag">رعب بقايا الظلال • أوفلاين</div>
+      <h1>THE WHISPER BELOW</h1>
+      <p class="lead">تحرّك في الممرات المظلمة، اجمع المفاتيح المطلوبة، اختبئ خلف الجدران أو استخدم الوميض لإرباك الكيان المطارد، واهرب عبر باب الطابق قبل أن يرتفع توترك للحد الأقصى.</p>
+      <div class="row-btns">
+        <button id="btnPlay" class="act primary">▶ دخول الطابق</button>
+        <button id="btnSound" class="act">🔊 الصوت: مفعّل</button>
       </div>
     </div>
   </section>
 
-  <section id="screenWorlds" class="overlay hidden menu-worlds">
-    <div class="panel-shell worlds-shell">
-      <h2>الجزر العشر و100 مستوى</h2>
-      <p class="lead">كل جزيرة تضم 10 مستويات؛ المستوى 10 هو معركة الزعيم وتُفتح عبر نجوم الجزيرة.</p>
-      <div id="islandsStrip" class="islands-strip"></div>
-      <div id="islandGateInfo" class="gate-banner"></div>
-      <div id="levelsGrid" class="levels-grid"></div>
-      <div class="btn-row">
-        <button id="btnReplayStory" class="accent">عرض مشهد الجزيرة</button>
-        <button class="back-btn" data-back="screenMenu">← رجوع</button>
-      </div>
-    </div>
-  </section>
-
-  <section id="screenStory" class="overlay hidden menu-story">
-    <div class="panel-shell story-shell">
-      <div class="story-badge" id="storyBadge">الفصل 1 • مشهد البداية</div>
-      <h2 id="storyTitle">فجر السديم ونداء المرشد</h2>
-      <div id="storyArtBox" class="story-art-box"></div>
-      <div class="story-quote" id="storyMentorLine"></div>
-      <p class="story-body" id="storyNarrative"></p>
-      <div class="btn-row">
-        <button id="btnStoryProceed" class="primary">ابدأ الآن →</button>
-        <button id="btnStorySkip">تخطي</button>
-      </div>
-    </div>
-  </section>
-
-  <section id="screenShop" class="overlay hidden menu-shop">
-    <div class="panel-shell shop-shell">
-      <h2>متجر الطليعة والترسانة</h2>
-      <div class="wallet">🪙 <span id="shopCoins">0</span> • 💎 <span id="shopGems">0</span></div>
-      <div class="tabs">
-        <button class="tab active" data-shop="upgrades">ترقيات</button>
-        <button class="tab" data-shop="weapons">الأسلحة (5)</button>
-        <button class="tab" data-shop="abilities">قدرات</button>
-      </div>
-      <div id="shopGrid" class="cards shop-grid"></div>
-      <button class="back-btn" data-back="screenMenu">← رجوع</button>
-    </div>
-  </section>
-
-  <section id="screenChars" class="overlay hidden menu-chars">
-    <div class="panel-shell chars-shell">
-      <h2>فئات الطليعة</h2>
-      <div id="charsGrid" class="cards chars-grid"></div>
-      <button class="back-btn" data-back="screenMenu">← رجوع</button>
-    </div>
-  </section>
-
-  <section id="screenAchiev" class="overlay hidden menu-achiev">
-    <div class="panel-shell achiev-shell">
-      <h2>سجل الإنجازات</h2>
-      <div id="achievGrid" class="cards achiev-list"></div>
-      <button class="back-btn" data-back="screenMenu">← رجوع</button>
-    </div>
-  </section>
-
-  <section id="screenStats" class="overlay hidden menu-stats">
-    <div class="panel-shell stats-shell">
-      <h2>لوحة الإحصائيات</h2>
-      <div id="statsBox" class="list-box"></div>
-      <button class="back-btn" data-back="screenMenu">← رجوع</button>
-    </div>
-  </section>
-
-  <section id="screenSettings" class="overlay hidden menu-settings">
-    <div class="panel-shell settings-shell">
-      <h2>الإعدادات والبيانات</h2>
-      <div class="settings-box">
-        <label>الموسيقى <input id="rngMusic" type="range" min="0" max="100" /></label>
-        <label>المؤثرات <input id="rngSfx" type="range" min="0" max="100" /></label>
-        <label>الاهتزاز <input id="rngVibe" type="range" min="0" max="100" /></label>
-        <div class="btn-row">
-          <button id="btnExportSave">تصدير الحفظ</button>
-          <button id="btnImportSave">استيراد الحفظ</button>
-          <button id="btnResetSave" class="danger">تصفير</button>
-        </div>
-      </div>
-      <button class="back-btn" data-back="screenMenu">← رجوع</button>
-    </div>
-  </section>
-
-  <section id="screenLevelup" class="overlay hidden menu-levelup">
-    <div class="panel-shell levelup-shell">
-      <h2>ترقية تكتيكية محدودة</h2>
-      <p class="lead">اختر بطاقة للشخصية أو بطاقة مخصصة للسلاح الممسوك حالياً</p>
-      <div id="levelupGrid" class="cards levelup-grid"></div>
-    </div>
-  </section>
-
-  <section id="screenPause" class="overlay hidden menu-pause">
-    <div class="panel-shell pause-shell">
+  <section id="pauseScreen" class="overlay hidden">
+    <div class="card">
       <h2>إيقاف مؤقت</h2>
-      <div class="btn-row">
-        <button id="btnResume" class="primary">استئناف</button>
-        <button id="btnRestartPause">إعادة المستوى</button>
-        <button id="btnExitToMenu" class="danger">القائمة الرئيسية</button>
+      <div class="row-btns">
+        <button id="btnResume" class="act primary">استئناف</button>
+        <button id="btnRestart" class="act">إعادة الطابق</button>
+        <button id="btnToMenu" class="act">الرئيسية</button>
       </div>
     </div>
   </section>
 
-  <section id="screenOver" class="overlay hidden menu-over">
-    <div class="panel-shell over-shell">
-      <h2 id="ovHeading" class="danger-title">سقطت الطليعة</h2>
-      <div id="ovStarsRow" class="stars-display">★★★</div>
-      <div class="summary">
-        <div class="stat-item"><span>المستوى</span><strong id="ovLevel">1</strong></div>
-        <div class="stat-item"><span>النتيجة</span><strong id="ovScore">0</strong></div>
-        <div class="stat-item"><span>القتلات</span><strong id="ovKills">0</strong></div>
-        <div class="stat-item"><span>التحدي الاختياري</span><strong id="ovChallenge">—</strong></div>
-        <div class="stat-item"><span>المكتسبات</span><strong id="ovGain">0</strong></div>
+  <section id="overScreen" class="overlay hidden">
+    <div class="card">
+      <h2 id="overTitle">ابتلعك الظلام</h2>
+      <div class="sum-box">
+        <div class="sum-item"><span>الطابق</span><strong id="sumFloor">1</strong></div>
+        <div class="sum-item"><span>المفاتيح المجموعة</span><strong id="sumKeys">0</strong></div>
+        <div class="sum-item"><span>أعلى طابق وصلته</span><strong id="sumBest">1</strong></div>
       </div>
-      <div class="btn-row">
-        <button id="btnNextLevel" class="primary">المستوى التالي →</button>
-        <button id="btnRetryGame">إعادة المستوى</button>
-        <button id="btnOverWorlds" class="accent">الجزر</button>
-        <button id="btnOverMenu">الرئيسية</button>
+      <div class="row-btns">
+        <button id="btnNextOrRetry" class="act primary">المحاولة مجدداً</button>
+        <button id="btnOverMenu" class="act">الرئيسية</button>
       </div>
     </div>
   </section>
 </div>
 
-<script src="game.js"></script>
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const canvas = $('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const rand = (a, b) => a + Math.random() * (b - a);
+
+const AudioEngine = {
+  ctx: null, enabled: true, pulseTimer: 0,
+  ensure() {
+    if (!this.enabled) return;
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) this.ctx = new AC();
+    }
+    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+  },
+  tone(freq, dur, type = 'sine', gain = 0.08, slideTo = null) {
+    if (!this.enabled || !this.ctx || this.ctx.state !== 'running') return;
+    try {
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(25, slideTo), now + dur);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(gain, now + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(g); g.connect(this.ctx.destination);
+      osc.start(now); osc.stop(now + dur + 0.02);
+    } catch (_) {}
+  },
+  pickup() { this.tone(660, 0.12, 'triangle', 0.1, 990); },
+  stomp() { this.tone(110, 0.14, 'sawtooth', 0.12, 48); },
+  scare() { this.tone(240, 0.25, 'sawtooth', 0.15, 65); },
+  heartbeat(fear) {
+    if (fear < 35) return;
+    this.pulseTimer -= 1;
+    const interval = fear > 75 ? 0.42 : 0.72;
+    if (this.pulseTimer <= 0) {
+      this.pulseTimer = interval * 60;
+      this.tone(62, 0.09, 'sine', clamp(fear / 260, 0.05, 0.18), 38);
+    }
+  }
+};
+
+function toast(msg) {
+  const el = $('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.remove('show'), 1800);
+}
+
+const Game = {
+  running: false, paused: false,
+  w: 360, h: 640, dpr: Math.min(window.devicePixelRatio || 1, 2),
+  worldW: 1500, worldH: 1100,
+  camX: 0, camY: 0, time: 0, shake: 0,
+  floor: 1, bestFloor: Number(localStorage.getItem('whisper_best_floor') || 1),
+  player: null, stalker: null,
+  walls: [], hideSpots: [], items: [], exitDoor: null,
+  keysCollected: 0, keysNeeded: 3,
+  input: { jx: 0, jy: 0, up: false, down: false, left: false, right: false }
+};
+
+function resize() {
+  const r = canvas.parentElement.getBoundingClientRect();
+  Game.w = Math.max(1, Math.floor(r.width));
+  Game.h = Math.max(1, Math.floor(r.height));
+  Game.dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.floor(Game.w * Game.dpr);
+  canvas.height = Math.floor(Game.h * Game.dpr);
+  ctx.setTransform(Game.dpr, 0, 0, Game.dpr, 0, 0);
+}
+window.addEventListener('resize', resize);
+resize();
+
+function buildFloor(fl) {
+  Game.floor = fl;
+  Game.keysCollected = 0;
+  Game.keysNeeded = Math.min(5, 2 + Math.floor((fl + 1) / 2));
+
+  Game.player = {
+    x: 160, y: 180, r: 16, spd: 215,
+    hp: 100, maxHp: 100,
+    battery: 100, lampOn: true,
+    fear: 0,
+    aimAngle: 0,
+    dashCd: 0, dashTimer: 0,
+    flashCd: 0, flashBeam: 0,
+    hidden: false, invuln: 0
+  };
+
+  Game.stalker = {
+    x: Game.worldW - 220, y: Game.worldH - 220, r: 22,
+    spd: 145 + Math.min(95, fl * 11),
+    stunTimer: 0, alert: false, pulse: 0
+  };
+
+  Game.walls = [
+    { x: 320, y: 110, w: 34, h: 270 },
+    { x: 580, y: 240, w: 290, h: 34 },
+    { x: 350, y: 510, w: 320, h: 34 },
+    { x: 890, y: 140, w: 34, h: 320 },
+    { x: 1060, y: 380, w: 250, h: 34 },
+    { x: 640, y: 740, w: 420, h: 34 },
+    { x: 240, y: 790, w: 34, h: 210 }
+  ];
+
+  Game.hideSpots = [
+    { x: 265, y: 145, w: 36, h: 36, label: 'ظل' },
+    { x: 525, y: 180, w: 36, h: 36, label: 'ظل' },
+    { x: 830, y: 190, w: 36, h: 36, label: 'ظل' },
+    { x: 740, y: 580, w: 36, h: 36, label: 'ظل' },
+    { x: 1180, y: 690, w: 36, h: 36, label: 'ظل' }
+  ];
+
+  Game.exitDoor = { x: Game.worldW - 140, y: 140, w: 44, h: 56, unlocked: false };
+
+  const keyCoords = [
+    { x: 460, y: 165 },
+    { x: 760, y: 390 },
+    { x: 1190, y: 230 },
+    { x: 450, y: 890 },
+    { x: 1140, y: 880 }
+  ];
+
+  Game.items = [];
+  for (let i = 0; i < Game.keysNeeded; i++) {
+    const pt = keyCoords[i % keyCoords.length];
+    Game.items.push({ kind: 'key', x: pt.x, y: pt.y, r: 12 });
+  }
+  Game.items.push(
+    { kind: 'bat', x: 300, y: 430, r: 11 },
+    { kind: 'bat', x: 970, y: 620, r: 11 },
+    { kind: 'med', x: 690, y: 160, r: 11 },
+    { kind: 'med', x: 950, y: 920, r: 11 }
+  );
+
+  toast(`الطابق ${fl}: اجمع ${Game.keysNeeded} مفاتيح للخروج`);
+}
+
+function circleHitsWall(x, y, r) {
+  if (x - r < 24 || x + r > Game.worldW - 24 || y - r < 24 || y + r > Game.worldH - 24) return true;
+  for (const w of Game.walls) {
+    const cx = clamp(x, w.x, w.x + w.w);
+    const cy = clamp(y, w.y, w.y + w.h);
+    if (Math.hypot(x - cx, y - cy) < r) return true;
+  }
+  return false;
+}
+
+function moveWithSlide(ent, dx, dy) {
+  const nx = ent.x + dx;
+  if (!circleHitsWall(nx, ent.y, ent.r)) ent.x = nx;
+  const ny = ent.y + dy;
+  if (!circleHitsWall(ent.x, ny, ent.r)) ent.y = ny;
+}
+
+function toggleHide() {
+  const p = Game.player;
+  if (!p || !Game.running || Game.paused) return;
+  if (p.hidden) {
+    p.hidden = false;
+    $('hideBadge').classList.add('hidden');
+    toast('خرجت من المخبأ');
+    return;
+  }
+  const nearSpot = Game.hideSpots.find(s => Math.hypot(p.x - (s.x + s.w / 2), p.y - (s.y + s.h / 2)) < 58);
+  if (!nearSpot) {
+    toast('اقترب من منطقة ظل (مخبأ) للاختباء');
+    return;
+  }
+  p.hidden = true;
+  p.x = nearSpot.x + nearSpot.w / 2;
+  p.y = nearSpot.y + nearSpot.h / 2;
+  $('hideBadge').classList.remove('hidden');
+  toast('أنت مختبئ — ابقَ هادئاً');
+}
+
+function triggerFlash() {
+  const p = Game.player, s = Game.stalker;
+  if (!p || !s || !Game.running || Game.paused) return;
+  if (p.flashCd > 0) { toast(`الوميض جاهز خلال ${p.flashCd.toFixed(1)}ث`); return; }
+  if (p.battery < 18) { toast('البطارية منخفضة للوميض'); return; }
+  p.battery = Math.max(0, p.battery - 18);
+  p.flashCd = 3.2;
+  p.flashBeam = 0.25;
+  Game.shake = 10;
+  AudioEngine.tone(920, 0.14, 'sawtooth', 0.12, 210);
+
+  const dist = Math.hypot(s.x - p.x, s.y - p.y);
+  const angToStalker = Math.atan2(s.y - p.y, s.x - p.x);
+  const diff = Math.abs(Math.atan2(Math.sin(angToStalker - p.aimAngle), Math.cos(angToStalker - p.aimAngle)));
+  if (dist < 320 && diff < 0.72) {
+    s.stunTimer = 2.6;
+    p.fear = Math.max(0, p.fear - 28);
+    toast('أبهرت الكيان بالوميض! أهرب الآن');
+  } else {
+    toast('أطلقت وميضاً ضوئياً');
+  }
+}
+
+function triggerDash() {
+  const p = Game.player;
+  if (!p || !Game.running || Game.paused || p.dashCd > 0) return;
+  p.hidden = false;
+  $('hideBadge').classList.add('hidden');
+  p.dashTimer = 0.16;
+  p.dashCd = 1.25;
+  p.invuln = 0.3;
+  AudioEngine.tone(520, 0.08, 'sine', 0.1, 820);
+}
+
+function toggleLamp() {
+  const p = Game.player;
+  if (!p || !Game.running || Game.paused) return;
+  if (!p.lampOn && p.battery <= 1) { toast('البطارية فارغة'); return; }
+  p.lampOn = !p.lampOn;
+  AudioEngine.tone(p.lampOn ? 740 : 320, 0.05, 'triangle', 0.07);
+}
+
+function finishFloor(won) {
+  Game.running = false;
+  if (won) {
+    if (Game.floor >= Game.bestFloor) {
+      Game.bestFloor = Game.floor + 1;
+      localStorage.setItem('whisper_best_floor', String(Game.bestFloor));
+    }
+    $('overTitle').textContent = `نجوت من الطابق ${Game.floor}`;
+    $('btnNextOrRetry').textContent = `دخول الطابق ${Game.floor + 1} →`;
+    $('btnNextOrRetry').dataset.mode = 'next';
+  } else {
+    AudioEngine.scare();
+    $('overTitle').textContent = 'ابتلعك الظلام';
+    $('btnNextOrRetry').textContent = 'إعادة المحاولة';
+    $('btnNextOrRetry').dataset.mode = 'retry';
+  }
+  $('hud').classList.add('hidden');
+  $('pauseBtn').classList.add('hidden');
+  $('controls').classList.add('hidden');
+  $('sumFloor').textContent = String(Game.floor);
+  $('sumKeys').textContent = `${Game.keysCollected}/${Game.keysNeeded}`;
+  $('sumBest').textContent = String(Game.bestFloor);
+  $('overScreen').classList.remove('hidden');
+}
+
+function step(dt) {
+  const p = Game.player, s = Game.stalker;
+  if (!p || !s) return;
+  Game.time += dt;
+  Game.shake = Math.max(0, Game.shake - dt * 28);
+  p.dashCd = Math.max(0, p.dashCd - dt);
+  p.dashTimer = Math.max(0, p.dashTimer - dt);
+  p.flashCd = Math.max(0, p.flashCd - dt);
+  p.flashBeam = Math.max(0, p.flashBeam - dt);
+  p.invuln = Math.max(0, p.invuln - dt);
+
+  let mx = Game.input.jx + (Game.input.right ? 1 : 0) - (Game.input.left ? 1 : 0);
+  let my = Game.input.jy + (Game.input.down ? 1 : 0) - (Game.input.up ? 1 : 0);
+  const mag = Math.hypot(mx, my);
+  if (mag > 1) { mx /= mag; my /= mag; }
+
+  if (!p.hidden && mag > 0.08) {
+    p.aimAngle = Math.atan2(my, mx);
+    const spd = p.dashTimer > 0 ? p.spd * 2.4 : p.spd;
+    moveWithSlide(p, mx * spd * dt, my * spd * dt);
+  }
+
+  if (p.lampOn && p.battery > 0 && !p.hidden) {
+    p.battery = Math.max(0, p.battery - dt * 2.1);
+    if (p.battery <= 0) { p.lampOn = false; toast('نفدت بطارية المصباح!'); }
+  }
+
+  const dist = Math.hypot(s.x - p.x, s.y - p.y);
+  const proximityFear = p.hidden ? 2 : clamp((1 - dist / 460) * 34, 0, 34);
+  const darkFear = (!p.lampOn && !p.hidden) ? 8 : 0;
+  p.fear = clamp(p.fear + (proximityFear + darkFear - (p.hidden ? 14 : 6)) * dt, 0, 100);
+  AudioEngine.heartbeat(p.fear);
+
+  if (p.fear >= 100 && p.invuln <= 0) {
+    p.hp = Math.max(0, p.hp - 24 * dt);
+    if (p.hp <= 0) { finishFloor(false); return; }
+  }
+
+  if (s.stunTimer > 0) {
+    s.stunTimer = Math.max(0, s.stunTimer - dt);
+  } else {
+    const targetX = p.hidden ? (Game.worldW * 0.5 + Math.cos(Game.time * 0.7) * 260) : p.x;
+    const targetY = p.hidden ? (Game.worldH * 0.5 + Math.sin(Game.time * 0.7) * 220) : p.y;
+    const ang = Math.atan2(targetY - s.y, targetX - s.x);
+    const chaseSpd = (!p.hidden && dist < 340) ? s.spd * 1.16 : s.spd * 0.72;
+    moveWithSlide(s, Math.cos(ang) * chaseSpd * dt, Math.sin(ang) * chaseSpd * dt);
+    s.pulse += dt * 7;
+    if (Math.sin(s.pulse) > 0.96 && dist < 520) AudioEngine.stomp();
+  }
+
+  if (!p.hidden && dist < p.r + s.r - 4 && p.invuln <= 0 && s.stunTimer <= 0) {
+    p.hp = Math.max(0, p.hp - 36);
+    p.invuln = 1.0;
+    p.fear = clamp(p.fear + 25, 0, 100);
+    Game.shake = 16;
+    AudioEngine.scare();
+    toast('الكيان أصابك! اختبئ أو استخدم الوميض');
+    if (p.hp <= 0) { finishFloor(false); return; }
+  }
+
+  Game.items = Game.items.filter(it => {
+    if (Math.hypot(p.x - it.x, p.y - it.y) < p.r + it.r + 6) {
+      AudioEngine.pickup();
+      if (it.kind === 'key') {
+        Game.keysCollected++;
+        toast(`مفتاح (${Game.keysCollected}/${Game.keysNeeded})`);
+        if (Game.keysCollected >= Game.keysNeeded) {
+          Game.exitDoor.unlocked = true;
+          toast('🔓 فُتح باب الخروج! توجّه إليه فوراً');
+        }
+      } else if (it.kind === 'bat') {
+        p.battery = Math.min(100, p.battery + 42);
+        toast('+42% بطارية مصباح');
+      } else if (it.kind === 'med') {
+        p.hp = Math.min(p.maxHp, p.hp + 35);
+        p.fear = Math.max(0, p.fear - 20);
+        toast('+35 صحة وهدأ التوتر');
+      }
+      return false;
+    }
+    return true;
+  });
+
+  const door = Game.exitDoor;
+  if (door.unlocked && Math.hypot(p.x - (door.x + door.w / 2), p.y - (door.y + door.h / 2)) < 46) {
+    finishFloor(true);
+    return;
+  }
+
+  Game.camX = lerp(Game.camX, clamp(p.x - Game.w * 0.5, 0, Math.max(0, Game.worldW - Game.w)), Math.min(1, dt * 8));
+  Game.camY = lerp(Game.camY, clamp(p.y - Game.h * 0.5, 0, Math.max(0, Game.worldH - Game.h)), Math.min(1, dt * 8));
+
+  $('hpTxt').textContent = Math.ceil(p.hp);
+  $('hpBar').style.width = `${(p.hp / p.maxHp) * 100}%`;
+  $('batTxt').textContent = `${Math.round(p.battery)}%`;
+  $('batBar').style.width = `${p.battery}%`;
+  $('fearTxt').textContent = `${Math.round(p.fear)}%`;
+  $('fearBar').style.width = `${p.fear}%`;
+  $('floorTxt').textContent = `الطابق ${Game.floor}`;
+  $('objTxt').textContent = door.unlocked ? 'توجه إلى باب الخروج المضيء!' : `اجمع المفاتيح (${Game.keysCollected}/${Game.keysNeeded})`;
+  $('bestFloor').textContent = String(Game.bestFloor);
+  $('keysCount').textContent = String(Game.keysCollected);
+  $('keysNeed').textContent = String(Game.keysNeeded);
+  $('cellsLeft').textContent = String(Game.items.filter(i => i.kind === 'bat').length);
+}
+
+function render() {
+  ctx.fillStyle = '#030408';
+  ctx.fillRect(0, 0, Game.w, Game.h);
+
+  const p = Game.player, s = Game.stalker;
+  if (!p || !s) return;
+
+  const shX = Game.shake > 0 ? rand(-Game.shake, Game.shake) : 0;
+  const shY = Game.shake > 0 ? rand(-Game.shake, Game.shake) : 0;
+
+  ctx.save();
+  ctx.translate(-Game.camX + shX, -Game.camY + shY);
+
+  ctx.strokeStyle = 'rgba(255,255,255,0.03)';
+  ctx.lineWidth = 1;
+  for (let gx = 0; gx <= Game.worldW; gx += 60) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, Game.worldH); ctx.stroke(); }
+  for (let gy = 0; gy <= Game.worldH; gy += 60) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(Game.worldW, gy); ctx.stroke(); }
+
+  for (const hs of Game.hideSpots) {
+    ctx.fillStyle = 'rgba(22,101,52,0.28)';
+    ctx.strokeStyle = 'rgba(74,222,128,0.55)';
+    ctx.lineWidth = 1.5;
+    ctx.fillRect(hs.x, hs.y, hs.w, hs.h);
+    ctx.strokeRect(hs.x, hs.y, hs.w, hs.h);
+  }
+
+  const d = Game.exitDoor;
+  ctx.fillStyle = d.unlocked ? 'rgba(34,197,94,0.35)' : 'rgba(127,29,29,0.35)';
+  ctx.strokeStyle = d.unlocked ? '#4ade80' : '#ef4444';
+  ctx.lineWidth = 2.5;
+  ctx.fillRect(d.x, d.y, d.w, d.h);
+  ctx.strokeRect(d.x, d.y, d.w, d.h);
+
+  for (const it of Game.items) {
+    ctx.save();
+    ctx.translate(it.x, it.y + Math.sin(Game.time * 4 + it.x) * 3);
+    ctx.fillStyle = it.kind === 'key' ? '#fde047' : (it.kind === 'bat' ? '#38bdf8' : '#4ade80');
+    ctx.beginPath(); ctx.arc(0, 0, it.r, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  for (const w of Game.walls) {
+    ctx.fillStyle = '#111625';
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 2;
+    ctx.fillRect(w.x, w.y, w.w, w.h);
+    ctx.strokeRect(w.x, w.y, w.w, w.h);
+  }
+
+  ctx.save();
+  ctx.translate(s.x, s.y);
+  ctx.fillStyle = s.stunTimer > 0 ? '#64748b' : '#991b1b';
+  ctx.strokeStyle = s.stunTimer > 0 ? '#fde047' : '#ff4d6d';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.arc(0, 0, s.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#fef08a';
+  ctx.beginPath(); ctx.arc(-6, -4, 3.5, 0, Math.PI * 2); ctx.arc(6, -4, 3.5, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+
+  if (!p.hidden) {
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.fillStyle = '#e2e8f0';
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(0, 0, p.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
+
+  if (p.flashBeam > 0) {
+    ctx.save();
+    ctx.fillStyle = 'rgba(254,240,138,0.35)';
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y);
+    ctx.arc(p.x, p.y, 320, p.aimAngle - 0.55, p.aimAngle + 0.55);
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+
+  ctx.restore();
+
+  const sx = p.x - Game.camX + shX;
+  const sy = p.y - Game.camY + shY;
+  const rad = p.hidden ? 115 : (p.lampOn ? 250 : 95);
+  const dark = ctx.createRadialGradient(sx, sy, 28, sx, sy, rad);
+  dark.addColorStop(0, 'rgba(3,4,8,0.05)');
+  dark.addColorStop(0.55, 'rgba(3,4,8,0.72)');
+  dark.addColorStop(1, 'rgba(3,4,8,0.97)');
+  ctx.fillStyle = dark;
+  ctx.fillRect(0, 0, Game.w, Game.h);
+
+  if (p.fear > 45) {
+    ctx.fillStyle = `rgba(220,38,38,${((p.fear - 45) / 55) * 0.16})`;
+    ctx.fillRect(0, 0, Game.w, Game.h);
+  }
+}
+
+let prev = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, Math.max(0.001, (now - prev) / 1000));
+  prev = now;
+  if (Game.running && !Game.paused) step(dt);
+  render();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+function startFloor(fl) {
+  AudioEngine.ensure();
+  $('menuScreen').classList.add('hidden');
+  $('pauseScreen').classList.add('hidden');
+  $('overScreen').classList.add('hidden');
+  $('hideBadge').classList.add('hidden');
+  $('hud').classList.remove('hidden');
+  $('pauseBtn').classList.remove('hidden');
+  $('controls').classList.remove('hidden');
+  buildFloor(fl);
+  Game.running = true;
+  Game.paused = false;
+}
+
+$('btnPlay').onclick = () => startFloor(Game.bestFloor);
+$('btnSound').onclick = () => {
+  AudioEngine.enabled = !AudioEngine.enabled;
+  $('btnSound').textContent = AudioEngine.enabled ? '🔊 الصوت: مفعّل' : '🔇 الصوت: مكتوم';
+  if (AudioEngine.enabled) AudioEngine.ensure();
+};
+$('pauseBtn').onclick = () => {
+  if (!Game.running) return;
+  Game.paused = !Game.paused;
+  $('pauseScreen').classList.toggle('hidden', !Game.paused);
+};
+$('btnResume').onclick = () => { Game.paused = false; $('pauseScreen').classList.add('hidden'); };
+$('btnRestart').onclick = () => startFloor(Game.floor);
+$('btnToMenu').onclick = () => {
+  Game.running = false; Game.paused = false;
+  $('hud').classList.add('hidden'); $('pauseBtn').classList.add('hidden'); $('controls').classList.add('hidden'); $('pauseScreen').classList.add('hidden');
+  $('menuScreen').classList.remove('hidden');
+};
+$('btnNextOrRetry').onclick = () => {
+  const mode = $('btnNextOrRetry').dataset.mode;
+  startFloor(mode === 'next' ? Game.floor + 1 : Game.floor);
+};
+$('btnOverMenu').onclick = () => {
+  $('overScreen').classList.add('hidden');
+  $('menuScreen').classList.remove('hidden');
+};
+
+$('btnFlash').addEventListener('pointerdown', e => { e.preventDefault(); triggerFlash(); });
+$('btnHide').addEventListener('pointerdown', e => { e.preventDefault(); toggleHide(); });
+$('btnDash').addEventListener('pointerdown', e => { e.preventDefault(); triggerDash(); });
+$('btnLamp').addEventListener('pointerdown', e => { e.preventDefault(); toggleLamp(); });
+
+const stickZone = $('stickZone'), stickKnob = $('stickKnob');
+let pid = null;
+function setStick(cx, cy) {
+  const r = stickZone.getBoundingClientRect(), maxR = r.width * 0.36;
+  let dx = cx - (r.left + r.width / 2), dy = cy - (r.top + r.height / 2);
+  const d = Math.hypot(dx, dy);
+  if (d > maxR) { dx = (dx / d) * maxR; dy = (dy / d) * maxR; }
+  stickKnob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+  Game.input.jx = dx / maxR; Game.input.jy = dy / maxR;
+}
+stickZone.addEventListener('pointerdown', e => { e.preventDefault(); pid = e.pointerId; stickZone.setPointerCapture(e.pointerId); setStick(e.clientX, e.clientY); });
+stickZone.addEventListener('pointermove', e => { if (e.pointerId === pid) setStick(e.clientX, e.clientY); });
+function endStick(e) { if (e.pointerId !== pid) return; pid = null; Game.input.jx = 0; Game.input.jy = 0; stickKnob.style.transform = 'translate(-50%,-50%)'; }
+stickZone.addEventListener('pointerup', endStick); stickZone.addEventListener('pointercancel', endStick);
+
+window.addEventListener('keydown', e => {
+  const k = e.key.toLowerCase();
+  if (k === 'w' || k === 'arrowup') Game.input.up = true;
+  if (k === 's' || k === 'arrowdown') Game.input.down = true;
+  if (k === 'a' || k === 'arrowleft') Game.input.left = true;
+  if (k === 'd' || k === 'arrowright') Game.input.right = true;
+  if (k === 'f' || k === ' ') { e.preventDefault(); triggerFlash(); }
+  if (k === 'e' || k === 'h') toggleHide();
+  if (k === 'shift') triggerDash();
+  if (k === 'l') toggleLamp();
+});
+window.addEventListener('keyup', e => {
+  const k = e.key.toLowerCase();
+  if (k === 'w' || k === 'arrowup') Game.input.up = false;
+  if (k === 's' || k === 'arrowdown') Game.input.down = false;
+  if (k === 'a' || k === 'arrowleft') Game.input.left = false;
+  if (k === 'd' || k === 'arrowright') Game.input.right = false;
+});
+})();
+</script>
 </body>
 </html>
