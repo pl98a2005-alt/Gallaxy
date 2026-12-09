@@ -3341,3 +3341,31 @@ hydrateAbilityIcons();
 applyPadSwapState();
 refreshMenu();
 })();
+
+
+/* NEBULA_UI_SAFE_GUARD_V1 */
+(function () {
+  window.addEventListener('error', function (ev) {
+    try {
+      console.error('JS Runtime Error:', ev.message, ev.filename, ev.lineno);
+    } catch (_) {}
+  });
+
+  function ensureUiInteractive() {
+    try {
+      document.querySelectorAll('button, [role="button"], .btn, .shop-btn, .play-btn').forEach(function (el) {
+        el.style.pointerEvents = 'auto';
+        if (el.disabled && !el.dataset.keepDisabled) {
+          el.disabled = false;
+        }
+      });
+    } catch (_) {}
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', ensureUiInteractive);
+  } else {
+    ensureUiInteractive();
+  }
+  setTimeout(ensureUiInteractive, 500);
+})();
