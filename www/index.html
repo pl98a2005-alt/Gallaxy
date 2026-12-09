@@ -1,735 +1,1374 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
-<title>صدى الحلبة | 1V1 HORROR BOXING</title>
-<style>
-*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
-html,body,#app{width:100%;height:100%;overflow:hidden;background:#050608;color:#f1f5f9;font-family:system-ui,-apple-system,Segoe UI,Tahoma,sans-serif;touch-action:none}
-#arena{display:block;width:100%;height:100%}
-.hidden{display:none!important}
-
-#hud{position:fixed;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none;z-index:6}
-.fighter-hud{flex:1;max-width:220px;background:rgba(10,12,16,.88);border:1px solid rgba(255,255,255,.22);border-radius:10px;padding:7px 9px}
-.f-name{font-size:11px;font-weight:900;display:flex;justify-content:space-between;margin-bottom:4px}
-.bar{width:100%;height:7px;background:rgba(255,255,255,.12);border-radius:4px;overflow:hidden;margin-bottom:4px}
-.hp-bar{height:100%;width:100%;background:linear-gradient(90deg,#991b1b,#ef4444);transition:width .1s}
-.en-bar{height:100%;width:100%;background:linear-gradient(90deg,#0284c7,#e2e8f0);transition:width .1s}
-.rage-bar{height:100%;width:0%;background:linear-gradient(90deg,#7f1d1d,#f97316);transition:width .1s}
-
-.center-hud{background:rgba(10,12,16,.92);border:1px solid rgba(239,68,68,.45);border-radius:10px;padding:6px 12px;text-align:center;min-width:112px}
-.stage-txt{font-size:12px;font-weight:900;color:#fca5a5}
-.sub-txt{font-size:10px;color:#cbd5e1}
-
-#controls{position:fixed;inset:auto 12px 12px 12px;display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none;z-index:7}
-.move-group{display:flex;gap:8px;pointer-events:auto}
-.act-group{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:62%;pointer-events:auto}
-.c-btn{min-width:56px;height:54px;padding:0 12px;border-radius:12px;border:1.5px solid rgba(255,255,255,.32);background:linear-gradient(175deg,rgba(24,27,34,.94),rgba(8,10,14,.98));color:#f8fafc;font-size:12px;font-weight:900;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.7)}
-.c-btn:active{transform:scale(.93)}
-.c-btn.punch{border-color:#f8fafc;background:linear-gradient(175deg,#3f1318,#140608)}
-.c-btn.heavy{border-color:#fb923c;color:#fed7aa}
-.c-btn.glitch{border-color:#38bdf8;color:#bae6fd}
-.c-btn.spec{border-color:#ef4444;color:#fecaca}
-
-.overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:radial-gradient(circle at 50% 25%,rgba(38,10,14,.9),rgba(4,5,8,.98));z-index:20;text-align:center;overflow-y:auto}
-.card-box{width:100%;max-width:640px;background:rgba(12,14,20,.96);border:1px solid rgba(239,68,68,.4);border-radius:18px;padding:18px 16px;display:flex;flex-direction:column;align-items:center;gap:12px;box-shadow:0 24px 60px rgba(0,0,0,.85)}
-h1{font-size:clamp(22px,4.5vw,34px);font-weight:900;letter-spacing:.5px}
-.roster{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:9px;width:100%}
-.f-card{background:#121620;border:1.5px solid rgba(255,255,255,.2);border-radius:12px;padding:10px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px}
-.f-card.selected{border-color:#ef4444;box-shadow:0 0 18px rgba(239,68,68,.35)}
-.f-card canvas{width:76px;height:86px;display:block}
-.f-card .fn{font-size:12px;font-weight:900}
-.f-card .fd{font-size:10px;color:#cbd5e1;line-height:1.35}
-button.go-btn{padding:11px 24px;border-radius:12px;border:none;background:linear-gradient(135deg,#dc2626,#7f1d1d);color:#fff;font-size:13px;font-weight:900;cursor:pointer}
-button.ghost-btn{padding:10px 18px;border-radius:12px;border:1px solid rgba(255,255,255,.28);background:#151924;color:#e2e8f0;font-size:12px;font-weight:800;cursor:pointer}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#070b18">
+  <title>NEON STRIKE — حماة المجرة</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --cyan: #48f2ff;
+      --violet: #bb83ff;
+      --gold: #ffe17a;
+      --panel: rgba(10, 16, 36, .88);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: #070b18;
+      color: #eef7ff;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      touch-action: none;
+    }
+    button { font: inherit; }
+    #game {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    #hud {
+      position: fixed;
+      z-index: 2;
+      inset: 0 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: max(12px, env(safe-area-inset-top)) 12px 0;
+      pointer-events: none;
+    }
+    .hud-card {
+      min-width: 128px;
+      padding: 10px 12px;
+      border: 1px solid rgba(72,242,255,.25);
+      border-radius: 15px;
+      background: var(--panel);
+      box-shadow: 0 8px 25px #0007, inset 0 1px #ffffff14;
+      backdrop-filter: blur(10px);
+      font-size: 12px;
+      line-height: 1.7;
+    }
+    .hud-card.center { text-align: center; }
+    .hud-card.left { text-align: left; }
+    .label { color: #a9bbd8; }
+    .value { color: white; font-weight: 800; }
+    .cyan { color: var(--cyan); }
+    .gold { color: var(--gold); }
+    .bar {
+      height: 7px;
+      overflow: hidden;
+      margin-top: 4px;
+      border-radius: 9px;
+      background: #ffffff1a;
+    }
+    .bar > i {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #26d7e9, #a4fbff);
+      transition: width .12s;
+    }
+    #bossBarWrap {
+      position: fixed;
+      z-index: 2;
+      top: max(88px, calc(env(safe-area-inset-top) + 76px));
+      left: 12%;
+      right: 12%;
+      display: none;
+      pointer-events: none;
+    }
+    #bossBar {
+      height: 10px;
+      border: 1px solid #ff708c;
+      border-radius: 12px;
+      background: #160b1c;
+      overflow: hidden;
+      box-shadow: 0 0 18px #ff466755;
+    }
+    #bossBar i {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, #ff375d, #ffbd69);
+    }
+    #bossName {
+      margin-bottom: 4px;
+      text-align: center;
+      color: #ffd9e0;
+      font-size: 11px;
+      font-weight: 800;
+      text-shadow: 0 1px 6px #000;
+    }
+    #pause {
+      position: fixed;
+      z-index: 4;
+      top: max(12px, env(safe-area-inset-top));
+      left: 12px;
+      width: 40px;
+      height: 40px;
+      border: 1px solid #ffffff45;
+      border-radius: 50%;
+      background: var(--panel);
+      color: white;
+      cursor: pointer;
+      pointer-events: auto;
+    }
+    #message {
+      position: fixed;
+      z-index: 3;
+      top: 27%;
+      left: 50%;
+      width: min(90vw, 520px);
+      transform: translate(-50%, -50%);
+      text-align: center;
+      pointer-events: none;
+      text-shadow: 0 5px 25px #000;
+    }
+    #message h1 {
+      margin: 0 0 8px;
+      font-size: clamp(30px, 8vw, 62px);
+      font-weight: 1000;
+      letter-spacing: .04em;
+      background: linear-gradient(100deg, #6efaff, #bf8bff 55%, #ff79c7);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 18px #48f2ff55);
+    }
+    #message p {
+      margin: 0;
+      color: #d5e5ff;
+      font-size: clamp(12px, 3vw, 16px);
+      line-height: 1.7;
+    }
+    .overlay {
+      position: fixed;
+      z-index: 5;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      background: radial-gradient(ellipse at center, #111936cc, #050813ed);
+      backdrop-filter: blur(8px);
+    }
+    .overlay.hidden { display: none; }
+    .panel {
+      width: min(100%, 460px);
+      padding: clamp(20px, 6vw, 34px);
+      text-align: center;
+      border: 1px solid #55edff65;
+      border-radius: 24px;
+      background: linear-gradient(155deg, #111b38f5, #090e20f7);
+      box-shadow: 0 25px 90px #000b, inset 0 1px #ffffff1c;
+    }
+    .panel h1 {
+      margin: 0 0 8px;
+      font-size: clamp(34px, 10vw, 56px);
+      font-weight: 1000;
+      letter-spacing: .04em;
+      background: linear-gradient(100deg, #6efaff, #bc8aff, #ff7bc8);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .panel h2 {
+      margin: 0 0 12px;
+      color: var(--cyan);
+      font-size: 25px;
+    }
+    .panel p {
+      color: #c7d5ef;
+      font-size: 14px;
+      line-height: 1.8;
+    }
+    .small-note {
+      margin-top: 14px;
+      color: #8798b8 !important;
+      font-size: 12px !important;
+    }
+    .main-btn, .upgrade-btn {
+      width: 100%;
+      min-height: 48px;
+      margin-top: 9px;
+      padding: 11px 16px;
+      border: 0;
+      border-radius: 14px;
+      background: linear-gradient(110deg, #40e9f5, #80ffd1);
+      color: #06111b;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 8px 25px #44e8e855;
+    }
+    .secondary-btn {
+      width: 100%;
+      min-height: 44px;
+      margin-top: 8px;
+      border: 1px solid #8ca5cc55;
+      border-radius: 13px;
+      background: #182342;
+      color: white;
+      font-weight: 750;
+      cursor: pointer;
+    }
+    .main-btn:active, .secondary-btn:active, .upgrade-btn:active {
+      transform: scale(.98);
+    }
+    .upgrade-list {
+      display: grid;
+      gap: 9px;
+      margin-top: 15px;
+    }
+    .upgrade-btn {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      text-align: right;
+      background: linear-gradient(110deg, #24214a, #142d46);
+      color: white;
+      border: 1px solid #a780ff77;
+      box-shadow: none;
+    }
+    .upgrade-btn small {
+      display: block;
+      margin-top: 3px;
+      color: #aab9d7;
+      font-weight: 500;
+      line-height: 1.5;
+    }
+    .upgrade-btn b { color: var(--gold); white-space: nowrap; }
+    #toast {
+      position: fixed;
+      z-index: 8;
+      bottom: max(20px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 9px 15px;
+      border: 1px solid #48f2ff66;
+      border-radius: 20px;
+      background: #071226eF;
+      color: #d9fbff;
+      font-size: 12px;
+      opacity: 0;
+      transition: opacity .2s;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    #toast.show { opacity: 1; }
+    @media (max-width: 520px) {
+      .hud-card { min-width: 105px; padding: 7px 9px; font-size: 10px; }
+      #pause { width: 36px; height: 36px; }
+      #message { top: 31%; }
+    }
+  </style>
 </head>
 <body>
-<div id="app">
-  <canvas id="arena"></canvas>
+  <canvas id="game" aria-label="لعبة NEON STRIKE"></canvas>
 
-  <div id="hud" class="hidden">
-    <div class="fighter-hud">
-      <div class="f-name"><span id="pHudName">الناسك المكسور</span><span id="pHpTxt">100</span></div>
-      <div class="bar"><div id="pHpBar" class="hp-bar"></div></div>
-      <div class="bar"><div id="pEnBar" class="en-bar"></div></div>
-      <div class="bar"><div id="pRageBar" class="rage-bar"></div></div>
+  <div id="hud">
+    <div class="hud-card">
+      <div><span class="label">الدرع</span> <b class="value" id="hpText">100</b></div>
+      <div class="bar"><i id="hpBar"></i></div>
+      <div><span class="label">السلاح</span> <b class="cyan" id="weaponText">نبضي</b></div>
     </div>
 
-    <div class="center-hud">
-      <div class="stage-txt" id="stageLabel">المستوى 1</div>
-      <div class="sub-txt" id="enemyRoleLabel">المواجهة 1v1</div>
+    <div class="hud-card center">
+      <div><span class="label">الموجة</span> <b class="value" id="waveText">1</b></div>
+      <div><span class="label">النقاط</span> <b class="gold" id="scoreText">0</b></div>
+      <div><span class="label">أفضل نتيجة</span> <b id="bestText">0</b></div>
     </div>
 
-    <div class="fighter-hud">
-      <div class="f-name"><span id="eHpTxt">100</span><span id="eHudName">الخصم</span></div>
-      <div class="bar"><div id="eHpBar" class="hp-bar"></div></div>
-      <div class="bar"><div id="eEnBar" class="en-bar"></div></div>
-      <div class="bar"><div id="eRageBar" class="rage-bar"></div></div>
+    <div class="hud-card left">
+      <div><span class="label">الطاقة</span> <b class="cyan" id="chargeText">0</b></div>
+      <div><span class="label">الاندفاع</span> <b id="dashText">جاهز</b></div>
+      <div><span class="label">المتبقي</span> <b class="value" id="enemyText">0</b></div>
     </div>
   </div>
 
-  <div id="controls" class="hidden">
-    <div class="move-group">
-      <button id="btnLeft" class="c-btn">←</button>
-      <button id="btnRight" class="c-btn">→</button>
-    </div>
-    <div class="act-group">
-      <button id="btnGlitchStep" class="c-btn glitch">⚡ هزة مراوغة</button>
-      <button id="btnJab" class="c-btn punch">👊 لكمة</button>
-      <button id="btnCross" class="c-btn heavy">💥 قاضية</button>
-      <button id="btnSpecial" class="c-btn spec">👁 طاقة الغضب</button>
-    </div>
+  <div id="bossBarWrap">
+    <div id="bossName">حارس السديم</div>
+    <div id="bossBar"><i id="bossHealth"></i></div>
   </div>
 
-  <section id="selectScreen" class="overlay">
-    <div class="card-box">
-      <div style="font-size:10.5px;color:#fca5a5;font-weight:800">ملاكمة 1v1 • طابع رعب وهزة GLITCH/TWITCH • مستويات</div>
-      <h1>صدى الحلبة المظلمة</h1>
-      <p style="font-size:12px;color:#cbd5e1;line-height:1.55">
-        اختر مقاتلك ذي الطابع المظلم، استخدم <strong>هزة المراوغة</strong> لتفادي الضربات بقفزات وتوقفات متقطعة، واضرب بدقة لملء عداد الغضب وتجاوز المستويات.
+  <button id="pause" aria-label="إيقاف أو استئناف" title="إيقاف مؤقت">Ⅱ</button>
+
+  <div id="message">
+    <h1 id="bannerTitle">المجرة بانتظارك</h1>
+    <p id="bannerText">استعد لمواجهة موجات الأعداء.</p>
+  </div>
+
+  <div id="menu" class="overlay">
+    <div class="panel">
+      <h1>NEON STRIKE</h1>
+      <p><strong>حماة المجرة</strong><br>قاتل، اجمع الطاقة، طوّر سفينتك، وتجاوز الزعيم.</p>
+      <button id="startBtn" class="main-btn">ابدأ اللعب</button>
+      <button id="soundBtn" class="secondary-btn">الصوت: يعمل</button>
+      <p class="small-note">
+        كمبيوتر: WASD أو الأسهم للحركة، Space للإطلاق، Shift للاندفاع، P للإيقاف.<br>
+        جوال: حرّك إصبعك على الشاشة؛ الإطلاق تلقائي.
       </p>
-      <div id="rosterGrid" class="roster"></div>
-      <button id="btnStartMatch" class="go-btn">▶ ابدأ المستوى 1</button>
     </div>
-  </section>
+  </div>
 
-  <section id="resultScreen" class="overlay hidden">
-    <div class="card-box">
-      <h1 id="resTitle">انتصار</h1>
-      <p id="resDesc" style="font-size:12.5px;color:#cbd5e1;line-height:1.6"></p>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
-        <button id="btnNextStage" class="go-btn">المستوى التالي →</button>
-        <button id="btnRetryStage" class="ghost-btn">إعادة المستوى</button>
-        <button id="btnBackRoster" class="ghost-btn">تغيير المقاتل</button>
-      </div>
+  <div id="upgrade" class="overlay hidden">
+    <div class="panel">
+      <h2>ترقية السّفينة</h2>
+      <p>اختر ترقية واحدة. نقاطك: <b class="gold" id="upgradeScore">0</b></p>
+      <div id="upgradeList" class="upgrade-list"></div>
+      <button id="skipUpgrade" class="secondary-btn">تخطّي الترقية</button>
     </div>
-  </section>
-</div>
+  </div>
+
+  <div id="end" class="overlay hidden">
+    <div class="panel">
+      <h2 id="endTitle">انتهت الجولة</h2>
+      <p id="endSummary"></p>
+      <button id="againBtn" class="main-btn">العب مرة أخرى</button>
+      <button id="menuBtn" class="secondary-btn">القائمة الرئيسية</button>
+    </div>
+  </div>
+
+  <div id="toast"></div>
 
 <script>
 (() => {
-'use strict';
+  "use strict";
 
-const $ = id => document.getElementById(id);
-const canvas = $('arena');
-const ctx = canvas.getContext('2d');
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const $ = id => document.getElementById(id);
+  const canvas = $("game");
+  const ctx = canvas.getContext("2d", { alpha: false });
 
-const FIGHTERS = [
-  {
-    id: 'monk', name: 'الناسك المكسور', role: 'توازن وهزة ارتداد',
-    maxHp: 120, spd: 250, dmg: 16, glitchPower: 1.0,
-    skin: '#cbd5e1', shade: '#334155', glove: '#991b1b', eye: '#f8fafc', band: '#e2e8f0',
-    desc: 'ضمادات قديمة وتوازن عالٍ في الهجوم وهزة المراوغة'
-  },
-  {
-    id: 'wraith', name: 'الشبح الصامت', role: 'سرعة وغليتش خاطف',
-    maxHp: 100, spd: 325, dmg: 14, glitchPower: 1.45,
-    skin: '#94a3b8', shade: '#1e293b', glove: '#0f172a', eye: '#38bdf8', band: '#38bdf8',
-    desc: 'حركة سريعة جداً وتوقفات غليتش مربكة للخصم'
-  },
-  {
-    id: 'goliath', name: 'العملاق الحديدي', role: 'لكمات ثقيلة وكاسرة',
-    maxHp: 155, spd: 205, dmg: 23, glitchPower: 0.8,
-    skin: '#a1a1aa', shade: '#27272a', glove: '#7c2d12', eye: '#fb923c', band: '#fb923c',
-    desc: 'ضربات ثقيلة ومدمرة وصمود عالٍ أمام الضغط'
-  },
-  {
-    id: 'echo', name: 'الصدى المعذّب', role: 'كابوس مزدوج الإيقاع',
-    maxHp: 135, spd: 285, dmg: 19, glitchPower: 1.35,
-    skin: '#e2e8f0', shade: '#18181b', glove: '#7f1d1d', eye: '#ef4444', band: '#ef4444',
-    desc: 'يجمع بين الارتعاش العصبي والهجمات المتلاحقة'
-  }
-];
+  const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const hypot = Math.hypot;
 
-const Sfx = {
-  ctx: null,
-  init() {
-    if (!this.ctx) {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (AC) this.ctx = new AC();
-    }
-    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
-  },
-  play(f, d, type = 'triangle', vol = 0.1, endF = null) {
-    if (!this.ctx || this.ctx.state !== 'running') return;
+  const SAVE_KEY = "neon-strike-save-v1";
+  const save = loadSave();
+
+  function loadSave() {
     try {
-      const t = this.ctx.currentTime;
-      const o = this.ctx.createOscillator();
-      const g = this.ctx.createGain();
-      o.type = type;
-      o.frequency.setValueAtTime(f, t);
-      if (endF) o.frequency.exponentialRampToValueAtTime(Math.max(25, endF), t + d);
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.linearRampToValueAtTime(vol, t + 0.01);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-      o.connect(g); g.connect(this.ctx.destination);
-      o.start(t); o.stop(t + d + 0.02);
-    } catch (_) {}
-  },
-  jab() { this.play(260, 0.07, 'triangle', 0.11, 110); },
-  heavy() { this.play(150, 0.16, 'sawtooth', 0.16, 48); },
-  glitch() { this.play(780, 0.08, 'square', 0.09, 240); },
-  hit() { this.play(120, 0.13, 'square', 0.17, 42); }
-};
-
-const Match = {
-  active: false, finished: false,
-  w: 360, h: 640, groundY: 460,
-  stage: 1, selectedId: 'monk',
-  time: 0, hitstop: 0, shake: 0,
-  player: null, enemy: null,
-  particles: [],
-  input: { left: false, right: false }
-};
-
-function resize() {
-  const r = canvas.parentElement.getBoundingClientRect();
-  Match.w = Math.max(1, Math.floor(r.width));
-  Match.h = Math.max(1, Math.floor(r.height));
-  Match.groundY = Math.floor(Match.h * 0.72);
-  canvas.width = Match.w;
-  canvas.height = Match.h;
-}
-window.addEventListener('resize', resize);
-resize();
-
-// --- رسم المقاتل بنظام مفاصل مترابطة + هزة Glitch/Twitch ---
-function drawFighter(c2d, f, isEnemy) {
-  const jitterX = (f.twitchTimer > 0 || f.rage >= 100) ? Math.sin(Match.time * 58 + (isEnemy ? 7 : 0)) * (f.twitchTimer > 0 ? 4.5 : 2) : 0;
-  const headSnap = f.headTwitch > 0 ? Math.sin(Match.time * 48) * 0.28 : 0;
-  const stepCycle = Math.sin(f.walkPhase) * (f.moving ? 14 : 2);
-  const punchExt = f.atkTimer > 0 ? Math.sin((1 - f.atkTimer / f.atkDur) * Math.PI) * (f.atkKind === 'heavy' ? 44 : 30) : 0;
-  const crouchY = f.glitchHold > 0 ? 8 : 0;
-
-  c2d.save();
-  c2d.translate(f.x + jitterX, Match.groundY + crouchY);
-  if (f.flash > 0) { c2d.shadowColor = '#ef4444'; c2d.shadowBlur = 16; }
-  c2d.scale(f.facing, 1);
-
-  // ظل أرضي متشقق
-  c2d.fillStyle = 'rgba(0,0,0,0.65)';
-  c2d.beginPath();
-  c2d.ellipse(0, 4, 34, 8, 0, 0, Math.PI * 2);
-  c2d.fill();
-
-  // الساق الخلفية والساق الأمامية
-  c2d.lineCap = 'round';
-  c2d.lineJoin = 'round';
-  c2d.strokeStyle = f.shade;
-  c2d.lineWidth = 11;
-  c2d.beginPath();
-  c2d.moveTo(-6, -42);
-  c2d.lineTo(-12 - stepCycle * 0.6, -20);
-  c2d.lineTo(-16 - stepCycle, 0);
-  c2d.stroke();
-
-  c2d.strokeStyle = f.skin;
-  c2d.lineWidth = 12;
-  c2d.beginPath();
-  c2d.moveTo(6, -42);
-  c2d.lineTo(14 + stepCycle * 0.6, -20);
-  c2d.lineTo(18 + stepCycle, 0);
-  c2d.stroke();
-
-  // حزام/لفافة خصر مرعبة
-  c2d.fillStyle = '#090b10';
-  c2d.fillRect(-16, -48, 32, 9);
-  c2d.fillStyle = f.band;
-  c2d.fillRect(-16, -45, 32, 3);
-
-  // الجذع والكتفان (مائل للأمام قليلًا بوضعية ملاكمة)
-  c2d.save();
-  c2d.translate(0, -46);
-  c2d.rotate(0.14 + (f.atkTimer > 0 ? 0.14 : 0));
-
-  const torsoGrad = c2d.createLinearGradient(-18, -42, 18, 0);
-  torsoGrad.addColorStop(0, f.skin);
-  torsoGrad.addColorStop(1, f.shade);
-  c2d.fillStyle = torsoGrad;
-  c2d.strokeStyle = '#090b10';
-  c2d.lineWidth = 2.5;
-  c2d.beginPath();
-  c2d.moveTo(-18, -40);
-  c2d.lineTo(20, -40);
-  c2d.lineTo(13, 2);
-  c2d.lineTo(-14, 2);
-  c2d.closePath();
-  c2d.fill();
-  c2d.stroke();
-
-  // خطوط تشريحية/ندوب على الجذع
-  c2d.strokeStyle = 'rgba(9,11,16,0.55)';
-  c2d.lineWidth = 1.8;
-  c2d.beginPath();
-  c2d.moveTo(-4, -30); c2d.lineTo(8, -18);
-  c2d.moveTo(6, -28); c2d.lineTo(-5, -14);
-  c2d.stroke();
-
-  // الذراع الخلفية وقفاز الحماية قرب الوجه
-  c2d.strokeStyle = f.shade;
-  c2d.lineWidth = 9;
-  c2d.beginPath();
-  c2d.moveTo(-10, -34);
-  c2d.lineTo(4, -46);
-  c2d.lineTo(14, -54);
-  c2d.stroke();
-  c2d.fillStyle = f.glove;
-  c2d.beginPath();
-  c2d.ellipse(16, -55, 10, 8, -0.3, 0, Math.PI * 2);
-  c2d.fill();
-
-  // الرأس مع هزة الـ Twitch الحادة والعين المتوهجة
-  c2d.save();
-  c2d.translate(4, -44);
-  c2d.rotate(0.08 + headSnap);
-  c2d.fillStyle = f.skin;
-  c2d.strokeStyle = '#090b10';
-  c2d.lineWidth = 2.2;
-  c2d.beginPath();
-  c2d.moveTo(-11, -22);
-  c2d.lineTo(12, -21);
-  c2d.lineTo(14, -4);
-  c2d.lineTo(6, 4);
-  c2d.lineTo(-9, 2);
-  c2d.closePath();
-  c2d.fill();
-  c2d.stroke();
-
-  // عصابة أو جرح على الجبهة
-  c2d.fillStyle = f.band;
-  c2d.fillRect(-11, -17, 24, 4);
-
-  // عين بارزة ذات طابع مرعب
-  c2d.fillStyle = f.eye;
-  c2d.shadowColor = f.eye;
-  c2d.shadowBlur = 10;
-  c2d.beginPath();
-  c2d.ellipse(8, -10, 4.2, 2.4, 0, 0, Math.PI * 2);
-  c2d.fill();
-  c2d.shadowBlur = 0;
-  c2d.restore();
-
-  // الذراع الأمامية وقفاز الهجوم الممتد
-  const fistX = 18 + punchExt;
-  const fistY = -36 - (f.atkKind === 'heavy' ? 6 : 0);
-  c2d.strokeStyle = f.skin;
-  c2d.lineWidth = 10;
-  c2d.beginPath();
-  c2d.moveTo(10, -34);
-  c2d.lineTo(14 + punchExt * 0.45, -24);
-  c2d.lineTo(fistX, fistY);
-  c2d.stroke();
-
-  // لفافة معصم + قفاز الملاكمة
-  c2d.fillStyle = f.band;
-  c2d.fillRect(fistX - 7, fistY - 5, 6, 10);
-  c2d.fillStyle = f.glove;
-  c2d.strokeStyle = '#f8fafc';
-  c2d.lineWidth = 1.6;
-  c2d.beginPath();
-  c2d.ellipse(fistX + 5, fistY, f.atkKind === 'heavy' ? 14 : 11, f.atkKind === 'heavy' ? 11 : 9, 0, 0, Math.PI * 2);
-  c2d.fill();
-  c2d.stroke();
-
-  // أثر الضربة السريع أثناء اللكمة
-  if (f.atkTimer > 0 && punchExt > 14) {
-    c2d.strokeStyle = f.atkKind === 'heavy' ? '#fb923c' : '#f8fafc';
-    c2d.lineWidth = 3;
-    c2d.beginPath();
-    c2d.arc(fistX + 12, fistY, 18, -0.8, 0.8);
-    c2d.stroke();
+      const value = JSON.parse(localStorage.getItem(SAVE_KEY) || "{}");
+      return {
+        best: Number.isFinite(value.best) ? Math.max(0, value.best) : 0,
+        sound: value.sound !== false
+      };
+    } catch {
+      return { best: 0, sound: true };
+    }
   }
 
-  c2d.restore();
-  c2d.restore();
-}
+  function persist() {
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch {}
+  }
 
-function makeFighter(template, isEnemy, stage) {
-  const scale = isEnemy ? (1 + (stage - 1) * 0.14) : 1;
-  return {
-    id: template.id,
-    name: isEnemy ? `${template.name} [ظل #${stage}]` : template.name,
-    maxHp: Math.round(template.maxHp * scale),
-    hp: Math.round(template.maxHp * scale),
-    energy: 100,
-    rage: 0,
-    spd: template.spd,
-    dmg: Math.round(template.dmg * (isEnemy ? (1 + (stage - 1) * 0.1) : 1)),
-    glitchPower: template.glitchPower,
-    skin: template.skin,
-    shade: template.shade,
-    glove: template.glove,
-    eye: template.eye,
-    band: template.band,
-    x: isEnemy ? Match.w * 0.72 : Match.w * 0.28,
-    vx: 0,
-    facing: isEnemy ? -1 : 1,
-    moving: false,
-    walkPhase: 0,
-    atkTimer: 0,
-    atkDur: 0.26,
-    atkKind: 'jab',
-    hitDealt: false,
-    cd: 0,
-    glitchCd: 0,
-    twitchTimer: 0,
-    headTwitch: 0,
-    glitchHold: 0,
+  let width = innerWidth;
+  let height = innerHeight;
+  let dpr = 1;
+
+  function resize() {
+    width = innerWidth;
+    height = innerHeight;
+    dpr = Math.min(devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(width * dpr);
+    canvas.height = Math.floor(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  addEventListener("resize", resize, { passive: true });
+  resize();
+
+  const game = {
+    mode: "menu",
+    time: 0,
+    wave: 1,
+    score: 0,
+    kills: 0,
+    spawnLeft: 0,
+    spawnTimer: 0,
+    waveDelay: 0,
+    shake: 0,
     flash: 0,
-    aiTimer: 0.45
+    boss: null,
+    player: null,
+    bullets: [],
+    enemies: [],
+    enemyBullets: [],
+    particles: [],
+    pickups: [],
+    stars: [],
+    keys: new Set(),
+    pointer: { active: false, x: 0, y: 0 },
+    audio: null,
+    muted: !save.sound
   };
-}
 
-function spawnHitSparks(x, y, color, count = 10) {
-  for (let i = 0; i < count; i++) {
-    const ang = Math.random() * Math.PI * 2;
-    const spd = 80 + Math.random() * 240;
-    Match.particles.push({
-      x, y,
-      vx: Math.cos(ang) * spd,
-      vy: Math.sin(ang) * spd - 60,
-      life: 0.25 + Math.random() * 0.2,
-      color
+  for (let i = 0; i < 110; i++) {
+    game.stars.push({
+      x: Math.random(),
+      y: Math.random(),
+      size: rand(.5, 2),
+      speed: rand(12, 75),
+      alpha: rand(.25, .9)
     });
   }
-}
 
-function doAttack(actor, target, kind = 'jab') {
-  if (!actor || !target || actor.cd > 0 || actor.glitchHold > 0) return;
-  const cost = kind === 'heavy' ? 26 : 12;
-  if (actor.energy < cost) return;
-  actor.energy -= cost;
-  actor.atkKind = kind;
-  actor.atkDur = kind === 'heavy' ? 0.36 : 0.22;
-  actor.atkTimer = actor.atkDur;
-  actor.cd = kind === 'heavy' ? 0.52 : 0.28;
-  actor.hitDealt = false;
-  if (kind === 'heavy') Sfx.heavy(); else Sfx.jab();
-}
-
-function doGlitchStep(actor) {
-  if (!actor || actor.glitchCd > 0 || actor.energy < 22) return;
-  actor.energy -= 22;
-  actor.glitchCd = 0.85;
-  actor.twitchTimer = 0.26;
-  actor.headTwitch = 0.32;
-  actor.glitchHold = 0.08;
-  const jumpDist = 85 * actor.glitchPower;
-  actor.x = clamp(actor.x + actor.facing * jumpDist, 48, Match.w - 48);
-  Match.shake = Math.max(Match.shake, 6);
-  Sfx.glitch();
-  spawnHitSparks(actor.x, Match.groundY - 40, '#38bdf8', 8);
-}
-
-function doRageBurst(actor, target) {
-  if (!actor || !target || actor.rage < 100) return;
-  actor.rage = 0;
-  actor.twitchTimer = 0.45;
-  actor.headTwitch = 0.45;
-  Match.hitstop = 0.07;
-  Match.shake = 14;
-  Sfx.heavy();
-  const dist = Math.abs(target.x - actor.x);
-  if (dist < 175) {
-    const burstDmg = Math.round(actor.dmg * 2.1);
-    target.hp = Math.max(0, target.hp - burstDmg);
-    target.flash = 0.2;
-    target.headTwitch = 0.35;
-    target.x = clamp(target.x + actor.facing * 55, 48, Match.w - 48);
-    spawnHitSparks(target.x, Match.groundY - 52, '#ef4444', 18);
-  }
-}
-
-function applyStrikeIfInRange(attacker, defender) {
-  if (attacker.hitDealt || attacker.atkTimer <= 0) return;
-  const progress = 1 - attacker.atkTimer / attacker.atkDur;
-  if (progress < 0.35 || progress > 0.72) return;
-  attacker.hitDealt = true;
-
-  const reach = attacker.atkKind === 'heavy' ? 96 : 78;
-  const dx = (defender.x - attacker.x) * attacker.facing;
-  if (dx > -15 && dx <= reach) {
-    const mult = attacker.atkKind === 'heavy' ? 1.55 : 1.0;
-    const dmg = Math.round(attacker.dmg * mult);
-    defender.hp = Math.max(0, defender.hp - dmg);
-    defender.flash = 0.14;
-    defender.headTwitch = 0.22;
-    defender.x = clamp(defender.x + attacker.facing * (attacker.atkKind === 'heavy' ? 28 : 14), 48, Match.w - 48);
-    attacker.rage = clamp(attacker.rage + (attacker.atkKind === 'heavy' ? 28 : 16), 0, 100);
-    defender.rage = clamp(defender.rage + 12, 0, 100);
-    Match.hitstop = attacker.atkKind === 'heavy' ? 0.045 : 0.02;
-    Match.shake = attacker.atkKind === 'heavy' ? 9 : 4.5;
-    Sfx.hit();
-    spawnHitSparks(defender.x, Match.groundY - 48, attacker.atkKind === 'heavy' ? '#fb923c' : '#f8fafc', attacker.atkKind === 'heavy' ? 14 : 7);
-  }
-}
-
-function stepEntity(f, opponent, dt) {
-  f.energy = clamp(f.energy + 22 * dt, 0, 100);
-  f.cd = Math.max(0, f.cd - dt);
-  f.glitchCd = Math.max(0, f.glitchCd - dt);
-  f.twitchTimer = Math.max(0, f.twitchTimer - dt);
-  f.headTwitch = Math.max(0, f.headTwitch - dt);
-  f.flash = Math.max(0, f.flash - dt);
-
-  if (f.glitchHold > 0) {
-    f.glitchHold = Math.max(0, f.glitchHold - dt);
-    return;
+  function showToast(text) {
+    const el = $("toast");
+    el.textContent = text;
+    el.classList.add("show");
+    clearTimeout(showToast.timer);
+    showToast.timer = setTimeout(() => el.classList.remove("show"), 1500);
   }
 
-  if (f.atkTimer > 0) {
-    f.atkTimer = Math.max(0, f.atkTimer - dt);
-    applyStrikeIfInRange(f, opponent);
+  function playTone(frequency, duration = .08, type = "sine", volume = .08, slide = null) {
+    if (game.muted) return;
+    try {
+      const Audio = window.AudioContext || window.webkitAudioContext;
+      if (!Audio) return;
+      game.audio ||= new Audio();
+      if (game.audio.state === "suspended") game.audio.resume();
+      const now = game.audio.currentTime;
+      const osc = game.audio.createOscillator();
+      const gain = game.audio.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(frequency, now);
+      if (slide) {
+        osc.frequency.exponentialRampToValueAtTime(
+          Math.max(35, slide), now + duration
+        );
+      }
+      gain.gain.setValueAtTime(.001, now);
+      gain.gain.linearRampToValueAtTime(volume, now + .01);
+      gain.gain.exponentialRampToValueAtTime(.001, now + duration);
+      osc.connect(gain);
+      gain.connect(game.audio.destination);
+      osc.start(now);
+      osc.stop(now + duration + .02);
+    } catch {}
   }
 
-  f.facing = opponent.x >= f.x ? 1 : -1;
-  f.x = clamp(f.x + f.vx * dt, 48, Match.w - 48);
-  f.moving = Math.abs(f.vx) > 15;
-  if (f.moving) f.walkPhase += dt * 13;
-}
-
-function stepAI(enemy, player, dt) {
-  enemy.aiTimer -= dt;
-  const dist = Math.abs(player.x - enemy.x);
-  const dir = player.x >= enemy.x ? 1 : -1;
-
-  if (dist > 68) {
-    enemy.vx = dir * enemy.spd * 0.82;
-  } else {
-    enemy.vx = 0;
+  function createPlayer() {
+    const speed = Math.min(width, height);
+    return {
+      x: width / 2,
+      y: height * .76,
+      radius: clamp(speed * .028, 12, 19),
+      hp: 100,
+      maxHp: 100,
+      speed: clamp(speed * .72, 260, 540),
+      fireRate: .21,
+      fireTimer: 0,
+      bulletDamage: 1,
+      bulletSpeed: 600,
+      shots: 1,
+      spread: .13,
+      dashTime: 0,
+      dashCooldown: 0,
+      invulnerable: 0,
+      rapidTimer: 0,
+      shieldTimer: 0,
+      bombs: 1,
+      aimX: 0,
+      aimY: -1
+    };
   }
 
-  if (enemy.aiTimer <= 0) {
-    enemy.aiTimer = Math.max(0.28, 0.68 - Match.stage * 0.03);
-    if (enemy.rage >= 100 && dist < 160) {
-      doRageBurst(enemy, player);
-    } else if (dist < 88) {
-      doAttack(enemy, player, Math.random() < 0.35 ? 'heavy' : 'jab');
-    } else if (dist > 170 && Math.random() < 0.38) {
-      doGlitchStep(enemy);
-    }
-  }
-}
-
-function syncHud() {
-  const p = Match.player, e = Match.enemy;
-  if (!p || !e) return;
-  $('pHpTxt').textContent = p.hp;
-  $('eHpTxt').textContent = e.hp;
-  $('pHpBar').style.width = `${(p.hp / p.maxHp) * 100}%`;
-  $('eHpBar').style.width = `${(e.hp / e.maxHp) * 100}%`;
-  $('pEnBar').style.width = `${p.energy}%`;
-  $('eEnBar').style.width = `${e.energy}%`;
-  $('pRageBar').style.width = `${p.rage}%`;
-  $('eRageBar').style.width = `${e.rage}%`;
-}
-
-function finishMatch(won) {
-  Match.active = false;
-  Match.finished = true;
-  $('hud').classList.add('hidden');
-  $('controls').classList.add('hidden');
-  $('resTitle').textContent = won ? `سقط خصم المستوى ${Match.stage}` : 'سقطت في الظلام';
-  $('resDesc').textContent = won
-    ? `تجاوزت المستوى ${Match.stage} بثبات. استعد لخصم أسرع وهزة غليتش أشد في المستوى التالي.`
-    : `تغلب عليك ${Match.enemy.name}. جرّب استخدام هزة المراوغة لكسر إيقاع اللكمات الثقيلة.`;
-  $('btnNextStage').classList.toggle('hidden', !won);
-  $('resultScreen').classList.remove('hidden');
-}
-
-function drawArenaBackdrop() {
-  const bg = ctx.createLinearGradient(0, 0, 0, Match.h);
-  bg.addColorStop(0, '#050609');
-  bg.addColorStop(0.55, '#12151e');
-  bg.addColorStop(1, '#07080c');
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, Match.w, Match.h);
-
-  // ضوء مصباح علوي متذبذب يسلط الضوء على الحلبة
-  const flicker = 0.88 + Math.sin(Match.time * 19) * 0.08;
-  const spot = ctx.createRadialGradient(Match.w * 0.5, Match.groundY - 90, 20, Match.w * 0.5, Match.groundY - 30, Match.w * 0.58 * flicker);
-  spot.addColorStop(0, 'rgba(241,245,249,0.16)');
-  spot.addColorStop(0.55, 'rgba(127,29,29,0.08)');
-  spot.addColorStop(1, 'rgba(0,0,0,0.85)');
-  ctx.fillStyle = spot;
-  ctx.fillRect(0, 0, Match.w, Match.h);
-
-  // خطوط حلبة الملاكمة وأعمدة الظل
-  ctx.strokeStyle = 'rgba(226,232,240,0.18)';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(0, Match.groundY);
-  ctx.lineTo(Match.w, Match.groundY);
-  ctx.moveTo(0, Match.groundY - 58);
-  ctx.lineTo(Match.w, Match.groundY - 58);
-  ctx.stroke();
-
-  // خطوط تشويش تحبيرية خفيفة عند التوتر أو الغضب
-  if (Match.shake > 2 || (Match.player && Match.player.rage >= 100)) {
-    ctx.strokeStyle = 'rgba(239,68,68,0.28)';
-    ctx.lineWidth = 1.5;
-    for (let i = 0; i < 4; i++) {
-      const y = ((Match.time * 190 + i * 97) % Match.h);
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(Match.w, y);
-      ctx.stroke();
-    }
-  }
-}
-
-function render() {
-  ctx.save();
-  if (Match.shake > 0) {
-    ctx.translate((Math.random() - 0.5) * Match.shake * 2, (Math.random() - 0.5) * Match.shake * 2);
-  }
-  drawArenaBackdrop();
-
-  if (Match.player && Match.enemy) {
-    drawFighter(ctx, Match.enemy, true);
-    drawFighter(ctx, Match.player, false);
+  function resetGame() {
+    game.time = 0;
+    game.wave = 1;
+    game.score = 0;
+    game.kills = 0;
+    game.spawnLeft = 0;
+    game.spawnTimer = 0;
+    game.waveDelay = 0;
+    game.shake = 0;
+    game.flash = 0;
+    game.boss = null;
+    game.player = createPlayer();
+    game.bullets = [];
+    game.enemies = [];
+    game.enemyBullets = [];
+    game.particles = [];
+    game.pickups = [];
+    startWave();
+    updateHud();
   }
 
-  for (const pt of Match.particles) {
-    ctx.fillStyle = pt.color;
-    ctx.fillRect(pt.x - 3, pt.y - 3, 6, 6);
-  }
-  ctx.restore();
-}
-
-let lastT = performance.now();
-function loop(now) {
-  const dt = Math.min(0.05, Math.max(0.001, (now - lastT) / 1000));
-  lastT = now;
-  Match.time += dt;
-  Match.shake = Math.max(0, Match.shake - dt * 36);
-
-  if (Match.active && !Match.finished) {
-    if (Match.hitstop > 0) {
-      Match.hitstop = Math.max(0, Match.hitstop - dt);
+  function startWave() {
+    game.boss = null;
+    if (game.wave % 5 === 0) {
+      spawnBoss();
+      game.spawnLeft = 0;
+      game.waveDelay = 0;
+      announce(`الزعيم — الموجة ${game.wave}`, "استمر بالحركة وابتعد عن المقذوفات!");
     } else {
-      const p = Match.player, e = Match.enemy;
-      let moveDir = 0;
-      if (Match.input.left) moveDir -= 1;
-      if (Match.input.right) moveDir += 1;
-      p.vx = moveDir * p.spd;
-
-      stepEntity(p, e, dt);
-      stepAI(e, p, dt);
-      stepEntity(e, p, dt);
-      syncHud();
-
-      if (e.hp <= 0) finishMatch(true);
-      else if (p.hp <= 0) finishMatch(false);
+      game.spawnLeft = 5 + Math.min(12, game.wave * 2);
+      game.spawnTimer = .4;
+      announce(`الموجة ${game.wave}`, "اسقط الأعداء واجمع شحناتهم.");
     }
   }
 
-  Match.particles = Match.particles.filter(pt => {
-    pt.x += pt.vx * dt;
-    pt.y += pt.vy * dt;
-    pt.vy += 420 * dt;
-    pt.life -= dt;
-    return pt.life > 0;
+  function announce(title, text) {
+    $("bannerTitle").textContent = title;
+    $("bannerText").textContent = text;
+  }
+
+  function spawnBoss() {
+    const hp = 32 + game.wave * 5;
+    const boss = {
+      kind: "boss",
+      x: width / 2,
+      y: -65,
+      radius: clamp(Math.min(width, height) * .085, 35, 58),
+      hp,
+      maxHp: hp,
+      speed: 85 + game.wave * 2,
+      fireTimer: 1.1,
+      moveTimer: 0,
+      targetX: width / 2,
+      phase: 0,
+      value: 500 + game.wave * 35
+    };
+    game.boss = boss;
+    game.enemies.push(boss);
+    $("bossBarWrap").style.display = "block";
+    $("bossName").textContent = `حارس السديم — الموجة ${game.wave}`;
+    playTone(125, .65, "sawtooth", .15, 55);
+  }
+
+  function spawnEnemy() {
+    const x = rand(25, Math.max(26, width - 25));
+    const r = rand(12, 19);
+    const heavy = game.wave >= 3 && Math.random() < .22;
+    game.enemies.push({
+      kind: heavy ? "heavy" : "scout",
+      x,
+      y: -r - 10,
+      radius: heavy ? r * 1.28 : r,
+      hp: heavy ? 3 + Math.floor(game.wave / 4) : 1 + Math.floor(game.wave / 8),
+      maxHp: heavy ? 3 + Math.floor(game.wave / 4) : 1 + Math.floor(game.wave / 8),
+      speed: (heavy ? rand(48, 73) : rand(75, 125)) + game.wave * 3,
+      phase: rand(0, Math.PI * 2),
+      fireTimer: rand(1.5, 3.5),
+      value: heavy ? 28 : 12
+    });
+  }
+
+  function firePlayer() {
+    const p = game.player;
+    if (!p || game.mode !== "playing") return;
+    const angle = Math.atan2(p.aimY, p.aimX);
+    const shots = p.shots;
+    const spread = shots === 1 ? 0 : .16;
+    for (let i = 0; i < shots; i++) {
+      const offset = (i - (shots - 1) / 2) * spread;
+      const a = angle + offset;
+      game.bullets.push({
+        x: p.x + Math.cos(a) * p.radius,
+        y: p.y + Math.sin(a) * p.radius,
+        vx: Math.cos(a) * p.bulletSpeed,
+        vy: Math.sin(a) * p.bulletSpeed,
+        radius: 4,
+        damage: p.bulletDamage,
+        life: 1.7
+      });
+    }
+    playTone(p.rapidTimer > 0 ? 690 : 540, .055, "triangle", .045, 280);
+  }
+
+  function fireEnemy(enemy, count = 1) {
+    const p = game.player;
+    if (!p) return;
+    const base = Math.atan2(p.y - enemy.y, p.x - enemy.x);
+    for (let i = 0; i < count; i++) {
+      const offset = count === 1 ? 0 : (i - (count - 1) / 2) * .22;
+      const a = base + offset;
+      const speed = enemy.kind === "boss" ? 235 + game.wave * 3 : 185;
+      game.enemyBullets.push({
+        x: enemy.x,
+        y: enemy.y + enemy.radius * .4,
+        vx: Math.cos(a) * speed,
+        vy: Math.sin(a) * speed,
+        radius: enemy.kind === "boss" ? 7 : 5,
+        damage: enemy.kind === "boss" ? 16 : 9,
+        life: 5
+      });
+    }
+  }
+
+  function burst(x, y, color, count = 12, power = 180) {
+    for (let i = 0; i < count; i++) {
+      const angle = rand(0, Math.PI * 2);
+      const speed = rand(power * .25, power);
+      game.particles.push({
+        x, y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        size: rand(2, 5),
+        color,
+        life: rand(.22, .58),
+        maxLife: .58
+      });
+    }
+  }
+
+  function killEnemy(enemy) {
+    const index = game.enemies.indexOf(enemy);
+    if (index < 0) return;
+
+    game.enemies.splice(index, 1);
+    if (enemy.kind === "boss") {
+      game.boss = null;
+      $("bossBarWrap").style.display = "none";
+      game.score += enemy.value;
+      game.kills += 1;
+      game.shake = 18;
+      burst(enemy.x, enemy.y, "#ffba67", 60, 310);
+      spawnPickup(enemy.x, enemy.y, "heal");
+      game.waveDelay = 2.2;
+      game.mode = "between";
+      announce("انتصار!", "تم تدمير الزعيم. استعد للموجة التالية.");
+      playTone(250, .5, "sawtooth", .13, 65);
+      return;
+    }
+
+    game.score += enemy.value;
+    game.kills += 1;
+    burst(enemy.x, enemy.y, enemy.kind === "heavy" ? "#ba80ff" : "#54eeff", 11);
+    if (Math.random() < .14) {
+      spawnPickup(enemy.x, enemy.y, Math.random() < .36 ? "rapid" : "heal");
+    }
+  }
+
+  function spawnPickup(x, y, kind) {
+    game.pickups.push({ x, y, kind, radius: 10, life: 9, phase: rand(0, 7) });
+  }
+
+  function damagePlayer(amount) {
+    const p = game.player;
+    if (!p || p.invulnerable > 0 || p.shieldTimer > 0 || game.mode !== "playing") return;
+    p.hp = Math.max(0, p.hp - amount);
+    p.invulnerable = .85;
+    game.shake = 11;
+    game.flash = .22;
+    burst(p.x, p.y, "#ff5477", 17, 230);
+    playTone(150, .18, "square", .13, 55);
+
+    if (p.hp <= 0) endGame(false);
+  }
+
+  function damageEnemy(enemy, amount) {
+    enemy.hp -= amount;
+    burst(enemy.x, enemy.y, enemy.kind === "boss" ? "#ff8a72" : "#75f4ff", 4, 90);
+    if (enemy.kind === "boss") {
+      $("bossHealth").style.width = `${clamp(enemy.hp / enemy.maxHp, 0, 1) * 100}%`;
+    }
+    if (enemy.hp <= 0) killEnemy(enemy);
+  }
+
+  function endGame(victory) {
+    game.mode = "ended";
+    const newRecord = game.score > save.best;
+    if (newRecord) {
+      save.best = game.score;
+      persist();
+    }
+    $("endTitle").textContent = victory ? "انتصار!" : "انتهت الجولة";
+    $("endSummary").innerHTML =
+      `الموجة: <b>${game.wave}</b><br>` +
+      `النقاط: <b class="gold">${game.score}</b><br>` +
+      `الأعداء المهزومون: <b>${game.kills}</b>` +
+      (newRecord ? `<br><b class="cyan">رقم قياسي جديد!</b>` : "");
+    $("end").classList.remove("hidden");
+    $("bossBarWrap").style.display = "none";
+    playTone(victory ? 650 : 150, .35, "triangle", .12, victory ? 900 : 60);
+  }
+
+  const upgrades = [
+    {
+      icon: "✦", name: "طلقة معززة",
+      desc: "تزيد ضرر كل طلقة.",
+      apply: p => { p.bulletDamage += 1; }
+    },
+    {
+      icon: "⟡", name: "مدفع مزدوج",
+      desc: "تطلق طلقة إضافية في كل هجوم.",
+      apply: p => { p.shots = Math.min(5, p.shots + 1); }
+    },
+    {
+      icon: "⚡", name: "زناد سريع",
+      desc: "ترفع سرعة الإطلاق بنسبة 22%.",
+      apply: p => { p.fireRate = Math.max(.065, p.fireRate * .78); }
+    },
+    {
+      icon: "♡", name: "درع إضافي",
+      desc: "ترمم 35 نقطة وتزيد صحة السفينة.",
+      apply: p => { p.maxHp += 15; p.hp = Math.min(p.maxHp, p.hp + 35); }
+    },
+    {
+      icon: "➤", name: "محرك متقدم",
+      desc: "يزيد سرعة الحركة والاندفاع.",
+      apply: p => { p.speed *= 1.13; }
+    },
+    {
+      icon: "◉", name: "طلقات فائقة",
+      desc: "تزيد سرعة الطلقات ومدى وصولها.",
+      apply: p => { p.bulletSpeed *= 1.2; }
+    },
+    {
+      icon: "⛨", name: "قنبلة كهرومغناطيسية",
+      desc: "تضيف قنبلة تمسح المقذوفات وتؤذي الأعداء.",
+      apply: p => { p.bombs = Math.min(5, p.bombs + 1); }
+    }
+  ];
+
+  function openUpgrade() {
+    game.mode = "upgrade";
+    $("upgradeScore").textContent = game.score;
+    const list = $("upgradeList");
+    list.innerHTML = "";
+
+    const choices = [...upgrades].sort(() => Math.random() - .5).slice(0, 3);
+    for (const item of choices) {
+      const button = document.createElement("button");
+      button.className = "upgrade-btn";
+      button.innerHTML =
+        `<span>${item.icon} <strong>${item.name}</strong>` +
+        `<small>${item.desc}</small></span><b>اختيار ←</b>`;
+      button.addEventListener("click", () => {
+        item.apply(game.player);
+        $("upgrade").classList.add("hidden");
+        startNextWave();
+        showToast(`تم اختيار: ${item.name}`);
+      }, { once: true });
+      list.appendChild(button);
+    }
+
+    $("upgrade").classList.remove("hidden");
+  }
+
+  function startNextWave() {
+    game.wave++;
+    game.mode = "playing";
+    startWave();
+    updateHud();
+  }
+
+  function useBomb() {
+    const p = game.player;
+    if (!p || p.bombs <= 0 || game.mode !== "playing") return;
+    p.bombs--;
+    game.enemyBullets = [];
+    game.shake = 15;
+    burst(p.x, p.y, "#ffe17a", 38, 320);
+    for (const enemy of [...game.enemies]) {
+      damageEnemy(enemy, enemy.kind === "boss" ? 5 : 999);
+    }
+    playTone(110, .35, "sawtooth", .18, 35);
+    showToast(`قنبلة مفعّلة — المتبقي ${p.bombs}`);
+  }
+
+  function updatePlayer(dt) {
+    const p = game.player;
+    if (!p) return;
+
+    let mx = 0;
+    let my = 0;
+    if (game.keys.has("ArrowLeft") || game.keys.has("a")) mx--;
+    if (game.keys.has("ArrowRight") || game.keys.has("d")) mx++;
+    if (game.keys.has("ArrowUp") || game.keys.has("w")) my--;
+    if (game.keys.has("ArrowDown") || game.keys.has("s")) my++;
+
+    if (game.pointer.active) {
+      const dx = game.pointer.x - p.x;
+      const dy = game.pointer.y - p.y;
+      const distance = hypot(dx, dy);
+      if (distance > 7) {
+        mx = dx / distance;
+        my = dy / distance;
+        p.aimX = mx;
+        p.aimY = my;
+      } else {
+        mx = 0;
+        my = 0;
+      }
+    }
+
+    const length = hypot(mx, my);
+    if (length > 1) { mx /= length; my /= length; }
+
+    const dashing = p.dashTime > 0;
+    const speedMultiplier = dashing ? 2.65 : 1;
+    p.x = clamp(p.x + mx * p.speed * speedMultiplier * dt, p.radius, width - p.radius);
+    p.y = clamp(p.y + my * p.speed * speedMultiplier * dt, p.radius + 55, height - p.radius - 12);
+
+    if (mx || my) {
+      p.aimX = mx;
+      p.aimY = my;
+    }
+
+    p.fireTimer -= dt;
+    if (p.fireTimer <= 0) {
+      p.fireTimer = p.rapidTimer > 0 ? p.fireRate * .55 : p.fireRate;
+      firePlayer();
+    }
+
+    p.dashTime = Math.max(0, p.dashTime - dt);
+    p.dashCooldown = Math.max(0, p.dashCooldown - dt);
+    p.invulnerable = Math.max(0, p.invulnerable - dt);
+    p.rapidTimer = Math.max(0, p.rapidTimer - dt);
+    p.shieldTimer = Math.max(0, p.shieldTimer - dt);
+
+    if (game.keys.has(" ") && p.dashCooldown <= 0) {
+      p.dashTime = .18;
+      p.dashCooldown = 1.5;
+      p.invulnerable = Math.max(p.invulnerable, .25);
+      game.shake = Math.max(game.shake, 3);
+      burst(p.x, p.y, "#48f2ff", 9, 150);
+      game.keys.delete(" ");
+    }
+
+    if (game.keys.has("b")) {
+      useBomb();
+      game.keys.delete("b");
+    }
+
+    if (game.pointer.active || game.keys.has(" ")) {
+      // الإطلاق تلقائي؛ مؤشر الماوس يغيّر اتجاه السفينة فقط.
+    }
+  }
+
+  function updateEnemies(dt) {
+    const p = game.player;
+
+    for (const enemy of [...game.enemies]) {
+      if (enemy.kind === "boss") {
+        enemy.y += (Math.min(height * .2, 125) - enemy.y) * Math.min(1, dt * 1.8);
+        enemy.moveTimer -= dt;
+        if (enemy.moveTimer <= 0) {
+          enemy.moveTimer = rand(.7, 1.45);
+          enemy.targetX = rand(enemy.radius + 10, width - enemy.radius - 10);
+        }
+        enemy.x += Math.sign(enemy.targetX - enemy.x) *
+          Math.min(Math.abs(enemy.targetX - enemy.x), enemy.speed * dt);
+
+        enemy.fireTimer -= dt;
+        if (enemy.fireTimer <= 0) {
+          enemy.fireTimer = Math.max(.42, 1.05 - game.wave * .018);
+          const phase = enemy.hp < enemy.maxHp * .5 ? 2 : 1;
+          fireEnemy(enemy, phase === 2 ? 5 : 3);
+        }
+
+        if (p && hypot(enemy.x - p.x, enemy.y - p.y) < enemy.radius + p.radius) {
+          damagePlayer(20);
+        }
+      } else {
+        enemy.phase += dt * 2;
+        enemy.y += enemy.speed * dt;
+        enemy.x += Math.sin(enemy.phase) * 25 * dt;
+
+        if (enemy.kind === "heavy") {
+          enemy.fireTimer -= dt;
+          if (enemy.fireTimer <= 0 && enemy.y > 30 && enemy.y < height * .65) {
+            enemy.fireTimer = rand(2, 3.5);
+            fireEnemy(enemy, 1);
+          }
+        }
+
+        if (p && hypot(enemy.x - p.x, enemy.y - p.y) < enemy.radius + p.radius) {
+          damagePlayer(enemy.kind === "heavy" ? 18 : 12);
+          burst(enemy.x, enemy.y, "#ff7290", 9);
+          enemy.y = height + 100;
+        }
+
+        if (enemy.y > height + 45) {
+          const index = game.enemies.indexOf(enemy);
+          if (index >= 0) game.enemies.splice(index, 1);
+          if (game.boss === enemy) game.boss = null;
+        }
+      }
+    }
+  }
+
+  function updateProjectiles(dt) {
+    const p = game.player;
+
+    for (const bullet of [...game.bullets]) {
+      bullet.x += bullet.vx * dt;
+      bullet.y += bullet.vy * dt;
+      bullet.life -= dt;
+
+      let hit = false;
+      for (const enemy of [...game.enemies]) {
+        if (hypot(bullet.x - enemy.x, bullet.y - enemy.y) <
+            bullet.radius + enemy.radius) {
+          damageEnemy(enemy, bullet.damage);
+          hit = true;
+          break;
+        }
+      }
+
+      const index = game.bullets.indexOf(bullet);
+      if (index >= 0 && (hit || bullet.life <= 0 || bullet.y < -30 ||
+          bullet.x < -30 || bullet.x > width + 30)) {
+        game.bullets.splice(index, 1);
+      }
+    }
+
+    for (const bullet of [...game.enemyBullets]) {
+      bullet.x += bullet.vx * dt;
+      bullet.y += bullet.vy * dt;
+      bullet.life -= dt;
+
+      if (p && hypot(bullet.x - p.x, bullet.y - p.y) <
+          bullet.radius + p.radius) {
+        damagePlayer(bullet.damage);
+        const index = game.enemyBullets.indexOf(bullet);
+        if (index >= 0) game.enemyBullets.splice(index, 1);
+        burst(bullet.x, bullet.y, "#ff6385", 7, 120);
+      } else if (bullet.life <= 0 || bullet.y > height + 25 ||
+          bullet.x < -25 || bullet.x > width + 25) {
+        const index = game.enemyBullets.indexOf(bullet);
+        if (index >= 0) game.enemyBullets.splice(index, 1);
+      }
+    }
+  }
+
+  function updatePickups(dt) {
+    const p = game.player;
+    for (const item of [...game.pickups]) {
+      item.y += 42 * dt;
+      item.phase += dt * 4;
+      item.life -= dt;
+      if (p && hypot(item.x - p.x, item.y - p.y) < p.radius + item.radius + 5) {
+        if (item.kind === "heal") {
+          p.hp = Math.min(p.maxHp, p.hp + 28);
+          showToast("تم استعادة الدرع");
+        } else {
+          p.rapidTimer = Math.max(p.rapidTimer, 7);
+          showToast("إطلاق سريع لمدة 7 ثوانٍ");
+        }
+        playTone(740, .12, "sine", .09, 1100);
+        burst(item.x, item.y, item.kind === "heal" ? "#71ffad" : "#ffe17a", 12);
+        game.pickups.splice(game.pickups.indexOf(item), 1);
+      } else if (item.life <= 0 || item.y > height + 30) {
+        game.pickups.splice(game.pickups.indexOf(item), 1);
+      }
+    }
+  }
+
+  function updateEffects(dt) {
+    game.shake = Math.max(0, game.shake - dt * 34);
+    game.flash = Math.max(0, game.flash - dt);
+
+    for (const particle of [...game.particles]) {
+      particle.x += particle.vx * dt;
+      particle.y += particle.vy * dt;
+      particle.vx *= Math.max(0, 1 - dt * 1.7);
+      particle.vy *= Math.max(0, 1 - dt * 1.7);
+      particle.life -= dt;
+      if (particle.life <= 0) {
+        game.particles.splice(game.particles.indexOf(particle), 1);
+      }
+    }
+
+    for (const star of game.stars) {
+      star.y += star.speed * dt / Math.max(height, 1);
+      if (star.y > 1) {
+        star.y = 0;
+        star.x = Math.random();
+      }
+    }
+  }
+
+  function updateWaves(dt) {
+    if (game.mode === "between") {
+      game.waveDelay -= dt;
+      if (game.waveDelay <= 0) openUpgrade();
+      return;
+    }
+    if (game.mode !== "playing") return;
+    if (game.wave % 5 === 0) return;
+
+    if (game.spawnLeft > 0) {
+      game.spawnTimer -= dt;
+      if (game.spawnTimer <= 0) {
+        spawnEnemy();
+        game.spawnLeft--;
+        game.spawnTimer = Math.max(.27, .75 - game.wave * .025);
+      }
+    } else if (game.enemies.length === 0) {
+      game.mode = "between";
+      game.waveDelay = 1.3;
+    }
+  }
+
+  function updateHud() {
+    const p = game.player;
+    if (!p) return;
+    $("hpText").textContent = `${Math.ceil(p.hp)}/${p.maxHp}`;
+    $("hpBar").style.width = `${clamp(p.hp / p.maxHp, 0, 1) * 100}%`;
+    $("waveText").textContent = game.wave;
+    $("scoreText").textContent = game.score.toLocaleString("ar");
+    $("bestText").textContent = save.best.toLocaleString("ar");
+    $("enemyText").textContent = game.boss
+      ? "زعيم"
+      : Math.max(0, game.spawnLeft + game.enemies.length);
+    $("dashText").textContent = p.dashCooldown <= 0
+      ? "جاهز"
+      : `${p.dashCooldown.toFixed(1)}ث`;
+    $("chargeText").textContent = `💣 ${p.bombs}`;
+    $("weaponText").textContent = p.shots > 1 ? `متعدد ×${p.shots}` : "نبضي";
+
+    if (game.boss) {
+      $("bossHealth").style.width =
+        `${clamp(game.boss.hp / game.boss.maxHp, 0, 1) * 100}%`;
+    }
+  }
+
+  function update(dt) {
+    if (game.mode !== "playing" && game.mode !== "between") return;
+    game.time += dt;
+    updatePlayer(dt);
+
+    if (game.mode === "playing") {
+      updateEnemies(dt);
+      updateProjectiles(dt);
+      updatePickups(dt);
+    }
+
+    updateWaves(dt);
+    updateEffects(dt);
+    updateHud();
+  }
+
+  function drawBackground() {
+    const gradient = ctx.createLinearGradient(0, 0, 0, height);
+    gradient.addColorStop(0, "#090d22");
+    gradient.addColorStop(.52, "#0b1126");
+    gradient.addColorStop(1, "#080a18");
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, width, height);
+
+    for (const star of game.stars) {
+      ctx.globalAlpha = star.alpha;
+      ctx.fillStyle = "#d9f7ff";
+      ctx.beginPath();
+      ctx.arc(star.x * width, star.y * height, star.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    const glow = ctx.createRadialGradient(
+      width * .5, height * .45, 4,
+      width * .5, height * .45, Math.max(width, height) * .7
+    );
+    glow.addColorStop(0, "#17204b22");
+    glow.addColorStop(1, "#02040c88");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, width, height);
+  }
+
+  function drawShip(x, y, radius, color, rotation, invulnerable = false) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rotation);
+    ctx.globalAlpha = invulnerable && Math.floor(game.time * 18) % 2 ? .4 : 1;
+    ctx.shadowBlur = 20;
+    ctx.shadowColor = color;
+
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(0, -radius * 1.45);
+    ctx.lineTo(radius * .82, radius * .82);
+    ctx.lineTo(0, radius * .48);
+    ctx.lineTo(-radius * .82, radius * .82);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = "#e8fdff";
+    ctx.beginPath();
+    ctx.ellipse(0, -radius * .15, radius * .23, radius * .42, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#ffad63";
+    ctx.globalAlpha *= .8 + Math.sin(game.time * 28) * .2;
+    ctx.beginPath();
+    ctx.moveTo(-radius * .26, radius * .72);
+    ctx.lineTo(0, radius * (1.12 + Math.random() * .18));
+    ctx.lineTo(radius * .26, radius * .72);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawEnemy(enemy) {
+    ctx.save();
+    ctx.translate(enemy.x, enemy.y);
+
+    if (enemy.kind === "boss") {
+      const pulse = 1 + Math.sin(game.time * 4) * .07;
+      ctx.scale(pulse, pulse);
+      ctx.shadowBlur = 28;
+      ctx.shadowColor = "#ff476b";
+      ctx.fillStyle = "#5e174c";
+      ctx.strokeStyle = "#ff6484";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      for (let i = 0; i < 12; i++) {
+        const angle = Math.PI * 2 * i / 12 - Math.PI / 2;
+        const r = enemy.radius * (i % 2 ? .83 : 1);
+        const x = Math.cos(angle) * r;
+        const y = Math.sin(angle) * r;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = "#fff2c2";
+      ctx.beginPath();
+      ctx.arc(0, 0, enemy.radius * .22, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      const heavy = enemy.kind === "heavy";
+      const color = heavy ? "#b878ff" : "#ff6685";
+      ctx.shadowBlur = 15;
+      ctx.shadowColor = color;
+      ctx.fillStyle = heavy ? "#3b2368" : "#50203c";
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, enemy.radius);
+      ctx.lineTo(-enemy.radius, -enemy.radius * .65);
+      ctx.lineTo(0, -enemy.radius * .25);
+      ctx.lineTo(enemy.radius, -enemy.radius * .65);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      if (enemy.maxHp > 1) {
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = "#ffffff2a";
+        ctx.fillRect(-enemy.radius, -enemy.radius - 8, enemy.radius * 2, 3);
+        ctx.fillStyle = "#ff6685";
+        ctx.fillRect(
+          -enemy.radius, -enemy.radius - 8,
+          enemy.radius * 2 * clamp(enemy.hp / enemy.maxHp, 0, 1), 3
+        );
+      }
+    }
+    ctx.restore();
+  }
+
+  function draw() {
+    drawBackground();
+    const shakeX = game.shake ? rand(-game.shake, game.shake) : 0;
+    const shakeY = game.shake ? rand(-game.shake, game.shake) : 0;
+
+    ctx.save();
+    ctx.translate(shakeX, shakeY);
+
+    for (const item of game.pickups) {
+      const color = item.kind === "heal" ? "#78ffb3" : "#ffe17a";
+      const bob = Math.sin(item.phase) * 3;
+      ctx.save();
+      ctx.translate(item.x, item.y + bob);
+      ctx.shadowBlur = 17;
+      ctx.shadowColor = color;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(0, 0, item.radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#102037";
+      ctx.font = "bold 12px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(item.kind === "heal" ? "+" : "⚡", 0, 1);
+      ctx.restore();
+    }
+
+    for (const bullet of game.bullets) {
+      ctx.save();
+      ctx.shadowBlur = 13;
+      ctx.shadowColor = "#51f4ff";
+      ctx.fillStyle = "#d9ffff";
+      ctx.beginPath();
+      ctx.ellipse(bullet.x, bullet.y, bullet.radius, bullet.radius * 1.8, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    for (const bullet of game.enemyBullets) {
+      ctx.save();
+      ctx.shadowBlur = 15;
+      ctx.shadowColor = "#ff5478";
+      ctx.fillStyle = "#ffadc0";
+      ctx.beginPath();
+      ctx.arc(bullet.x, bullet.y, bullet.radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    for (const enemy of game.enemies) drawEnemy(enemy);
+
+    for (const particle of game.particles) {
+      ctx.globalAlpha = clamp(particle.life / particle.maxLife, 0, 1);
+      ctx.fillStyle = particle.color;
+      ctx.fillRect(particle.x, particle.y, particle.size, particle.size);
+    }
+    ctx.globalAlpha = 1;
+
+    const p = game.player;
+    if (p && game.mode !== "menu") {
+      const rotation = Math.atan2(p.aimY, p.aimX) + Math.PI / 2;
+      if (p.shieldTimer > 0) {
+        ctx.strokeStyle = `rgba(72,242,255,${.42 + Math.sin(game.time * 12) * .14})`;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.radius + 10, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      drawShip(p.x, p.y, p.radius, "#50efff", rotation, p.invulnerable > 0);
+    }
+
+    ctx.restore();
+
+    if (game.flash > 0) {
+      ctx.fillStyle = `rgba(255,45,85,${game.flash * .32})`;
+      ctx.fillRect(0, 0, width, height);
+    }
+  }
+
+  let lastTime = performance.now();
+  function frame(now) {
+    const dt = Math.min(.033, Math.max(0, (now - lastTime) / 1000));
+    lastTime = now;
+    update(dt);
+    draw();
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  function startGame() {
+    resetGame();
+    game.mode = "playing";
+    $("menu").classList.add("hidden");
+    $("end").classList.add("hidden");
+    $("upgrade").classList.add("hidden");
+    announce(`الموجة ${game.wave}`, "اجمع الشحنات وتجنب نيران الأعداء.");
+    if (game.audio && game.audio.state === "suspended") game.audio.resume();
+  }
+
+  function togglePause() {
+    if (game.mode === "playing") {
+      game.mode = "paused";
+      announce("إيقاف مؤقت", "اضغط P أو زر الإيقاف للمتابعة.");
+      $("message").style.display = "block";
+    } else if (game.mode === "paused") {
+      game.mode = "playing";
+      $("message").style.display = "none";
+    }
+  }
+
+  $("startBtn").addEventListener("click", startGame);
+  $("againBtn").addEventListener("click", startGame);
+
+  $("menuBtn").addEventListener("click", () => {
+    game.mode = "menu";
+    $("end").classList.add("hidden");
+    $("menu").classList.remove("hidden");
+    $("message").style.display = "block";
+    announce("المجرة بانتظارك", "استعد لمواجهة موجات الأعداء.");
   });
 
-  render();
-  requestAnimationFrame(loop);
-}
-requestAnimationFrame(loop);
+  $("pause").addEventListener("click", togglePause);
 
-function startStage(stageNum) {
-  Sfx.init();
-  Match.stage = Math.max(1, stageNum);
-  Match.finished = false;
-  Match.particles = [];
+  $("soundBtn").addEventListener("click", () => {
+    game.muted = !game.muted;
+    save.sound = !game.muted;
+    persist();
+    $("soundBtn").textContent = `الصوت: ${game.muted ? "متوقف" : "يعمل"}`;
+    if (!game.muted) playTone(660, .1);
+  });
 
-  const pTpl = FIGHTERS.find(f => f.id === Match.selectedId) || FIGHTERS[0];
-  const ePool = FIGHTERS.filter(f => f.id !== pTpl.id);
-  const eTpl = ePool[(Match.stage - 1) % ePool.length];
+  $("skipUpgrade").addEventListener("click", () => {
+    $("upgrade").classList.add("hidden");
+    startNextWave();
+  });
 
-  Match.player = makeFighter(pTpl, false, Match.stage);
-  Match.enemy = makeFighter(eTpl, true, Match.stage);
-  Match.active = true;
+  addEventListener("keydown", event => {
+    const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+    if ([" ", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(key)) {
+      event.preventDefault();
+    }
+    game.keys.add(key);
 
-  $('pHudName').textContent = Match.player.name;
-  $('eHudName').textContent = Match.enemy.name;
-  $('stageLabel').textContent = `المستوى ${Match.stage}`;
-  $('enemyRoleLabel').textContent = `${eTpl.role} • 1v1`;
-  syncHud();
+    if (key === "p" || key === "Escape") togglePause();
+    if (key === "b") useBomb();
+    if (key === "Enter" && game.mode === "menu") startGame();
+  });
 
-  $('selectScreen').classList.add('hidden');
-  $('resultScreen').classList.add('hidden');
-  $('hud').classList.remove('hidden');
-  $('controls').classList.remove('hidden');
-}
+  addEventListener("keyup", event => {
+    const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+    game.keys.delete(key);
+  });
 
-function buildRoster() {
-  const grid = $('rosterGrid');
-  grid.innerHTML = '';
-  for (const f of FIGHTERS) {
-    const card = document.createElement('div');
-    card.className = 'f-card' + (f.id === Match.selectedId ? ' selected' : '');
-    const mini = document.createElement('canvas');
-    mini.width = 76; mini.height = 86;
-    const mctx = mini.getContext('2d');
-    const previewObj = { ...f, x: 38, walkPhase: 0, moving: false, atkTimer: 0, atkDur: 0.25, atkKind: 'jab', glitchHold: 0, twitchTimer: 0, headTwitch: 0, flash: 0, rage: 0, facing: 1 };
-    const prevGround = Match.groundY;
-    Match.groundY = 78;
-    drawFighter(mctx, previewObj, false);
-    Match.groundY = prevGround;
+  addEventListener("blur", () => {
+    game.keys.clear();
+    game.pointer.active = false;
+    if (game.mode === "playing") togglePause();
+  });
 
-    card.appendChild(mini);
-    const n = document.createElement('div'); n.className = 'fn'; n.textContent = f.name;
-    const d = document.createElement('div'); d.className = 'fd'; d.textContent = f.desc;
-    card.appendChild(n); card.appendChild(d);
-    card.onclick = () => { Match.selectedId = f.id; buildRoster(); };
-    grid.appendChild(card);
+  function setPointer(event) {
+    game.pointer.x = event.clientX;
+    game.pointer.y = event.clientY;
+    if (!game.player) return;
+    const dx = event.clientX - game.player.x;
+    const dy = event.clientY - game.player.y;
+    const distance = hypot(dx, dy);
+    if (distance > 8) {
+      game.player.aimX = dx / distance;
+      game.player.aimY = dy / distance;
+    }
   }
-}
 
-$('btnStartMatch').onclick = () => startStage(1);
-$('btnNextStage').onclick = () => startStage(Match.stage + 1);
-$('btnRetryStage').onclick = () => startStage(Match.stage);
-$('btnBackRoster').onclick = () => {
-  $('resultScreen').classList.add('hidden');
-  $('selectScreen').classList.remove('hidden');
-  buildRoster();
-};
+  canvas.addEventListener("pointerdown", event => {
+    if (game.mode === "menu" || game.mode === "ended") return;
+    game.pointer.active = true;
+    setPointer(event);
+    try { canvas.setPointerCapture(event.pointerId); } catch {}
+    if (game.mode === "paused") togglePause();
+  });
 
-const bindHold = (id, key) => {
-  const el = $(id);
-  el.addEventListener('pointerdown', e => { e.preventDefault(); Match.input[key] = true; });
-  el.addEventListener('pointerup', () => { Match.input[key] = false; });
-  el.addEventListener('pointercancel', () => { Match.input[key] = false; });
-  el.addEventListener('pointerleave', () => { Match.input[key] = false; });
-};
-bindHold('btnLeft', 'left');
-bindHold('btnRight', 'right');
+  canvas.addEventListener("pointermove", event => {
+    if (!game.pointer.active) return;
+    setPointer(event);
+  });
 
-$('btnJab').addEventListener('pointerdown', e => { e.preventDefault(); doAttack(Match.player, Match.enemy, 'jab'); });
-$('btnCross').addEventListener('pointerdown', e => { e.preventDefault(); doAttack(Match.player, Match.enemy, 'heavy'); });
-$('btnGlitchStep').addEventListener('pointerdown', e => { e.preventDefault(); doGlitchStep(Match.player); });
-$('btnSpecial').addEventListener('pointerdown', e => { e.preventDefault(); doRageBurst(Match.player, Match.enemy); });
+  function releasePointer() {
+    game.pointer.active = false;
+  }
 
-window.addEventListener('keydown', e => {
-  const k = e.key.toLowerCase();
-  if (k === 'a' || k === 'arrowleft') Match.input.left = true;
-  if (k === 'd' || k === 'arrowright') Match.input.right = true;
-  if (k === 'j' || k === 'z') doAttack(Match.player, Match.enemy, 'jab');
-  if (k === 'k' || k === 'x') doAttack(Match.player, Match.enemy, 'heavy');
-  if (k === 'shift' || k === 'l') doGlitchStep(Match.player);
-  if (k === 'e' || k === ' ') doRageBurst(Match.player, Match.enemy);
-});
-window.addEventListener('keyup', e => {
-  const k = e.key.toLowerCase();
-  if (k === 'a' || k === 'arrowleft') Match.input.left = false;
-  if (k === 'd' || k === 'arrowright') Match.input.right = false;
-});
+  canvas.addEventListener("pointerup", releasePointer);
+  canvas.addEventListener("pointercancel", releasePointer);
 
-buildRoster();
+  // زر الفأرة الأيمن أو حرف B لتفجير قنبلة.
+  canvas.addEventListener("contextmenu", event => {
+    event.preventDefault();
+    useBomb();
+  });
+
+  $("bestText").textContent = save.best.toLocaleString("ar");
+  $("soundBtn").textContent = `الصوت: ${game.muted ? "متوقف" : "يعمل"}`;
 })();
 </script>
 </body>
