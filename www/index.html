@@ -33,7 +33,7 @@
     <div class="hud-group wave-box">
       <div class="wave-title" id="stageHudTitle">المستوى 1/100</div>
       <div class="stage-sub" id="stageHudSub">الفجر السديمي • 0/5</div>
-      <div class="challenge-pill" id="challengeHud">تحدي: نفّذ صدّاً متقناً</div>
+      <div class="stage-sub challenge-sub" id="challengeHud">تحدي: اهزم الداعم أولاً</div>
       <div class="combo-pill">كومبو <span id="comboVal">x1</span></div>
     </div>
 
@@ -76,7 +76,7 @@
     <div class="lobby-card">
       <div class="tag">100 مستوى • 10 جزر • أوفلاين</div>
       <h1>NEBULA VANGUARD</h1>
-      <p class="lead">رحلة عبر 10 جزر و100 مستوى مع مرشد دفاعي يقاتل معك، بوابات نجوم للزعماء، وأسلحة متطورة.</p>
+      <p class="lead">رحلة عبر 10 جزر و100 مستوى مع مرشد دفاعي يقاتل معك، أدوار أعداء تكتيكية، ساحات تفاعلية، وزعماء بأنماط متغيرة.</p>
       <div class="wallet">🪙 <span id="menuCoins">0</span> • 💎 <span id="menuGems">0</span> • ★ <span id="menuBest">0</span></div>
       <div class="btn-row main-actions">
         <button id="btnStartPlay" class="primary">▶ ابدأ المستوى <span id="menuNextLv">1</span></button>
@@ -165,9 +165,6 @@
         <label>الموسيقى <input id="rngMusic" type="range" min="0" max="100" /></label>
         <label>المؤثرات <input id="rngSfx" type="range" min="0" max="100" /></label>
         <label>الاهتزاز <input id="rngVibe" type="range" min="0" max="100" /></label>
-        <label>حجم أزرار اللمس <input id="rngPadScale" type="range" min="80" max="125" /></label>
-        <label>شفافية أزرار اللمس <input id="rngPadAlpha" type="range" min="45" max="100" /></label>
-        <label>مؤثرات وميض الصدمة <input id="chkHitFlash" type="checkbox" checked /></label>
         <div class="btn-row">
           <button id="btnExportSave">تصدير الحفظ</button>
           <button id="btnImportSave">استيراد الحفظ</button>
@@ -201,11 +198,11 @@
     <div class="panel-shell over-shell">
       <h2 id="ovHeading" class="danger-title">سقطت الطليعة</h2>
       <div id="ovStarsRow" class="stars-display">★★★</div>
-      <div id="ovChallengeNote" class="challenge-result"></div>
       <div class="summary">
         <div class="stat-item"><span>المستوى</span><strong id="ovLevel">1</strong></div>
         <div class="stat-item"><span>النتيجة</span><strong id="ovScore">0</strong></div>
         <div class="stat-item"><span>القتلات</span><strong id="ovKills">0</strong></div>
+        <div class="stat-item"><span>التحدي الاختياري</span><strong id="ovChallenge">—</strong></div>
         <div class="stat-item"><span>المكتسبات</span><strong id="ovGain">0</strong></div>
       </div>
       <div class="btn-row">
