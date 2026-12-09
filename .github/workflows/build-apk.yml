@@ -28,6 +28,7 @@ jobs:
         with:
           distribution: "temurin"
           java-version: "17"
+          cache: "gradle"
 
       - name: Prepare Android SDK packages
         run: |
@@ -61,7 +62,26 @@ jobs:
             rm -rf platforms/android/app/src/main/assets/www platforms/android/assets/www
           cordova prepare android --no-telemetry
           grep -n "NEBULA_ENEMY_ARMS_V1\|dashCost\|parryCost" platforms/android/app/src/main/assets/www/game.js || true
+            set +e
+          ATTEMPT=1
+          MAX_ATTEMPTS=4
+          until [ "$ATTEMPT" -gt "$MAX_ATTEMPTS" ]; do
+            echo "Build attempt $ATTEMPT of $MAX_ATTEMPTS..."
             cordova build android --debug --no-telemetry
+            CODE=$?
+            if [ "$CODE" -eq 0 ]; then
+              break
+            fi
+            if [ "$ATTEMPT" -lt "$MAX_ATTEMPTS" ]; then
+              SLEEP_SEC=$((ATTEMPT * 10))
+              echo "Build failed with exit code $CODE. Retrying in ${SLEEP_SEC}s..."
+              sleep "$SLEEP_SEC"
+            else
+              exit "$CODE"
+            fi
+            ATTEMPT=$((ATTEMPT + 1))
+          done
+          set -e
           fi
 
       - name: Collect APK into dist-apk
