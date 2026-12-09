@@ -25,16 +25,16 @@ function hideToast() {
 
 // ===== 10 ISLANDS (100 LEVELS) =====
 const ISLANDS = [
-  { id: 1, name: 'الفجر السديمي', gateStars: 20, bgTop: '#040614', bgMid: '#0c1432', accent: '#38f8ff', platTop: '#38f8ff', platBody: '#132145', bossName: 'حارس المدار', bossColor: '#f43f5e', mentorTip: 'اضغط (صد) في لحظة الضربة أو المقذوف لارتدادها وإرباك العدو، واستخدم (اندفاع) للمناورة!', mentorLine: 'أهلاً بك يا طليعة النبض! سأحمي ظهرك وأريك توقيت الصد والاندفاع قبل أن نعيد التوازن للسديم.', story: 'استيقظت طليعة النبض في أطراف السديم بعد اضطراب المدارات. يرافقك المرشد الدفاعي في أولى الخطوات لاختبار رد فعلك قبل مواجهة حارس المدار.' },
-  { id: 2, name: 'الجمر البركاني', gateStars: 22, bgTop: '#160508', bgMid: '#3b0d14', accent: '#fb923c', platTop: '#fb923c', platBody: '#2b1216', bossName: 'سيد الصهارة', bossColor: '#ff4d2a', mentorTip: 'القفز المزدوج والاندفاع يبعدانك عن الاندفاعات النارية المباشرة.', mentorLine: 'الحرارة هنا مرتفعة؛ تحرّك بين المنصات ولا تبقَ في خط الاندفاع المباشر.', story: 'بعد تهدئة الفجر السديمي قادت آثار الطاقة نحو قلب بركاني مشتعل، حيث يتطلب التمركز والاندفاع دقة أعلى قبل لقاء سيد الصهارة.' },
-  { id: 3, name: 'الصقيع الكريستالي', gateStars: 24, bgTop: '#051124', bgMid: '#0e294b', accent: '#7dd3fc', platTop: '#bae6fd', platBody: '#133156', bossName: 'عملاق البلور', bossColor: '#38bdf8', mentorTip: 'راقب مسار المقذوفات الجليدية وارتدّها نحو مطلقيها بصد متقن.', mentorLine: 'البلورات تعكس طاقة قاسية؛ اقرأ الزاوية جيداً واستعد للارتداد.', story: 'خلف حزام الجمر تمتد جزر متجمدة تحفظ بلورات طاقة قديمة تحرسها وحدات بعيدة المدى يقودها عملاق البلور.' },
-  { id: 4, name: 'العاصفة الرعدية', gateStars: 25, bgTop: '#0c0724', bgMid: '#21134d', accent: '#fde047', platTop: '#fde047', platBody: '#1d163d', bossName: 'ملك الصواعق', bossColor: '#facc15', mentorTip: 'استخدم الصواعق والاندفاع السريع لقطع هجمات العاصفة المتتابعة.', mentorLine: 'العاصفة هنا سريعة؛ ابقَ في حركة مستمرة ولا تتأخر في الهجوم المرتد.', story: 'تشتد المقاومة في العاصفة الرعدية؛ هجمات أسرع وومضات متلاحقة تسبق المواجهة مع ملك الصواعق.' },
-  { id: 5, name: 'الظلال المعمارية', gateStars: 26, bgTop: '#090617', bgMid: '#1d1138', accent: '#c084fc', platTop: '#c084fc', platBody: '#19112e', bossName: 'شبح الظل', bossColor: '#a855f7', mentorTip: 'القتال من المنصات العلوية يمنحك رؤية أفضل ويفاجئ المهاجمين.', mentorLine: 'الظلال تخفي المناورات؛ اصعد للمنصات واستغل ارتفاعك بذكاء.', story: 'في أطلال معمارية قديمة تغمرها الظلال تتربص هجمات مباغتة تقودها إرادة شبح الظل.' },
-  { id: 6, name: 'الرمال الذهبية', gateStars: 27, bgTop: '#191004', bgMid: '#3d270a', accent: '#fbbf24', platTop: '#fbbf24', platBody: '#2e1f0c', bossName: 'حامي الكثبان', bossColor: '#f59e0b', mentorTip: 'حافظ على استمرارية الكومبو وفعّل قدراتك عند تجمع الأعداء.', mentorLine: 'الأعداد هنا تتزايد؛ اجمع الكومبو ووزّع قدراتك في اللحظة المناسبة.', story: 'عواصف ذهبية كثيفة تلف ساحة الرمال؛ كثافة المهاجمين تختبر قدرتك على السيطرة قبل تحدي حامي الكثبان.' },
-  { id: 7, name: 'النواة المغناطيسية', gateStars: 28, bgTop: '#041226', bgMid: '#0b2a54', accent: '#22d3ee', platTop: '#22d3ee', platBody: '#102847', bossName: 'قلب النواة', bossColor: '#06b6d4', mentorTip: 'كل ضربة محسوبة في نافذة الاستشفاء أو الإرباك تعوّض عن الاندفاع العشوائي.', mentorLine: 'المجال المغناطيسي مشحون؛ اضرب بدقة عندما يهدأ العدو بعد هجومه.', story: 'اقتربت الرحلة من مراكز الطاقة النابضة حيث تختبر النواة المغناطيسية اتزانك قبل مواجهة قلب النواة.' },
-  { id: 8, name: 'الشفق القرمزي', gateStars: 28, bgTop: '#1a040e', bgMid: '#420b23', accent: '#fb7185', platTop: '#fb7185', platBody: '#2e0b1b', bossName: 'نصل الشفق', bossColor: '#f43f5e', mentorTip: 'تجنّب التسرع؛ الصد المتقن في الشفق القرمزي يحسم الاشتباك.', mentorLine: 'الأفق قرمزي والهجمات حادة؛ توقيت الصد هنا يصنع الفارق.', story: 'يشتعل الأفق بلون الشفق القرمزي مع اقترابك من ذروة التحدي، حيث يختبر نصل الشفق سرعة استجابتك.' },
-  { id: 9, name: 'الفراغ الكوني', gateStars: 29, bgTop: '#050412', bgMid: '#150d36', accent: '#e879f9', platTop: '#e879f9', platBody: '#161030', bossName: 'سيد الفراغ', bossColor: '#d946ef', mentorTip: 'ادمج القفز والاندفاع والقدرات معاً لتجاوز موجات الفراغ المتسارعة.', mentorLine: 'في الفراغ الكوني لا مجال للتردد؛ كل حركة محسوبة تقرّبنا من الحقيقة.', story: 'جزر معلّقة في فراغ سحيق تقترب بك من كشف مصدر الخلل خلف سيد الفراغ.' },
-  { id: 10, name: 'القمة السيادية', gateStars: 30, bgTop: '#140f04', bgMid: '#332409', accent: '#fde047', platTop: '#fde047', platBody: '#261d0b', bossName: 'إمبراطور السديم', bossColor: '#facc15', mentorTip: 'أظهر كل ما أتقنته في رحلتك؛ الصد، الاندفاع، التمركز، والقدرات!', mentorLine: 'هذه هي القمة السيادية؛ قاتل بقلب واحد لنعيد النور الكامل إلى المدار!', story: 'وصلت إلى القمة السيادية حيث تتجمع أقصى التحديات في مواجهة إمبراطور السديم لحسم مصير المدار.' }
+  { id: 1, name: 'الفجر السديمي', gateStars: 20, bgTop: '#040614', bgMid: '#0c1432', accent: '#38f8ff', platTop: '#38f8ff', platBody: '#132145', bossName: 'حارس المدار', bossColor: '#f43f5e', mentorTip: 'اضغط (صد) لحظة الضربة أو المقذوف لارتدادها وإرباك العدو، واستخدم (اندفاع) للمناورة!', mentorLine: 'أهلاً بك يا طليعة النبض! سأحمي ظهرك وأريك توقيت الصد والاندفاع قبل أن نعيد التوازن للسديم.', story: 'استيقظت طليعة النبض في أطراف السديم بعد اضطراب المدارات. يرافقك المرشد الدفاعي في أولى الخطوات لاختبار رد فعلك قبل مواجهة حارس المدار.' },
+  { id: 2, name: 'الجمر البركاني', gateStars: 22, bgTop: '#160508', bgMid: '#3b0d14', accent: '#fb923c', platTop: '#fb923c', platBody: '#2b1216', bossName: 'سيد الصهارة', bossColor: '#ff4d2a', mentorTip: 'راقب مناطق الخطر الأرضية قبل تفعيلها، والتفّ خلف المدرّعين أو استخدم سلاح الاختراق.', mentorLine: 'الحرارة هنا مرتفعة؛ تحرّك بين المنصات وتجنّب الوقوف أمام الدرع الأمامي للمدرّع.', story: 'بعد تهدئة الفجر السديمي قادت آثار الطاقة نحو قلب بركاني مشتعل، حيث يتطلب التمركز والاندفاع وتفادي المخاطر دقة أعلى قبل لقاء سيد الصهارة.' },
+  { id: 3, name: 'الصقيع الكريستالي', gateStars: 24, bgTop: '#051124', bgMid: '#0e294b', accent: '#7dd3fc', platTop: '#bae6fd', platBody: '#133156', bossName: 'عملاق البلور', bossColor: '#38bdf8', mentorTip: 'احتمِ بالحاجز المؤقت أو اصعد للمنصات لتفادي القنّاص، وارتدّ المقذوفات بالصد.', mentorLine: 'القنّاص يراقب الخطوط المفتوحة؛ استخدم السواتر أو غيّر زاويتك قبل الإطلاق.', story: 'خلف حزام الجمر تمتد جزر متجمدة تحفظ بلورات طاقة قديمة تحرسها وحدات بعيدة المدى يقودها عملاق البلور.' },
+  { id: 4, name: 'العاصفة الرعدية', gateStars: 25, bgTop: '#0c0724', bgMid: '#21134d', accent: '#fde047', platTop: '#fde047', platBody: '#1d163d', bossName: 'ملك الصواعق', bossColor: '#facc15', mentorTip: 'تخلّص من الداعم أولاً أو قاطع الهجمات أثناء التحضير لكسر إيقاع العاصفة.', mentorLine: 'الداعم يقوّي الصفوف؛ قرّر أولويتك بسرعة ولا تتركه يربك الميدان.', story: 'تشتد المقاومة في العاصفة الرعدية؛ هجمات أسرع وموجات متلاحقة تسبق المواجهة مع ملك الصواعق.' },
+  { id: 5, name: 'الظلال المعمارية', gateStars: 26, bgTop: '#090617', bgMid: '#1d1138', accent: '#c084fc', platTop: '#c084fc', platBody: '#19112e', bossName: 'شبح الظل', bossColor: '#a855f7', mentorTip: 'المنصة المتحركة والمنصات العلوية تمنحك زاوية هجوم آمنة ضد الأعداء السفليين.', mentorLine: 'الظلال تختبر قراءتك للزوايا؛ استغل ارتفاعك واقتنص لحظات الانكشاف.', story: 'في أطلال معمارية قديمة تغمرها الظلال تتربص هجمات مباغتة تقودها إرادة شبح الظل.' },
+  { id: 6, name: 'الرمال الذهبية', gateStars: 27, bgTop: '#191004', bgMid: '#3d270a', accent: '#fbbf24', platTop: '#fbbf24', platBody: '#2e1f0c', bossName: 'حامي الكثبان', bossColor: '#f59e0b', mentorTip: 'فجّر خلايا الطاقة عند تجمع الأعداء أو استخدم الصواعق والاختراق لإصابة صف كامل.', mentorLine: 'التجمعات فرصة مثالية لانتقال الصاعقة واختراق الشعاع أو تفجير الخلايا.', story: 'عواصف ذهبية كثيفة تلف ساحة الرمال؛ كثافة المهاجمين تختبر قدرتك على السيطرة قبل تحدي حامي الكثبان.' },
+  { id: 7, name: 'النواة المغناطيسية', gateStars: 28, bgTop: '#041226', bgMid: '#0b2a54', accent: '#22d3ee', platTop: '#22d3ee', platBody: '#102847', bossName: 'قلب النواة', bossColor: '#06b6d4', mentorTip: 'الضربات الموجهة نحو الأعداء المترنحين أو بعد هجومهم تمنح ضرراً مضاعفاً.', mentorLine: 'المجال المغناطيسي مشحون؛ اضرب بدقة عندما يهدأ العدو أو ينكشف بعد هجومه.', story: 'اقتربت الرحلة من مراكز الطاقة النابضة حيث تختبر النواة المغناطيسية اتزانك قبل مواجهة قلب النواة.' },
+  { id: 8, name: 'الشفق القرمزي', gateStars: 28, bgTop: '#1a040e', bgMid: '#420b23', accent: '#fb7185', platTop: '#fb7185', platBody: '#2e0b1b', bossName: 'نصل الشفق', bossColor: '#f43f5e', mentorTip: 'راقب تحوّل الزعيم في المرحلة الثانية وتفادَ أنماطه المزدوجة بهدوء.', mentorLine: 'الأفق قرمزي والهجمات حادة؛ اقرأ التحذير ولا تتسرع في الاندفاع.', story: 'يشتعل الأفق بلون الشفق القرمزي مع اقترابك من ذروة التحدي، حيث يختبر نصل الشفق سرعة استجابتك.' },
+  { id: 9, name: 'الفراغ الكوني', gateStars: 29, bgTop: '#050412', bgMid: '#150d36', accent: '#e879f9', platTop: '#e879f9', platBody: '#161030', bossName: 'سيد الفراغ', bossColor: '#d946ef', mentorTip: 'ادمج القفز والاندفاع والصد والقدرات معاً لإدارة الموجات المختلطة.', mentorLine: 'في الفراغ الكوني لا مجال للتردد؛ كل قرار محسوب يقرّبنا من الحقيقة.', story: 'جزر معلّقة في فراغ سحيق تقترب بك من كشف مصدر الخلل خلف سيد الفراغ.' },
+  { id: 10, name: 'القمة السيادية', gateStars: 30, bgTop: '#140f04', bgMid: '#332409', accent: '#fde047', platTop: '#fde047', platBody: '#261d0b', bossName: 'إمبراطور السديم', bossColor: '#facc15', mentorTip: 'أظهر كل ما أتقنته في رحلتك؛ قراءة الأدوار، الصد، الاندفاع، الساحة، والقدرات!', mentorLine: 'هذه هي القمة السيادية؛ قاتل بقلب واحد لنعيد النور الكامل إلى المدار!', story: 'وصلت إلى القمة السيادية حيث تتجمع أقصى التحديات في مواجهة إمبراطور السديم لحسم مصير المدار.' }
 ];
 
 function getIslandByLevel(lv) {
@@ -188,7 +188,7 @@ function hydrateAbilityIcons() {
   }
 }
 
-// ===== SAVE SYSTEM =====
+// ===== SAFE SAVE SYSTEM =====
 const DEFAULT_SAVE = {
   coins: 120,
   gems: 2,
@@ -205,32 +205,82 @@ const DEFAULT_SAVE = {
   unlockedAbilities: ['bomb', 'shield', 'slow', 'bolt'],
   upgrades: { hp: 0, dmg: 0, spd: 0, parry: 0 },
   achievements: {},
-  settings: { music: 45, sfx: 75, vibe: 45, padSwapped: false }
+  settings: { music: 45, sfx: 75, vibe: 45, padSwapped: false, padScale: 100, padAlpha: 92, hitFlash: true }
 };
 
+function sanitizeSavePayload(rawObj) {
+  const src = (rawObj && typeof rawObj === 'object') ? rawObj : {};
+  const numSafe = (v, fb, min = 0, max = 9999999) => {
+    const n = Number(v);
+    return Number.isFinite(n) ? clamp(n, min, max) : fb;
+  };
+  const validChars = CHARS.map(c => c.id);
+  const validWeapons = WEAPONS.map(w => w.id);
+  const char = validChars.includes(src.char) ? src.char : 'vanguard';
+  const ownedWeapons = Array.isArray(src.ownedWeapons)
+    ? Array.from(new Set(src.ownedWeapons.filter(id => validWeapons.includes(id))))
+    : ['blaster'];
+  if (!ownedWeapons.includes('blaster')) ownedWeapons.unshift('blaster');
+  const weapon = validWeapons.includes(src.weapon) && ownedWeapons.includes(src.weapon) ? src.weapon : ownedWeapons[0];
+
+  const cleanStars = {};
+  if (src.levelStars && typeof src.levelStars === 'object') {
+    for (let lv = 1; lv <= 100; lv++) {
+      const st = numSafe(src.levelStars[lv], 0, 0, 3);
+      if (st > 0) cleanStars[lv] = st;
+    }
+  }
+
+  return {
+    coins: Math.floor(numSafe(src.coins, DEFAULT_SAVE.coins, 0, 999999)),
+    gems: Math.floor(numSafe(src.gems, DEFAULT_SAVE.gems, 0, 99999)),
+    bestScore: Math.floor(numSafe(src.bestScore, 0, 0, 99999999)),
+    bestWave: Math.floor(numSafe(src.bestWave, 1, 1, 100)),
+    totalKills: Math.floor(numSafe(src.totalKills, 0, 0, 9999999)),
+    totalParries: Math.floor(numSafe(src.totalParries, 0, 0, 9999999)),
+    totalGames: Math.floor(numSafe(src.totalGames, 0, 0, 9999999)),
+    unlockedLevel: Math.floor(numSafe(src.unlockedLevel, 1, 1, 100)),
+    levelStars: cleanStars,
+    char,
+    weapon,
+    ownedWeapons,
+    unlockedAbilities: ['bomb', 'shield', 'slow', 'bolt'],
+    upgrades: {
+      hp: Math.floor(numSafe(src.upgrades && src.upgrades.hp, 0, 0, 6)),
+      dmg: Math.floor(numSafe(src.upgrades && src.upgrades.dmg, 0, 0, 6)),
+      spd: Math.floor(numSafe(src.upgrades && src.upgrades.spd, 0, 0, 6)),
+      parry: Math.floor(numSafe(src.upgrades && src.upgrades.parry, 0, 0, 5))
+    },
+    achievements: (src.achievements && typeof src.achievements === 'object') ? { ...src.achievements } : {},
+    settings: {
+      music: numSafe(src.settings && src.settings.music, 45, 0, 100),
+      sfx: numSafe(src.settings && src.settings.sfx, 75, 0, 100),
+      vibe: numSafe(src.settings && src.settings.vibe, 45, 0, 100),
+      padSwapped: Boolean(src.settings && src.settings.padSwapped),
+      padScale: numSafe(src.settings && src.settings.padScale, 100, 80, 125),
+      padAlpha: numSafe(src.settings && src.settings.padAlpha, 92, 45, 100),
+      hitFlash: src.settings && typeof src.settings.hitFlash === 'boolean' ? src.settings.hitFlash : true
+    }
+  };
+}
+
 const Save = {
-  data: structuredClone ? structuredClone(DEFAULT_SAVE) : JSON.parse(JSON.stringify(DEFAULT_SAVE)),
+  data: sanitizeSavePayload(DEFAULT_SAVE),
   load() {
     try {
-      const raw = localStorage.getItem('nebula_vanguard_save_v4');
+      const raw = localStorage.getItem('nebula_vanguard_save_v5');
       if (raw) {
-        const parsed = JSON.parse(raw);
-        this.data = {
-          ...DEFAULT_SAVE,
-          ...parsed,
-          levelStars: { ...(parsed.levelStars || {}) },
-          upgrades: { ...DEFAULT_SAVE.upgrades, ...(parsed.upgrades || {}) },
-          achievements: { ...(parsed.achievements || {}) },
-          settings: { ...DEFAULT_SAVE.settings, ...(parsed.settings || {}) }
-        };
+        this.data = sanitizeSavePayload(JSON.parse(raw));
       }
-    } catch (_) {}
+    } catch (_) {
+      this.data = sanitizeSavePayload(DEFAULT_SAVE);
+    }
   },
   save() {
-    try { localStorage.setItem('nebula_vanguard_save_v4', JSON.stringify(this.data)); } catch (_) {}
+    try { localStorage.setItem('nebula_vanguard_save_v5', JSON.stringify(this.data)); } catch (_) {}
   },
   reset() {
-    localStorage.removeItem('nebula_vanguard_save_v4');
+    localStorage.removeItem('nebula_vanguard_save_v5');
     location.reload();
   }
 };
@@ -286,6 +336,13 @@ const Sound = {
     this.play(1046, 0.14, 'sine', 0.22, 1568, 'sfx', 3600);
     this.play(1568, 0.16, 'triangle', 0.16, 2093, 'sfx', 3800);
   },
+  heavyHit() {
+    this.play(260, 0.12, 'square', 0.2, 85, 'sfx', 1800);
+    this.play(520, 0.09, 'triangle', 0.15, 160, 'sfx', 2400);
+  },
+  armorBlock() {
+    this.play(210, 0.08, 'triangle', 0.14, 140, 'sfx', 1100);
+  },
   hit() {
     this.play(195, 0.09, 'square', 0.16, 75, 'sfx', 1350);
     this.play(120, 0.15, 'sawtooth', 0.19, 44, 'sfx', 950);
@@ -338,18 +395,18 @@ const CHARS = [
 ];
 
 const WEAPONS = [
-  { id: 'blaster', name: 'نبض الفجر', art: 'blaster', price: 0, gems: 0, rate: 0.22, count: 1, spread: 0, speed: 720, desc: 'طلقة دقيقة بمكافأة إصابة دقيقة على الأعداء المربكين' },
-  { id: 'shotgun', name: 'مشتت النجوم', art: 'shotgun', price: 280, gems: 1, rate: 0.38, count: 3, spread: 0.16, speed: 650, desc: '3 طلقات متفرعة مع ارتداد ودفع قوي للخلف' },
-  { id: 'laser', name: 'شعاع الفوتون', art: 'laser', price: 520, gems: 2, rate: 0.25, count: 1, spread: 0, speed: 960, desc: 'شعاع يخترق الأعداء ويسبب ضرراً مستمراً بالحرق' },
-  { id: 'meteor', name: 'قوس النيزك', art: 'meteor', price: 680, gems: 2, rate: 0.44, count: 1, spread: 0, speed: 610, desc: 'نيزك متوهج بانفجار موجة صدمية عند الإصابة' },
-  { id: 'volt', name: 'موزّع الصواعق', art: 'volt', price: 760, gems: 3, rate: 0.2, count: 2, spread: 0.08, speed: 860, desc: 'شحنات كهربائية تقفز بصاعقة إضافية للعدو المجاور' }
+  { id: 'blaster', name: 'نبض الفجر', art: 'blaster', price: 0, gems: 0, rate: 0.22, count: 1, spread: 0, speed: 720, desc: 'إصابة دقيقة ومكافأة قوية ضد الأهداف المترنحة أو المكشوفة' },
+  { id: 'shotgun', name: 'مشتت النجوم', art: 'shotgun', price: 280, gems: 1, rate: 0.38, count: 3, spread: 0.16, speed: 650, desc: '3 طلقات متفرعة مع دفع قوي وكسر ضغط الاقتراب' },
+  { id: 'laser', name: 'شعاع الفوتون', art: 'laser', price: 520, gems: 2, rate: 0.25, count: 1, spread: 0, speed: 960, desc: 'يخترق صف الأعداء ويضعف الدروع مع حرق مستمر' },
+  { id: 'meteor', name: 'قوس النيزك', art: 'meteor', price: 680, gems: 2, rate: 0.44, count: 1, spread: 0, speed: 610, desc: 'نيزك بموجة صدمية تكسر الدروع وتزعزع التحضير' },
+  { id: 'volt', name: 'موزّع الصواعق', art: 'volt', price: 760, gems: 3, rate: 0.2, count: 2, spread: 0.08, speed: 860, desc: 'شحنات كهربائية تقفز بين الأعداء المتجاورين' }
 ];
 
 const ABILITY_META = [
-  { id: 'bomb', name: 'قنبلة نبضية', art: 'bomb', price: 0, cd: 8, cost: 25, desc: 'تضر وتدفع كل الأعداء القريبين (تستهلك 25 طاقة)' },
-  { id: 'shield', name: 'درع طاقة', art: 'shield', price: 250, cd: 12, cost: 20, desc: 'حماية مؤقتة لـ 4.5 ثانية (تستهلك 20 طاقة)' },
-  { id: 'slow', name: 'إبطاء الزمن', art: 'slow', price: 350, cd: 10, cost: 20, desc: 'يبطئ الأعداء والمقذوفات لـ 3 ثوانٍ (تستهلك 20 طاقة)' },
-  { id: 'bolt', name: 'صاعقة سلسلة', art: 'bolt', price: 450, cd: 6, cost: 15, desc: 'تضرب حتى 5 أعداء بصواعق متتابعة (تستهلك 15 طاقة)' }
+  { id: 'bomb', name: 'قنبلة نبضية', art: 'bomb', price: 0, cd: 8, cost: 25, desc: 'تضر وتقاطع وتدفع الأعداء القريبين (25 طاقة)' },
+  { id: 'shield', name: 'درع طاقة', art: 'shield', price: 250, cd: 12, cost: 20, desc: 'حماية مؤقتة لـ 4.5 ثانية (20 طاقة)' },
+  { id: 'slow', name: 'إبطاء الزمن', art: 'slow', price: 350, cd: 10, cost: 20, desc: 'يبطئ الأعداء والمقذوفات لـ 3 ثوانٍ (20 طاقة)' },
+  { id: 'bolt', name: 'صاعقة سلسلة', art: 'bolt', price: 450, cd: 6, cost: 15, desc: 'صواعق متتابعة على حتى 5 أعداء (15 طاقة)' }
 ];
 
 const UPGRADES_META = [
@@ -457,6 +514,9 @@ const State = {
   shockwaves: [],
   beams: [],
   bolts: [],
+  coverBarriers: [],
+  volatileCells: [],
+  hazards: [],
   camX: 0,
   camY: 0,
   levelStage: 1,
@@ -473,6 +533,7 @@ const State = {
   combo: 1,
   comboTimer: 0,
   spawnTimer: 0,
+  hazardTimer: 2.2,
   mentorTimer: 4.5,
   player: null,
   mentor: null,
@@ -482,6 +543,7 @@ const State = {
   particles: [],
   pickups: [],
   popups: [],
+  challenge: { id: 'parry', label: 'تحدي: نفّذ صدّاً متقناً', done: false, progress: 0, target: 1 },
   cd: { bomb: 0, shield: 0, slow: 0, bolt: 0 },
   shieldTimer: 0,
   input: { left: false, right: false, jump: false, joyX: 0, joyY: 0 },
@@ -514,16 +576,73 @@ function resizeCanvas() {
 window.addEventListener('resize', resizeCanvas);
 resizeCanvas();
 
-function buildPlatforms() {
+function buildArenaObjects() {
   const groundY = State.worldH - 80;
   const isl = getIslandByLevel(State.levelStage);
   const shift = ((isl.id - 1) % 3) * 22;
+
   State.platforms = [
     { x: 0, y: groundY, w: State.worldW, h: 80, main: true },
     { x: 240 + shift, y: groundY - 120, w: 250, h: 18, main: false },
-    { x: 640 - shift, y: groundY - 210, w: 280, h: 18, main: false },
+    { x: 640 - shift, y: groundY - 210, w: 280, h: 18, main: false, moving: true, baseX: 640 - shift, ampX: 65, phase: 0 },
     { x: 1050 + shift, y: groundY - 130, w: 255, h: 18, main: false }
   ];
+
+  State.coverBarriers = [
+    { x: 520, y: groundY - 56, w: 16, h: 56, hp: 90, maxHp: 90, brokenTimer: 0 },
+    { x: 1020, y: groundY - 56, w: 16, h: 56, hp: 90, maxHp: 90, brokenTimer: 0 }
+  ];
+
+  State.volatileCells = [
+    { x: 780, y: groundY - 20, r: 16, active: true, respawnTimer: 0 },
+    { x: 1210, y: groundY - 20, r: 16, active: true, respawnTimer: 0 }
+  ];
+
+  State.hazards = [];
+}
+
+function setupStageChallenge() {
+  const idx = State.levelStage % 3;
+  if (idx === 1) {
+    State.challenge = { id: 'parry', label: 'تحدي: نفّذ صدّاً متقناً (0/1)', done: false, progress: 0, target: 1 };
+  } else if (idx === 2) {
+    State.challenge = { id: 'combo', label: 'تحدي: اصل إلى كومبو x4', done: false, progress: 0, target: 4 };
+  } else {
+    State.challenge = { id: 'boss_or_cells', label: 'تحدي: فجّر خلية أو اهزم عدواً وهو مترنح', done: false, progress: 0, target: 1 };
+  }
+  updateChallengeHud();
+}
+
+function markChallengeProgress(type, amount = 1) {
+  const ch = State.challenge;
+  if (!ch || ch.done) return;
+  if (ch.id === 'parry' && type === 'parry') {
+    ch.progress += amount;
+  } else if (ch.id === 'combo' && type === 'combo') {
+    ch.progress = Math.max(ch.progress, amount);
+  } else if (ch.id === 'boss_or_cells' && (type === 'cell' || type === 'stagger_kill')) {
+    ch.progress += amount;
+  }
+  if (ch.progress >= ch.target) {
+    ch.done = true;
+    State.runCoins += 20;
+    addPopup(State.player ? State.player.x : 400, (State.player ? State.player.y : 400) - 52, 'اكتمل التحدي! +20 🪙', '#4ade80');
+    toast('اكتمل تحدي المرحلة (+20 عملة)!');
+  }
+  updateChallengeHud();
+}
+
+function updateChallengeHud() {
+  const el = $('challengeHud');
+  if (!el || !State.challenge) return;
+  if (State.challenge.done) {
+    el.textContent = '✓ التحدي مكتمل (+20 🪙)';
+    el.classList.add('done');
+  } else {
+    const progTxt = State.challenge.id === 'combo' ? ` (x${State.combo}/x4)` : '';
+    el.textContent = State.challenge.label + progTxt;
+    el.classList.remove('done');
+  }
 }
 
 function createPlayer() {
@@ -618,6 +737,30 @@ function spawnParticles(x, y, color, count = 10, speed = 220) {
   }
 }
 
+function detonateVolatileCell(cell) {
+  if (!cell || !cell.active) return;
+  cell.active = false;
+  cell.respawnTimer = 9.0;
+  State.hitstop = 0.04;
+  State.shake = 15;
+  addShockwave(cell.x, cell.y, 130, '#38f8ff');
+  Sound.explode();
+  spawnParticles(cell.x, cell.y, '#38f8ff', 22, 310);
+  addPopup(cell.x, cell.y - 26, 'انفجار خلية طاقة!', '#38f8ff');
+  markChallengeProgress('cell', 1);
+
+  for (const e of [...State.enemies]) {
+    if (Math.hypot(e.x - cell.x, e.y - cell.y) <= 155) {
+      e.shieldHp = 0;
+      e.state = 'staggered';
+      e.stateTimer = 0;
+      e.staggerTimer = 1.2;
+      e.openPunishTimer = 1.4;
+      damageEnemy(e, (State.player ? State.player.baseDmg : 24) * 1.9, (e.x >= cell.x ? 1 : -1) * 260, { heavy: true, crit: true });
+    }
+  }
+}
+
 // ===== SEPARATED DASH & TIMED PARRY =====
 function triggerDash() {
   const p = State.player;
@@ -678,7 +821,7 @@ function checkTimedParryHits() {
       const pushDir = e.x >= p.x ? 1 : -1;
       e.vx = pushDir * 290;
       const counterDmg = p.baseDmg * (1.35 + (Save.data.upgrades.parry || 0) * 0.25 + p.parryBonus);
-      damageEnemy(e, counterDmg, pushDir * 250, { isParryCounter: true });
+      damageEnemy(e, counterDmg, pushDir * 250, { isParryCounter: true, heavy: true });
       hitSomething = true;
     }
   }
@@ -687,6 +830,7 @@ function checkTimedParryHits() {
     p.parryWindow = 0;
     p.parryCd = 0.25;
     Save.data.totalParries++;
+    markChallengeProgress('parry', 1);
     State.score += 140 * State.combo;
     p.energy = Math.min(100, p.energy + 26);
     State.hitstop = 0.055;
@@ -703,6 +847,12 @@ function triggerAttack() {
   const p = State.player;
   if (!p || !State.running || State.paused || State.stageCleared) return;
 
+  for (const cell of State.volatileCells) {
+    if (cell.active && Math.hypot(cell.x - p.x, cell.y - p.y) <= 86) {
+      detonateVolatileCell(cell);
+    }
+  }
+
   const w = WEAPONS.find(item => item.id === Save.data.weapon) || WEAPONS[0];
   const isLaser = w.id === 'laser';
 
@@ -714,9 +864,10 @@ function triggerAttack() {
       const dx = e.x - p.x;
       const dy = e.y - p.y;
       if (Math.hypot(dx, dy) <= p.slashRadius * 0.9 + e.r && dx * p.facing >= -18) {
-        const punishMult = e.openPunishTimer > 0 ? 1.55 : (State.combo >= 6 ? 1.25 : 1);
+        const isExposed = (e.openPunishTimer || 0) > 0 || e.state === 'staggered';
+        const punishMult = isExposed ? 1.55 : (State.combo >= 6 ? 1.25 : 1);
         const meleeDmg = p.baseDmg * p.dmgMult * punishMult;
-        damageEnemy(e, meleeDmg, p.facing * 255, { crit: e.openPunishTimer > 0 });
+        damageEnemy(e, meleeDmg, p.facing * 255, { crit: isExposed, heavy: isExposed, fromBehind: true });
         p.energy = Math.min(100, p.energy + 10);
       }
     }
@@ -739,10 +890,11 @@ function triggerAttack() {
       for (const e of [...State.enemies]) {
         const withinX = p.facing > 0 ? (e.x >= startX - 10 && e.x <= endX + e.r) : (e.x <= startX + 10 && e.x >= endX - e.r);
         if (withinX && Math.abs(e.y - startY) <= e.r + 25 + p.extraShots * 6) {
-          const punishMult = e.openPunishTimer > 0 ? 1.5 : 1;
+          const isExposed = (e.openPunishTimer || 0) > 0 || e.state === 'staggered';
+          const punishMult = isExposed ? 1.5 : 1;
           e.burnTimer = 2.6;
           e.burnDmg = p.baseDmg * 0.24 * p.dmgMult;
-          damageEnemy(e, p.baseDmg * (1.2 + p.extraShots * 0.22) * p.dmgMult * punishMult, p.facing * 165, { crit: e.openPunishTimer > 0 });
+          damageEnemy(e, p.baseDmg * (1.2 + p.extraShots * 0.22) * p.dmgMult * punishMult, p.facing * 165, { crit: isExposed, heavy: true, armorPierce: true });
           spawnParticles(e.x, e.y, '#fb7185', 10, 240);
           p.energy = Math.min(100, p.energy + 8);
         }
@@ -815,7 +967,12 @@ function useAbility(id) {
     spawnParticles(p.x, p.y, '#fb7185', 16, 260);
     for (const e of [...State.enemies]) {
       if (Math.hypot(e.x - p.x, e.y - p.y) <= 270) {
-        damageEnemy(e, p.baseDmg * 2.2, (e.x >= p.x ? 1 : -1) * 320);
+        if (e.state === 'windup') {
+          e.state = 'staggered';
+          e.staggerTimer = 1.1;
+          e.openPunishTimer = 1.3;
+        }
+        damageEnemy(e, p.baseDmg * 2.2, (e.x >= p.x ? 1 : -1) * 320, { heavy: true, armorPierce: true });
       }
     }
   } else if (id === 'shield') {
@@ -844,14 +1001,14 @@ function useAbility(id) {
       addChainBolt(prevX, prevY, e.x, e.y);
       prevX = e.x;
       prevY = e.y;
-      damageEnemy(e, p.baseDmg * 1.7, 0);
+      damageEnemy(e, p.baseDmg * 1.7, 0, { heavy: true });
       addShockwave(e.x, e.y, 52, '#fde047');
       spawnParticles(e.x, e.y, '#fde047', 12, 240);
     }
   }
 }
 
-function spawnEnemy(forceBoss = false) {
+function spawnEnemy(forceBoss = false, forcedRole = null) {
   const p = State.player;
   if (!p || State.stageCleared) return;
   const isl = getIslandByLevel(State.levelStage);
@@ -865,19 +1022,25 @@ function spawnEnemy(forceBoss = false) {
   const roll = Math.random();
   const isBoss = forceBoss || (State.levelStage % 10 === 0 && !State.bossSpawned);
 
-  let kind = 'rusher';
+  let kind = forcedRole || 'rusher';
   if (isBoss) kind = 'boss';
-  else if (roll > 0.65) kind = 'shooter';
-  else if (roll > 0.35) kind = 'jumper';
+  else if (!forcedRole) {
+    if (roll > 0.76) kind = 'support';
+    else if (roll > 0.52) kind = 'tank';
+    else if (roll > 0.28) kind = 'shooter';
+    else kind = 'rusher';
+  }
 
   const scale = 1 + (State.levelStage - 1) * 0.08;
   const cfg = kind === 'boss'
-    ? { hp: 290 * scale, r: 36, spd: 165, color: isl.bossColor, dmg: 20 }
+    ? { hp: 290 * scale, r: 36, spd: 165, color: isl.bossColor, dmg: 20, shield: 0 }
+    : kind === 'tank'
+    ? { hp: 78 * scale, r: 23, spd: 112, color: '#60a5fa', dmg: 15, shield: 42 * scale }
+    : kind === 'support'
+    ? { hp: 44 * scale, r: 19, spd: 150, color: '#4ade80', dmg: 10, shield: 0 }
     : kind === 'shooter'
-    ? { hp: 46 * scale, r: 20, spd: 130, color: '#e879f9', dmg: 13 }
-    : kind === 'jumper'
-    ? { hp: 50 * scale, r: 20, spd: 215, color: '#fb923c', dmg: 14 }
-    : { hp: 40 * scale, r: 20, spd: 235 * Math.min(1.45, 1 + State.levelStage * 0.012), color: isl.accent, dmg: 12 };
+    ? { hp: 46 * scale, r: 20, spd: 130, color: '#e879f9', dmg: 13, shield: 0 }
+    : { hp: 40 * scale, r: 20, spd: 235 * Math.min(1.45, 1 + State.levelStage * 0.012), color: isl.accent, dmg: 12, shield: 0 };
 
   if (kind === 'boss') {
     State.bossSpawned = true;
@@ -892,6 +1055,8 @@ function spawnEnemy(forceBoss = false) {
     r: cfg.r,
     hp: cfg.hp,
     maxHp: cfg.hp,
+    shieldHp: cfg.shield,
+    maxShieldHp: cfg.shield,
     spd: cfg.spd,
     dmg: cfg.dmg,
     color: cfg.color,
@@ -905,17 +1070,35 @@ function spawnEnemy(forceBoss = false) {
     burnTimer: 0,
     burnTick: 0,
     burnDmg: 0,
+    supportPulseCd: 2.6,
     bossPattern: 0,
     enraged: false,
     hitFlash: 0
   });
 }
 
+function spawnHazardZone() {
+  if (!State.player || State.stageCleared) return;
+  const groundY = State.worldH - 80;
+  const hx = clamp(State.player.x + rand(-180, 180), 120, State.worldW - 120);
+  State.hazards.push({
+    x: hx,
+    y: groundY,
+    w: 110,
+    h: 14,
+    warnTimer: 1.05,
+    activeTimer: 0.9,
+    dmg: 14,
+    hitDone: false
+  });
+}
+
 function computeEarnedStars() {
   const p = State.player;
   const hpRatio = p ? p.hp / Math.max(1, p.maxHp) : 0;
-  if (hpRatio >= 0.55 || State.combo >= 4) return 3;
-  if (hpRatio >= 0.25) return 2;
+  const bonus = State.challenge && State.challenge.done ? 0.15 : 0;
+  if (hpRatio + bonus >= 0.55 || State.combo >= 4) return 3;
+  if (hpRatio + bonus >= 0.25) return 2;
   return 1;
 }
 
@@ -948,13 +1131,44 @@ function completeStage() {
 }
 
 function damageEnemy(e, amount, knockX, opts = {}) {
-  e.hp -= amount;
+  const p = State.player;
+  let effectiveDmg = amount;
+
+  if ((e.shieldHp || 0) > 0) {
+    const facingPlayer = p && ((p.x < e.x && e.aimDir < 0) || (p.x > e.x && e.aimDir > 0));
+    const frontMult = opts.armorPierce ? 1.45 : (facingPlayer && !opts.fromBehind ? 0.35 : 1.15);
+    const shieldAbsorb = Math.min(e.shieldHp, effectiveDmg * frontMult);
+    e.shieldHp -= shieldAbsorb;
+    effectiveDmg = Math.max(4, effectiveDmg * (opts.armorPierce ? 0.9 : 0.45));
+    if (e.shieldHp <= 0) {
+      e.shieldHp = 0;
+      e.state = 'staggered';
+      e.stateTimer = 0;
+      e.staggerTimer = 1.1;
+      e.openPunishTimer = 1.3;
+      addPopup(e.x, e.y - e.r - 36, 'انكسر الدرع!', '#60a5fa');
+      Sound.heavyHit();
+    } else if (!opts.armorPierce && facingPlayer && !opts.fromBehind) {
+      Sound.armorBlock();
+      addPopup(e.x, e.y - e.r - 32, 'درع أمامي! التفّ أو اخترق', '#93c5fd');
+    }
+  }
+
+  e.hp -= effectiveDmg;
   e.hitFlash = 0.13;
   e.vx = lerp(e.vx, knockX, 0.72);
-  if (e.state === 'windup' && (opts.isParryCounter || opts.crit)) {
+
+  if (opts.heavy && Save.data.settings.hitFlash !== false) {
+    State.hitstop = Math.max(State.hitstop, 0.032);
+    State.shake = Math.max(State.shake, 8);
+  }
+
+  if (e.state === 'windup' && (opts.isParryCounter || opts.crit || opts.heavy)) {
     e.state = 'staggered';
+    e.stateTimer = 0;
     e.staggerTimer = 1.25;
     e.openPunishTimer = 1.45;
+    addPopup(e.x, e.y - e.r - 44, 'تمت المقاطعة!', '#fde047');
   }
 
   if (e.kind === 'boss' && !e.enraged && e.hp > 0 && e.hp <= e.maxHp * 0.5) {
@@ -962,20 +1176,23 @@ function damageEnemy(e, amount, knockX, opts = {}) {
     e.spd *= 1.24;
     addShockwave(e.x, e.y, 120, '#ff4d6d');
     spawnParticles(e.x, e.y, '#ff4d6d', 24, 320);
-    addPopup(e.x, e.y - e.r - 34, 'غضب الزعيم!', '#ff4d6d');
-    showMentorTip('الزعيم دخل مرحلة الغضب! هجماته أسرع فاحذر وتجنّب التسرع.', 3.6);
+    addPopup(e.x, e.y - e.r - 34, 'المرحلة الثانية: غضب الزعيم!', '#ff4d6d');
+    showMentorTip('الزعيم دخل المرحلة الثانية! أنماط هجومه تغيّرت فاحذر وتجنّب التسرع.', 3.8);
   }
 
-  const label = opts.crit ? `⚡${Math.round(amount)}!` : `${Math.round(amount)}`;
+  const label = opts.crit ? `⚡${Math.round(effectiveDmg)}!` : `${Math.round(effectiveDmg)}`;
   addPopup(e.x, e.y - e.r - 22, label, opts.crit ? '#4ade80' : '#fde047');
   spawnParticles(e.x, e.y, opts.crit ? '#4ade80' : e.color, opts.crit ? 11 : 7, 195);
 
   if (e.hp <= 0) {
+    const wasStaggered = e.state === 'staggered' || (e.openPunishTimer || 0) > 0;
     const idx = State.enemies.indexOf(e);
     if (idx !== -1) State.enemies.splice(idx, 1);
+    if (wasStaggered) markChallengeProgress('stagger_kill', 1);
     State.kills++;
     State.stageKills++;
     State.combo = Math.min(12, State.combo + 1);
+    markChallengeProgress('combo', State.combo);
     State.comboTimer = 3.2;
     const pts = (e.kind === 'boss' ? 500 : 95) * State.combo;
     State.score += pts;
@@ -1025,8 +1242,9 @@ function damagePlayer(dmg) {
 
   p.hp = Math.max(0, p.hp - dmg);
   p.invuln = 0.48;
-  State.damageFlash = 0.24;
+  State.damageFlash = Save.data.settings.hitFlash !== false ? 0.24 : 0.08;
   State.combo = 1;
+  updateChallengeHud();
   State.shake = 12;
   State.hitstop = 0.035;
   addShockwave(p.x, p.y, 48, '#ff4d6d');
@@ -1111,7 +1329,37 @@ function stepSimulation(dt) {
   }
   if (State.comboTimer > 0) {
     State.comboTimer -= dt;
-    if (State.comboTimer <= 0) State.combo = 1;
+    if (State.comboTimer <= 0) {
+      State.combo = 1;
+      updateChallengeHud();
+    }
+  }
+
+  for (const pl of State.platforms) {
+    if (pl.moving) {
+      const nextX = pl.baseX + Math.sin(State.time * 1.4 + pl.phase) * pl.ampX;
+      pl.dx = nextX - pl.x;
+      pl.x = nextX;
+    } else {
+      pl.dx = 0;
+    }
+  }
+
+  for (const b of State.coverBarriers) {
+    if (b.brokenTimer > 0) {
+      b.brokenTimer -= dt;
+      if (b.brokenTimer <= 0) {
+        b.hp = b.maxHp;
+        addShockwave(b.x + b.w / 2, b.y + b.h / 2, 46, '#38f8ff');
+      }
+    }
+  }
+
+  for (const cell of State.volatileCells) {
+    if (!cell.active && cell.respawnTimer > 0) {
+      cell.respawnTimer -= dt;
+      if (cell.respawnTimer <= 0) cell.active = true;
+    }
   }
 
   for (const k of Object.keys(State.cd)) {
@@ -1189,11 +1437,31 @@ function stepSimulation(dt) {
       p.vy = 0;
       p.onGround = true;
       p.jumpsLeft = 2;
+      if (pl.dx) p.x = clamp(p.x + pl.dx, p.r + 16, State.worldW - p.r - 16);
     }
   }
 
   const enemyDt = State.slowTimer > 0 ? dt * 0.42 : dt;
   stepMentor(dt, enemyDt);
+
+  State.hazardTimer -= enemyDt;
+  if (State.hazardTimer <= 0 && State.levelStage >= 2) {
+    spawnHazardZone();
+    State.hazardTimer = 5.4;
+  }
+
+  State.hazards = State.hazards.filter(hz => {
+    if (hz.warnTimer > 0) {
+      hz.warnTimer -= enemyDt;
+      return true;
+    }
+    hz.activeTimer -= enemyDt;
+    if (!hz.hitDone && p.onGround && Math.abs(p.x - hz.x) <= hz.w * 0.5 && Math.abs(p.y + p.r - hz.y) <= 22) {
+      hz.hitDone = true;
+      damagePlayer(hz.dmg);
+    }
+    return hz.activeTimer > 0;
+  });
 
   if (State.levelStage % 10 === 0 && !State.bossSpawned) {
     spawnEnemy(true);
@@ -1201,14 +1469,31 @@ function stepSimulation(dt) {
     State.spawnTimer -= enemyDt;
     const remaining = Math.max(0, State.stageTarget - State.stageKills);
     if (State.spawnTimer <= 0 && State.enemies.length < Math.min(remaining, 4 + Math.min(4, Math.floor(State.levelStage / 15)))) {
-      spawnEnemy(false);
-      State.spawnTimer = Math.max(0.5, 1.2 - (State.levelStage % 10) * 0.05);
+      const waveIdx = Math.floor(State.stageKills / 2);
+      const roleOrder = waveIdx % 2 === 0 ? ['tank', 'shooter', 'rusher', 'support'] : ['support', 'rusher', 'tank', 'shooter'];
+      spawnEnemy(false, roleOrder[State.enemies.length % roleOrder.length]);
+      State.spawnTimer = Math.max(0.55, 1.25 - (State.levelStage % 10) * 0.05);
     }
   }
 
   for (const e of [...State.enemies]) {
     e.hitFlash = Math.max(0, e.hitFlash - dt);
     e.openPunishTimer = Math.max(0, (e.openPunishTimer || 0) - enemyDt);
+
+    if (e.kind === 'support') {
+      e.supportPulseCd = (e.supportPulseCd || 2.6) - enemyDt;
+      if (e.supportPulseCd <= 0) {
+        e.supportPulseCd = 3.0;
+        addShockwave(e.x, e.y, 115, '#4ade80');
+        for (const ally of State.enemies) {
+          if (ally !== e && Math.hypot(ally.x - e.x, ally.y - e.y) <= 230) {
+            ally.hp = Math.min(ally.maxHp, ally.hp + ally.maxHp * 0.12);
+            if (ally.maxShieldHp > 0) ally.shieldHp = Math.min(ally.maxShieldHp, (ally.shieldHp || 0) + 18);
+            ally.openPunishTimer = 0;
+          }
+        }
+      }
+    }
 
     if ((e.burnTimer || 0) > 0) {
       e.burnTimer -= enemyDt;
@@ -1235,27 +1520,28 @@ function stepSimulation(dt) {
     } else if (e.state === 'chase') {
       e.stateTimer += enemyDt * rateMult;
       const dir = dx >= 0 ? 1 : -1;
-      const spdMult = e.kind === 'shooter' && distX < 180 ? -0.65 : 1;
+      e.aimDir = dir;
+      const spdMult = (e.kind === 'shooter' || e.kind === 'support') && distX < 190 ? -0.65 : 1;
       e.vx = lerp(e.vx, dir * e.spd * spdMult, Math.min(1, enemyDt * 8));
 
-      if ((e.kind === 'jumper' || e.kind === 'shooter') && dy < -65 && distX < 340 && e.stateTimer > 1.2 && e.onGround) {
+      if ((e.kind === 'shooter' || e.kind === 'support') && dy < -65 && distX < 340 && e.stateTimer > 1.2 && e.onGround) {
         e.vy = -620;
         e.onGround = false;
         e.stateTimer = 0;
       }
 
       if (e.kind === 'boss' && e.stateTimer > (e.enraged ? 1.05 : 1.35)) {
-        e.bossPattern = (e.bossPattern + 1) % 3;
+        e.bossPattern = (e.bossPattern + 1) % (e.enraged ? 4 : 3);
         e.state = 'windup';
         e.stateTimer = 0;
         e.windupDur = e.enraged ? 0.44 : 0.56;
         e.aimAngle = Math.atan2(dy, dx);
         e.aimDir = dx >= 0 ? 1 : -1;
       } else if ((e.kind === 'shooter' && distX < 470 && e.stateTimer > 1.45) ||
-                 ((e.kind === 'rusher' || e.kind === 'jumper') && distX < 255 && e.stateTimer > 1.35)) {
+                 ((e.kind === 'rusher' || e.kind === 'tank') && distX < 255 && e.stateTimer > 1.35)) {
         e.state = 'windup';
         e.stateTimer = 0;
-        e.windupDur = e.kind === 'shooter' ? 0.52 : 0.46;
+        e.windupDur = e.kind === 'shooter' ? 0.52 : (e.kind === 'tank' ? 0.58 : 0.46);
         e.aimAngle = Math.atan2(dy, dx);
         e.aimDir = dx >= 0 ? 1 : -1;
       }
@@ -1290,7 +1576,7 @@ function stepSimulation(dt) {
             e.vy = -610;
             e.vx = dir * (e.spd * 1.45);
             addShockwave(e.x, e.y + e.r, 85, e.color);
-          } else {
+          } else if (e.bossPattern === 2) {
             const spreads = e.enraged ? [-0.3, -0.1, 0.1, 0.3] : [-0.2, 0, 0.2];
             for (const spread of spreads) {
               const ang = e.aimAngle + spread;
@@ -1307,13 +1593,20 @@ function stepSimulation(dt) {
                 life: 2.8
               });
             }
+          } else {
+            State.hazards.push({
+              x: clamp(p.x, 120, State.worldW - 120),
+              y: State.worldH - 80,
+              w: 130,
+              h: 14,
+              warnTimer: 0.8,
+              activeTimer: 0.9,
+              dmg: e.dmg * 0.9,
+              hitDone: false
+            });
           }
-        } else if (e.kind === 'jumper') {
-          e.vy = -555;
-          e.onGround = false;
-          e.vx = dir * (e.spd * 1.85);
         } else {
-          e.vx = dir * (e.spd * 2.35);
+          e.vx = dir * (e.spd * (e.kind === 'tank' ? 1.85 : 2.35));
         }
       }
     } else if (e.state === 'attack') {
@@ -1362,6 +1655,21 @@ function stepSimulation(dt) {
     pr.life -= dt;
     if (pr.life <= 0) return false;
 
+    for (const b of State.coverBarriers) {
+      if (b.brokenTimer <= 0 && pr.x + pr.r > b.x && pr.x - pr.r < b.x + b.w && pr.y + pr.r > b.y && pr.y - pr.r < b.y + b.h) {
+        if (pr.fromEnemy) {
+          b.hp -= pr.dmg * 1.4;
+          spawnParticles(pr.x, pr.y, '#38f8ff', 6, 150);
+          if (b.hp <= 0) {
+            b.hp = 0;
+            b.brokenTimer = 5.5;
+            addPopup(b.x, b.y - 12, 'انهار الحاجز!', '#94a3b8');
+          }
+          return false;
+        }
+      }
+    }
+
     if (pr.fromEnemy) {
       if (Math.hypot(pr.x - p.x, pr.y - p.y) < pr.r + p.r) {
         damagePlayer(pr.dmg);
@@ -1372,14 +1680,15 @@ function stepSimulation(dt) {
         if (Math.hypot(pr.x - e.x, pr.y - e.y) < pr.r + e.r) {
           const pushX = (pr.vx >= 0 ? 1 : -1) * (pr.knock || 140);
           const isCrit = (e.openPunishTimer || 0) > 0 || pr.weaponId === 'blaster' && e.state === 'staggered';
-          damageEnemy(e, pr.dmg * (isCrit ? 1.45 : 1), pushX, { crit: isCrit });
+          const isArmorPierce = pr.weaponId === 'laser' || pr.weaponId === 'meteor';
+          damageEnemy(e, pr.dmg * (isCrit ? 1.45 : 1), pushX, { crit: isCrit, heavy: pr.weaponId === 'meteor' || pr.weaponId === 'shotgun', armorPierce: isArmorPierce });
 
           if (pr.weaponId === 'meteor') {
             addShockwave(pr.x, pr.y, 76, '#fb923c');
             spawnParticles(pr.x, pr.y, '#fb923c', 12, 230);
             for (const other of [...State.enemies]) {
               if (other !== e && Math.hypot(other.x - pr.x, other.y - pr.y) <= 82) {
-                damageEnemy(other, pr.dmg * 0.55, (other.x >= pr.x ? 1 : -1) * 150);
+                damageEnemy(other, pr.dmg * 0.55, (other.x >= pr.x ? 1 : -1) * 150, { armorPierce: true });
               }
             }
           } else if (pr.weaponId === 'volt') {
@@ -1468,6 +1777,7 @@ function stepSimulation(dt) {
   $('scoreVal').textContent = State.score;
   $('coinVal').textContent = Save.data.coins + State.runCoins;
   $('gemVal').textContent = Save.data.gems + State.runGems;
+  updateChallengeHud();
 
   for (const ab of ABILITY_META) {
     const btn = $('ab' + ab.id[0].toUpperCase() + ab.id.slice(1));
@@ -1888,6 +2198,14 @@ function drawEnemy(e) {
   ctx.ellipse(0, e.r + 3, e.r * 0.98, 5.5, 0, 0, Math.PI * 2);
   ctx.fill();
 
+  if ((e.shieldHp || 0) > 0) {
+    ctx.strokeStyle = '#60a5fa';
+    ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    ctx.arc(0, 0, e.r + 7, -0.95, 0.95);
+    ctx.stroke();
+  }
+
   if (e.enraged) {
     ctx.strokeStyle = 'rgba(255,77,109,0.75)';
     ctx.lineWidth = 2.4;
@@ -1967,7 +2285,7 @@ function drawEnemy(e) {
     ctx.stroke();
     drawJoint(2 * s, -4 * s, 2.8 * s, bodyCol);
   } else {
-    const legLift = e.kind === 'jumper' && !e.onGround ? -6 : 0;
+    const legLift = e.kind === 'tank' ? 0 : 0;
 
     ctx.strokeStyle = '#64748b';
     ctx.lineWidth = 5.5 * s;
@@ -2013,7 +2331,60 @@ function drawEnemy(e) {
   ctx.fillRect(-bw / 2, -e.r - 22, bw, 4.8);
   ctx.fillStyle = e.state === 'staggered' ? '#4ade80' : (e.enraged ? '#ff4d6d' : (e.kind === 'boss' ? '#facc15' : '#ff4d6d'));
   ctx.fillRect(-bw / 2, -e.r - 22, bw * clamp(e.hp / e.maxHp, 0, 1), 4.8);
+
+  if ((e.shieldHp || 0) > 0 && e.maxShieldHp > 0) {
+    ctx.fillStyle = '#60a5fa';
+    ctx.fillRect(-bw / 2, -e.r - 27, bw * clamp(e.shieldHp / e.maxShieldHp, 0, 1), 3.2);
+  }
   ctx.restore();
+}
+
+function drawArenaProps(isl) {
+  for (const hz of State.hazards) {
+    const isWarn = hz.warnTimer > 0;
+    ctx.save();
+    ctx.fillStyle = isWarn ? 'rgba(250,204,21,0.2)' : 'rgba(244,63,94,0.45)';
+    ctx.strokeStyle = isWarn ? '#fde047' : '#ff4d6d';
+    ctx.lineWidth = 2;
+    ctx.fillRect(hz.x - hz.w / 2, hz.y - hz.h, hz.w, hz.h);
+    ctx.strokeRect(hz.x - hz.w / 2, hz.y - hz.h, hz.w, hz.h);
+    ctx.restore();
+  }
+
+  for (const b of State.coverBarriers) {
+    ctx.save();
+    if (b.brokenTimer > 0) {
+      ctx.strokeStyle = 'rgba(148,163,184,0.35)';
+      ctx.setLineDash([4, 4]);
+      ctx.strokeRect(b.x, b.y, b.w, b.h);
+      ctx.setLineDash([]);
+    } else {
+      ctx.fillStyle = 'rgba(56,248,255,0.22)';
+      ctx.strokeStyle = '#38f8ff';
+      ctx.lineWidth = 2;
+      ctx.fillRect(b.x, b.y, b.w, b.h);
+      ctx.strokeRect(b.x, b.y, b.w, b.h);
+    }
+    ctx.restore();
+  }
+
+  for (const cell of State.volatileCells) {
+    if (!cell.active) continue;
+    ctx.save();
+    ctx.translate(cell.x, cell.y);
+    ctx.fillStyle = 'rgba(56,248,255,0.28)';
+    ctx.strokeStyle = '#fde047';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(0, 0, cell.r + Math.sin(State.time * 8) * 2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(0, 0, 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
 }
 
 function renderFrame() {
@@ -2064,7 +2435,7 @@ function renderFrame() {
     ctx.fillRect(pl.x, pl.y, pl.w, pl.h);
     ctx.fillStyle = 'rgba(255,255,255,0.06)';
     ctx.fillRect(pl.x, pl.y + pl.h - 4, pl.w, 4);
-    ctx.fillStyle = isl.platTop;
+    ctx.fillStyle = pl.moving ? '#fde047' : isl.platTop;
     ctx.fillRect(pl.x, pl.y, pl.w, 4);
     if (!pl.main) {
       ctx.fillStyle = isl.platBody;
@@ -2072,6 +2443,8 @@ function renderFrame() {
       ctx.fillRect(pl.x + pl.w - 42, pl.y + pl.h, 14, 16);
     }
   }
+
+  drawArenaProps(isl);
 
   for (const pk of State.pickups) {
     ctx.save();
@@ -2315,18 +2688,23 @@ function evaluateAchievements() {
   Save.save();
 }
 
-function applyPadSwapState() {
-  $('actionPad').classList.toggle('swapped', !!Save.data.settings.padSwapped);
+function applyTouchPadLayout() {
+  const s = Save.data.settings;
+  $('actionPad').classList.toggle('swapped', !!s.padSwapped);
+  const tc = $('touchControls');
+  tc.style.transform = `scale(${(s.padScale || 100) / 100})`;
+  tc.style.opacity = `${(s.padAlpha || 92) / 100}`;
 }
 
 function beginStage(lv) {
   Sound.ensure();
   hydrateAbilityIcons();
-  applyPadSwapState();
+  applyTouchPadLayout();
   State.levelStage = clamp(lv, 1, 100);
   State.stageCleared = false;
   const isl = getIslandByLevel(State.levelStage);
-  buildPlatforms();
+  buildArenaObjects();
+  setupStageChallenge();
   State.player = createPlayer();
   State.mentor = createMentor();
   State.enemies = [];
@@ -2350,6 +2728,7 @@ function beginStage(lv) {
   State.combo = 1;
   State.comboTimer = 0;
   State.spawnTimer = 0.25;
+  State.hazardTimer = 2.4;
   State.slowTimer = 0;
   State.shieldTimer = 0;
   State.damageFlash = 0;
@@ -2358,8 +2737,8 @@ function beginStage(lv) {
   State.paused = false;
 
   if (State.levelStage % 10 !== 0) {
-    spawnEnemy(false);
-    spawnEnemy(false);
+    spawnEnemy(false, 'tank');
+    spawnEnemy(false, 'shooter');
   }
 
   Save.data.totalGames++;
@@ -2409,6 +2788,9 @@ function endRunScreen(won, stars = 0) {
   h.textContent = won ? `اكتمل المستوى ${State.levelStage}` : 'سقطت الطليعة';
   h.className = won ? 'win-title' : 'danger-title';
   $('ovStarsRow').textContent = won ? ('★'.repeat(stars) + '☆'.repeat(3 - stars)) : '☆☆☆';
+  $('ovChallengeNote').textContent = State.challenge && State.challenge.done
+    ? 'التحدي الاختياري: مكتمل (+20 🪙)'
+    : 'التحدي الاختياري: غير مكتمل';
   $('ovLevel').textContent = `${State.levelStage}/100`;
   $('ovScore').textContent = State.score;
   $('ovKills').textContent = State.kills;
@@ -2590,6 +2972,9 @@ $('btnOpenSettings').onclick = () => {
   $('rngMusic').value = Save.data.settings.music;
   $('rngSfx').value = Save.data.settings.sfx;
   $('rngVibe').value = Save.data.settings.vibe;
+  $('rngPadScale').value = Save.data.settings.padScale || 100;
+  $('rngPadAlpha').value = Save.data.settings.padAlpha || 92;
+  $('chkHitFlash').checked = Save.data.settings.hitFlash !== false;
   showOverlay('screenSettings');
 };
 
@@ -2639,6 +3024,9 @@ $('btnOverMenu').onclick = () => { refreshMenu(); showOverlay('screenMenu'); };
 $('rngMusic').oninput = e => { Save.data.settings.music = +e.target.value; Save.save(); };
 $('rngSfx').oninput = e => { Save.data.settings.sfx = +e.target.value; Save.save(); };
 $('rngVibe').oninput = e => { Save.data.settings.vibe = +e.target.value; Save.save(); };
+$('rngPadScale').oninput = e => { Save.data.settings.padScale = +e.target.value; Save.save(); applyTouchPadLayout(); };
+$('rngPadAlpha').oninput = e => { Save.data.settings.padAlpha = +e.target.value; Save.save(); applyTouchPadLayout(); };
+$('chkHitFlash').onchange = e => { Save.data.settings.hitFlash = !!e.target.checked; Save.save(); };
 
 $('btnExportSave').onclick = () => {
   const blob = new Blob([JSON.stringify(Save.data, null, 2)], { type: 'application/json' });
@@ -2657,10 +3045,12 @@ $('btnImportSave').onclick = () => {
     const r = new FileReader();
     r.onload = () => {
       try {
-        Save.data = { ...DEFAULT_SAVE, ...JSON.parse(r.result) };
+        Save.data = sanitizeSavePayload(JSON.parse(r.result));
         Save.save();
-        toast('تم استيراد الحفظ');
-      } catch (_) { toast('ملف غير صالح'); }
+        applyTouchPadLayout();
+        refreshMenu();
+        toast('تم استيراد وتدقيق الحفظ بنجاح');
+      } catch (_) { toast('ملف الحفظ تالف أو غير صالح'); }
     };
     r.readAsText(f);
   };
@@ -2672,7 +3062,7 @@ $('btnSwapPad').addEventListener('pointerdown', e => {
   e.preventDefault();
   Save.data.settings.padSwapped = !Save.data.settings.padSwapped;
   Save.save();
-  applyPadSwapState();
+  applyTouchPadLayout();
   toast(Save.data.settings.padSwapped ? 'تم عكس ترتيب الأزرار' : 'الترتيب الافتراضي للأزرار');
 });
 $('btnAtk').addEventListener('pointerdown', e => { e.preventDefault(); triggerAttack(); });
@@ -2743,6 +3133,6 @@ window.addEventListener('keyup', e => {
 });
 
 hydrateAbilityIcons();
-applyPadSwapState();
+applyTouchPadLayout();
 refreshMenu();
 })();
