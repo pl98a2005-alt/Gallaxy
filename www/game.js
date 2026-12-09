@@ -842,49 +842,50 @@ function spawnParticles(x, y, color, count = 10, speed = 220) {
 
 // ===== SEPARATED DASH & TIMED PARRY =====
 function triggerDash() {
-  const p = State.player;
-  if (!p || !State.running || State.paused || State.stageCleared) return;
-  if (p.dashCd > 0) return;
+  try {
+    const p = State && State.player;
+    if (!p || !State.running || State.paused || State.stageCleared) return;
+    if ((p.dashCd || 0) > 0) return;
 
-  const dashCost = 10;
-  let poweredDash = false;
-  if (p.energy >= dashCost) {
-    p.energy = Math.max(0, p.energy - dashCost);
-    poweredDash = true;
-  } else if (p.energy > 0 && Math.random() < 0.25) {
-    toast('طاقة منخفضة للاندفاع المعزز');
+    const dashCost = 10;
+    const poweredDash = (p.energy || 0) >= dashCost;
+    if (poweredDash) {
+      p.energy = Math.max(0, p.energy - dashCost);
+    }
+
+    p.dashTimer = poweredDash ? 0.19 : 0.15;
+    p.dashCd = poweredDash ? 0.72 : 1.05;
+    p.invulnTimer = Math.max(p.invulnTimer || 0, p.dashTimer + 0.04);
+    if (typeof playTone === 'function') {
+      playTone(poweredDash ? 540 : 360, 0.08, 'triangle', 0.08);
+    }
+  } catch (err) {
+    console.warn('triggerDash safe fallback:', err);
   }
-  p.dashTimer = poweredDash ? 0.19 : 0.15;
-  // p.dashTimer = 0.17;
-  p.invuln = Math.max(p.invuln, 0.2);
-  p.dashCd = p.dashCdMax;
-  p.vx = p.facing * (p.spd * 2.65);
-  p.vy = Math.min(p.vy, -45);
-  addShockwave(p.x, p.y, 44, p.color);
-  Sound.dash();
-  spawnParticles(p.x, p.y, p.color, 9, 175);
 }
-
 function triggerParry() {
-  const p = State.player;
-  if (!p || !State.running || State.paused || State.stageCleared) return;
-  if (p.parryCd > 0) return;
+  try {
+    const p = State && State.player;
+    if (!p || !State.running || State.paused || State.stageCleared) return;
+    if ((p.parryCd || 0) > 0) return;
 
-  const parryCost = 8;
-  let poweredParry = false;
-  if (p.energy >= parryCost) {
-    p.energy = Math.max(0, p.energy - parryCost);
-    poweredParry = true;
+    const parryCost = 8;
+    const poweredParry = (p.energy || 0) >= parryCost;
+    if (poweredParry) {
+      p.energy = Math.max(0, p.energy - parryCost);
+    }
+
+    const upgLvl = (typeof Save !== 'undefined' && Save.data && Save.data.upgrades && Save.data.upgrades.parry) || 0;
+    const baseWin = 0.24 + upgLvl * 0.025;
+    p.parryTimer = baseWin * (poweredParry ? 1.08 : 0.85);
+    p.parryCd = poweredParry ? 0.85 : 1.25;
+    if (typeof playTone === 'function') {
+      playTone(poweredParry ? 660 : 440, 0.09, 'sine', 0.09);
+    }
+  } catch (err) {
+    console.warn('triggerParry safe fallback:', err);
   }
-  const winDuration = (0.24 + (Save.data.upgrades.parry || 0) * 0.025) * (poweredParry ? 1.08 : 0.85);
-  p.parryWindow = winDuration;
-  p.parryCd = 0.52;
-  p.parryArc = { x: p.x, y: p.y, dir: p.facing, life: winDuration, maxLife: winDuration };
-  addShockwave(p.x + p.facing * 18, p.y, 46, '#4ade80');
-  Sound.play(760, 0.07, 'sine', 0.12, 1140);
-  checkTimedParryHits();
 }
-
 function checkTimedParryHits() {
   const p = State.player;
   if (!p || p.parryWindow <= 0) return false;
@@ -2392,193 +2393,168 @@ function drawEnemyTelegraph(e) {
 }
 
 function drawEnemy(e) {
-  /* NEBULA_ENEMY_ARMS_V1 */
-  if (typeof drawEnemyTelegraph === 'function') drawEnemyTelegraph(e);
+  if (!e) return;
+  try {
+    if (typeof drawEnemyTelegraph === 'function') drawEnemyTelegraph(e);
 
-  const dir = e.facing || (State.player && State.player.x < e.x ? -1 : 1);
-  const step = Math.sin(State.time * (e.enraged ? 21 : 15) + e.x * 0.02) * 10;
-  const armSwing = e.state === 'windup'
-    ? -11
-    : (e.state === 'attack' ? 14 : Math.sin(State.time * 12 + e.x * 0.02) * 5);
-  const bodyCol = e.hitFlash > 0 ? '#ffffff' : (e.state === 'staggered' ? '#4ade80' : (e.enraged ? '#ff4d6d' : e.color));
-  const s = e.kind === 'boss' ? 1.38 : 1;
+    const dir = e.facing || (State.player && State.player.x < e.x ? -1 : 1);
+    const step = Math.sin((State.time || 0) * (e.enraged ? 21 : 15) + (e.x || 0) * 0.02) * 10;
+    const armSwing = e.state === 'windup'
+      ? -11
+      : (e.state === 'attack' ? 14 : Math.sin((State.time || 0) * 12 + (e.x || 0) * 0.02) * 5);
+    const bodyCol = e.hitFlash > 0 ? '#ffffff' : (e.state === 'staggered' ? '#4ade80' : (e.enraged ? '#ff4d6d' : (e.color || '#f43f5e')));
+    const s = e.kind === 'boss' ? 1.38 : 1;
 
-  ctx.save();
-  ctx.translate(e.x, e.y + 4);
+    ctx.save();
+    ctx.translate(e.x, e.y + 4);
 
-  if ((e.buffTimer || 0) > 0) {
-    ctx.strokeStyle = 'rgba(74,222,128,0.8)';
-    ctx.lineWidth = 2;
+    if ((e.buffTimer || 0) > 0) {
+      ctx.strokeStyle = 'rgba(74,222,128,0.8)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, (e.r || 18) + 11, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    if (e.enraged) {
+      ctx.strokeStyle = 'rgba(255,77,109,0.75)';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.arc(0, 0, (e.r || 18) + 13 + Math.sin((State.time || 0) * 18) * 2.5, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    if (e.state === 'windup') {
+      const ratio = typeof clamp === 'function' ? clamp((e.stateTimer || 0) / Math.max(0.1, e.windupDur || 0.45), 0, 1) : 0.5;
+      ctx.strokeStyle = '#fde047';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(0, 0, (e.r || 18) + 16 - ratio * 6, 0, Math.PI * 2);
+      ctx.stroke();
+    } else if (e.state === 'staggered') {
+      ctx.strokeStyle = '#4ade80';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.arc(0, -(e.r || 18) - 12, 6, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    ctx.scale(dir, 1);
+    if (e.kind === 'boss' && typeof drawBossSignature === 'function') {
+      drawBossSignature(e, s, bodyCol);
+    }
+
+    // Back leg
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 5.5 * s;
     ctx.beginPath();
-    ctx.arc(0, 0, e.r + 11, 0, Math.PI * 2);
+    ctx.moveTo(-4 * s, 7 * s);
+    ctx.lineTo(-6 * s - step * 0.6, 15 * s);
+    ctx.lineTo(-8 * s - step, ((e.r || 18) + 2) * s);
     ctx.stroke();
-  }
 
-  const eShGrad = ctx.createRadialGradient(0, e.r + 3, 2, 0, e.r + 3, e.r * 1.08);
-  eShGrad.addColorStop(0, 'rgba(0,0,0,0.52)');
-  eShGrad.addColorStop(1, 'rgba(0,0,0,0)');
-  ctx.fillStyle = eShGrad;
-  ctx.beginPath();
-  ctx.ellipse(0, e.r + 3, e.r * 0.98, 5.5, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  if (e.enraged) {
-    ctx.strokeStyle = 'rgba(255,77,109,0.75)';
-    ctx.lineWidth = 2.4;
+    // Back arm & hand
+    const bHandX = (-5 - armSwing * 0.65) * s;
+    const bHandY = 5 * s;
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 4.6 * s;
+    ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.arc(0, 0, e.r + 13 + Math.sin(State.time * 18) * 2.5, 0, Math.PI * 2);
+    ctx.moveTo(-4 * s, -8 * s);
+    ctx.lineTo((-9 - armSwing * 0.4) * s, -1 * s);
+    ctx.lineTo(bHandX, bHandY);
     ctx.stroke();
-  }
-
-  if (e.state === 'windup') {
-    const ratio = clamp(e.stateTimer / Math.max(0.1, e.windupDur || 0.45), 0, 1);
-    ctx.strokeStyle = '#fde047';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.arc(0, 0, e.r + 16 - ratio * 6, 0, Math.PI * 2);
-    ctx.stroke();
-
-    ctx.fillStyle = '#fde047';
-    ctx.beginPath();
-    ctx.moveTo(0, -e.r - 36);
-    ctx.lineTo(-6, -e.r - 25);
-    ctx.lineTo(6, -e.r - 25);
-    ctx.closePath();
-    ctx.fill();
-  } else if (e.state === 'staggered') {
-    ctx.strokeStyle = '#4ade80';
-    ctx.lineWidth = 2.4;
-    ctx.beginPath();
-    ctx.arc(0, -e.r - 12, 6, 0, Math.PI * 2);
-    ctx.stroke();
-  } else if (e.state === 'recover') {
-    ctx.strokeStyle = 'rgba(148,163,184,0.65)';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(0, -e.r - 10, 4.5, 0, Math.PI * 2);
-    ctx.stroke();
-  }
-
-  ctx.scale(dir, 1);
-
-  if (e.kind === 'boss' && typeof drawBossSignature === 'function') {
-    drawBossSignature(e, s, bodyCol);
-  }
-
-  // Back leg
-  ctx.strokeStyle = '#64748b';
-  ctx.lineWidth = 5.5 * s;
-  ctx.beginPath();
-  ctx.moveTo(-4 * s, 7 * s);
-  ctx.lineTo(-6 * s - step * 0.6, 15 * s);
-  ctx.lineTo(-8 * s - step, (e.r + 2) * s);
-  ctx.stroke();
-
-  // Back arm & hand
-  const bHandX = (-5 - armSwing * 0.65) * s;
-  const bHandY = 5 * s;
-  ctx.strokeStyle = '#64748b';
-  ctx.lineWidth = 4.6 * s;
-  ctx.lineCap = 'round';
-  ctx.beginPath();
-  ctx.moveTo(-4 * s, -8 * s);
-  ctx.lineTo((-9 - armSwing * 0.4) * s, -1 * s);
-  ctx.lineTo(bHandX, bHandY);
-  ctx.stroke();
-  if (typeof drawJoint === 'function') {
-    drawJoint(bHandX, bHandY, 3 * s, '#94a3b8', bodyCol);
-  } else {
     ctx.fillStyle = '#cbd5e1';
     ctx.beginPath();
     ctx.arc(bHandX, bHandY, 3 * s, 0, Math.PI * 2);
     ctx.fill();
-  }
 
-  // Torso
-  ctx.fillStyle = bodyCol;
-  ctx.strokeStyle = '#ffffff';
-  ctx.lineWidth = e.kind === 'boss' ? 2.4 : 1.5;
-  ctx.beginPath();
-  ctx.moveTo(-12 * s, -11 * s);
-  ctx.lineTo(12 * s, -11 * s);
-  ctx.lineTo(9 * s, 8 * s);
-  ctx.lineTo(-9 * s, 8 * s);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-
-  // Front arm & hand / weapon / support orb
-  const fHandX = (e.state === 'windup' ? 4 : (e.state === 'attack' ? 18 : 11 + armSwing * 0.35)) * s;
-  const fHandY = e.kind === 'shooter'
-    ? (-4 + Math.sin(e.aimAngle || 0) * 5) * s
-    : (e.kind === 'support' ? -9 * s : 2 * s);
-  ctx.strokeStyle = '#e2e8f0';
-  ctx.lineWidth = 5 * s;
-  ctx.beginPath();
-  ctx.moveTo(4 * s, -8 * s);
-  ctx.lineTo(8 * s, -2 * s);
-  ctx.lineTo(fHandX, fHandY);
-  ctx.stroke();
-
-  if (e.kind === 'shooter') {
-    ctx.fillStyle = '#1e1b4b';
-    ctx.strokeStyle = '#f472b6';
-    ctx.lineWidth = 1.6 * s;
-    ctx.fillRect(fHandX, fHandY - 3 * s, 10 * s, 6 * s);
-    ctx.strokeRect(fHandX, fHandY - 3 * s, 10 * s, 6 * s);
-  } else if (e.kind === 'support') {
-    if (typeof drawJoint === 'function') drawJoint(fHandX, fHandY, 3.6 * s, '#4ade80', '#ffffff');
-    ctx.strokeStyle = 'rgba(74,222,128,0.75)';
-    ctx.lineWidth = 1.8 * s;
-    ctx.beginPath();
-    ctx.arc(fHandX + 3 * s, fHandY, 6.5 * s, 0, Math.PI * 2);
-    ctx.stroke();
-  } else if (typeof drawJoint === 'function') {
-    drawJoint(fHandX, fHandY, 3.5 * s, bodyCol, '#ffffff');
-  } else {
+    // Torso
     ctx.fillStyle = bodyCol;
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = e.kind === 'boss' ? 2.4 : 1.5;
     ctx.beginPath();
-    ctx.arc(fHandX, fHandY, 3.5 * s, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  // Front shield for tank role
-  if (e.kind === 'tank' && (e.armor || 0) > 0) {
-    ctx.strokeStyle = '#7dd3fc';
-    ctx.fillStyle = 'rgba(56,189,248,0.25)';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.arc(8 * s, -1 * s, e.r * 0.86, -0.95, 0.95);
+    ctx.moveTo(-12 * s, -11 * s);
+    ctx.lineTo(12 * s, -11 * s);
+    ctx.lineTo(9 * s, 8 * s);
+    ctx.lineTo(-9 * s, 8 * s);
+    ctx.closePath();
     ctx.fill();
     ctx.stroke();
+
+    // Front arm & hand / weapon / support orb
+    const fHandX = (e.state === 'windup' ? 4 : (e.state === 'attack' ? 18 : 11 + armSwing * 0.35)) * s;
+    const fHandY = e.kind === 'shooter'
+      ? (-4 + Math.sin(e.aimAngle || 0) * 5) * s
+      : (e.kind === 'support' ? -9 * s : 2 * s);
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.lineWidth = 5 * s;
+    ctx.beginPath();
+    ctx.moveTo(4 * s, -8 * s);
+    ctx.lineTo(8 * s, -2 * s);
+    ctx.lineTo(fHandX, fHandY);
+    ctx.stroke();
+
+    if (e.kind === 'shooter') {
+      ctx.fillStyle = '#1e1b4b';
+      ctx.strokeStyle = '#f472b6';
+      ctx.lineWidth = 1.6 * s;
+      ctx.fillRect(fHandX, fHandY - 3 * s, 10 * s, 6 * s);
+      ctx.strokeRect(fHandX, fHandY - 3 * s, 10 * s, 6 * s);
+    } else if (e.kind === 'support') {
+      ctx.strokeStyle = 'rgba(74,222,128,0.75)';
+      ctx.lineWidth = 1.8 * s;
+      ctx.beginPath();
+      ctx.arc(fHandX + 3 * s, fHandY, 6.5 * s, 0, Math.PI * 2);
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = bodyCol;
+      ctx.beginPath();
+      ctx.arc(fHandX, fHandY, 3.5 * s, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    if (e.kind === 'tank' && (e.armor || 0) > 0) {
+      ctx.strokeStyle = '#7dd3fc';
+      ctx.fillStyle = 'rgba(56,189,248,0.25)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(8 * s, -1 * s, (e.r || 18) * 0.86, -0.95, 0.95);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // Front leg
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.lineWidth = 6 * s;
+    ctx.beginPath();
+    ctx.moveTo(4 * s, 7 * s);
+    ctx.lineTo(6 * s + step * 0.6, 15 * s);
+    ctx.lineTo(8 * s + step, ((e.r || 18) + 2) * s);
+    ctx.stroke();
+
+    // Head & visor
+    ctx.fillStyle = '#f8fafc';
+    ctx.beginPath();
+    ctx.arc(1 * s, -17 * s, 8.2 * s, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#090d1e';
+    ctx.fillRect(3 * s, -19.5 * s, 7.5 * s, 4.5 * s);
+    ctx.fillStyle = e.state === 'windup' ? '#fde047' : bodyCol;
+    ctx.fillRect(5 * s, -18.2 * s, 4.5 * s, 2.2 * s);
+
+    const bw = (e.r || 18) * 1.9;
+    const ratioHp = typeof clamp === 'function' ? clamp((e.hp || 0) / Math.max(1, e.maxHp || 1), 0, 1) : 1;
+    ctx.fillStyle = 'rgba(0,0,0,0.7)';
+    ctx.fillRect(-bw / 2, -(e.r || 18) - 22, bw, 4.8);
+    ctx.fillStyle = e.state === 'staggered' ? '#4ade80' : (e.enraged ? '#ff4d6d' : (e.kind === 'boss' ? '#facc15' : '#ff4d6d'));
+    ctx.fillRect(-bw / 2, -(e.r || 18) - 22, bw * ratioHp, 4.8);
+    ctx.restore();
+  } catch (err) {
+    try { ctx.restore(); } catch (_) {}
+    console.warn('drawEnemy safe fallback:', err);
   }
-
-  // Front leg
-  ctx.strokeStyle = '#e2e8f0';
-  ctx.lineWidth = 6 * s;
-  ctx.beginPath();
-  ctx.moveTo(4 * s, 7 * s);
-  ctx.lineTo(6 * s + step * 0.6, 15 * s);
-  ctx.lineTo(8 * s + step, (e.r + 2) * s);
-  ctx.stroke();
-
-  // Head & visor
-  ctx.fillStyle = '#f8fafc';
-  ctx.beginPath();
-  ctx.arc(1 * s, -17 * s, 8.2 * s, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.fillStyle = '#090d1e';
-  ctx.fillRect(3 * s, -19.5 * s, 7.5 * s, 4.5 * s);
-  ctx.fillStyle = e.state === 'windup' ? '#fde047' : bodyCol;
-  ctx.fillRect(5 * s, -18.2 * s, 4.5 * s, 2.2 * s);
-
-  const bw = e.r * 1.9;
-  ctx.fillStyle = 'rgba(0,0,0,0.7)';
-  ctx.fillRect(-bw / 2, -e.r - 22, bw, 4.8);
-  ctx.fillStyle = e.state === 'staggered' ? '#4ade80' : (e.enraged ? '#ff4d6d' : (e.kind === 'boss' ? '#facc15' : '#ff4d6d'));
-  ctx.fillRect(-bw / 2, -e.r - 22, bw * clamp(e.hp / e.maxHp, 0, 1), 4.8);
-  ctx.restore();
 }
 function drawArenaElements() {
   for (const hz of State.hazards) {
