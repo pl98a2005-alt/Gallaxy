@@ -846,7 +846,16 @@ function triggerDash() {
   if (!p || !State.running || State.paused || State.stageCleared) return;
   if (p.dashCd > 0) return;
 
-  p.dashTimer = 0.17;
+  const dashCost = 10;
+  let poweredDash = false;
+  if (p.energy >= dashCost) {
+    p.energy = Math.max(0, p.energy - dashCost);
+    poweredDash = true;
+  } else if (p.energy > 0 && Math.random() < 0.25) {
+    toast('طاقة منخفضة للاندفاع المعزز');
+  }
+  p.dashTimer = poweredDash ? 0.19 : 0.15;
+  // p.dashTimer = 0.17;
   p.invuln = Math.max(p.invuln, 0.2);
   p.dashCd = p.dashCdMax;
   p.vx = p.facing * (p.spd * 2.65);
@@ -861,7 +870,13 @@ function triggerParry() {
   if (!p || !State.running || State.paused || State.stageCleared) return;
   if (p.parryCd > 0) return;
 
-  const winDuration = 0.24 + (Save.data.upgrades.parry || 0) * 0.025;
+  const parryCost = 8;
+  let poweredParry = false;
+  if (p.energy >= parryCost) {
+    p.energy = Math.max(0, p.energy - parryCost);
+    poweredParry = true;
+  }
+  const winDuration = (0.24 + (Save.data.upgrades.parry || 0) * 0.025) * (poweredParry ? 1.08 : 0.85);
   p.parryWindow = winDuration;
   p.parryCd = 0.52;
   p.parryArc = { x: p.x, y: p.y, dir: p.facing, life: winDuration, maxLife: winDuration };
@@ -2377,10 +2392,13 @@ function drawEnemyTelegraph(e) {
 }
 
 function drawEnemy(e) {
-  drawEnemyTelegraph(e);
+  if (typeof drawEnemyTelegraph === 'function') drawEnemyTelegraph(e);
 
   const dir = e.facing || (State.player && State.player.x < e.x ? -1 : 1);
   const step = Math.sin(State.time * (e.enraged ? 21 : 15) + e.x * 0.02) * 10;
+  const armSwing = e.state === 'windup'
+    ? -10
+    : (e.state === 'attack' ? 13 : Math.sin(State.time * 12 + e.x * 0.02) * 5);
   const bodyCol = e.hitFlash > 0 ? '#ffffff' : (e.state === 'staggered' ? '#4ade80' : (e.enraged ? '#ff4d6d' : e.color));
   const s = e.kind === 'boss' ? 1.38 : 1;
 
@@ -2442,10 +2460,11 @@ function drawEnemy(e) {
 
   ctx.scale(dir, 1);
 
-  if (e.kind === 'boss') {
+  if (e.kind === 'boss' && typeof drawBossSignature === 'function') {
     drawBossSignature(e, s, bodyCol);
   }
 
+  // Back leg
   ctx.strokeStyle = '#64748b';
   ctx.lineWidth = 5.5 * s;
   ctx.beginPath();
@@ -2454,6 +2473,20 @@ function drawEnemy(e) {
   ctx.lineTo(-8 * s - step, (e.r + 2) * s);
   ctx.stroke();
 
+  // Back arm & hand
+  ctx.strokeStyle = '#64748b';
+  ctx.lineWidth = 4.5 * s;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(-4 * s, -8 * s);
+  ctx.lineTo(-9 * s - armSwing * 0.4 * s, -1 * s);
+  ctx.lineTo(-4 * s - armSwing * 0.65 * s, 5 * s);
+  ctx.stroke();
+  if (typeof drawJoint === 'function') {
+    drawJoint(-4 * s - armSwing * 0.65 * s, 5 * s, 2.8 * s, '#94a3b8', bodyCol);
+  }
+
+  // Torso
   ctx.fillStyle = bodyCol;
   ctx.strokeStyle = '#ffffff';
   ctx.lineWidth = e.kind === 'boss' ? 2.4 : 1.5;
@@ -2466,16 +2499,48 @@ function drawEnemy(e) {
   ctx.fill();
   ctx.stroke();
 
+  // Front arm & hand / weapon / support orb
+  const fHandX = e.state === 'windup' ? 4 * s : (e.state === 'attack' ? 18 * s : (11 + armSwing * 0.35) * s);
+  const fHandY = e.kind === 'shooter'
+    ? -4 * s + Math.sin(e.aimAngle || 0) * 5 * s
+    : (e.kind === 'support' ? -9 * s : 2 * s);
+  ctx.strokeStyle = '#e2e8f0';
+  ctx.lineWidth = 5 * s;
+  ctx.beginPath();
+  ctx.moveTo(4 * s, -8 * s);
+  ctx.lineTo(8 * s, -2 * s);
+  ctx.lineTo(fHandX, fHandY);
+  ctx.stroke();
+
+  if (e.kind === 'shooter') {
+    ctx.fillStyle = '#1e1b4b';
+    ctx.strokeStyle = '#f472b6';
+    ctx.lineWidth = 1.6 * s;
+    ctx.fillRect(fHandX, fHandY - 3 * s, 10 * s, 6 * s);
+    ctx.strokeRect(fHandX, fHandY - 3 * s, 10 * s, 6 * s);
+  } else if (e.kind === 'support') {
+    if (typeof drawJoint === 'function') drawJoint(fHandX, fHandY, 3.6 * s, '#4ade80', '#ffffff');
+    ctx.strokeStyle = 'rgba(74,222,128,0.75)';
+    ctx.lineWidth = 1.8 * s;
+    ctx.beginPath();
+    ctx.arc(fHandX + 3 * s, fHandY, 6.5 * s, 0, Math.PI * 2);
+    ctx.stroke();
+  } else if (typeof drawJoint === 'function') {
+    drawJoint(fHandX, fHandY, 3.4 * s, bodyCol, '#ffffff');
+  }
+
+  // Front shield for tank role
   if (e.kind === 'tank' && (e.armor || 0) > 0) {
     ctx.strokeStyle = '#7dd3fc';
     ctx.fillStyle = 'rgba(56,189,248,0.25)';
     ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.arc(6 * s, -2 * s, e.r * 0.85, -0.95, 0.95);
+    ctx.arc(8 * s, -1 * s, e.r * 0.86, -0.95, 0.95);
     ctx.fill();
     ctx.stroke();
   }
 
+  // Front leg
   ctx.strokeStyle = '#e2e8f0';
   ctx.lineWidth = 6 * s;
   ctx.beginPath();
@@ -2484,6 +2549,7 @@ function drawEnemy(e) {
   ctx.lineTo(8 * s + step, (e.r + 2) * s);
   ctx.stroke();
 
+  // Head & visor
   ctx.fillStyle = '#f8fafc';
   ctx.beginPath();
   ctx.arc(1 * s, -17 * s, 8.2 * s, 0, Math.PI * 2);
@@ -2501,7 +2567,6 @@ function drawEnemy(e) {
   ctx.fillRect(-bw / 2, -e.r - 22, bw * clamp(e.hp / e.maxHp, 0, 1), 4.8);
   ctx.restore();
 }
-
 function drawArenaElements() {
   for (const hz of State.hazards) {
     if (hz.phase === 'warn') {
