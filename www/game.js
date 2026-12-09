@@ -3369,3 +3369,37 @@ refreshMenu();
   }
   setTimeout(ensureUiInteractive, 500);
 })();
+
+
+/* NEBULA_UNIVERSAL_CLICK_BRIDGE_V1 */
+(function () {
+  function safeCall(fnName) {
+    try {
+      if (typeof window[fnName] === 'function') {
+        window[fnName]();
+        return true;
+      }
+    } catch (e) {
+      console.error('Error calling ' + fnName + ':', e);
+    }
+    return false;
+  }
+
+  document.addEventListener('click', function (ev) {
+    try {
+      const target = ev.target && ev.target.closest ? ev.target.closest('button, [role="button"], .btn, [id*="btn" i], [id*="shop" i], [id*="play" i]') : null;
+      if (!target) return;
+      const id = (target.id || '').toLowerCase();
+      const txt = (target.textContent || '').trim().toLowerCase();
+
+      if (id.includes('shop') || txt.includes('متجر') || txt.includes('shop')) {
+        if (typeof renderShop === 'function') {
+          try { renderShop(); } catch (_) {}
+        }
+        safeCall('openShop') || safeCall('showShop');
+      } else if (id.includes('play') || id.includes('start') || txt.includes('لعب') || txt.includes('ابدأ') || txt.includes('play')) {
+        safeCall('startGame') || safeCall('playGame') || safeCall('beginGame');
+      }
+    } catch (_) {}
+  }, true);
+})();
