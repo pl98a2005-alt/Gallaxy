@@ -3370,36 +3370,111 @@ refreshMenu();
   setTimeout(ensureUiInteractive, 500);
 })();
 
-
-/* NEBULA_UNIVERSAL_CLICK_BRIDGE_V1 */
+/* NEBULA_REAL_WIRING_FIX_V2 */
 (function () {
-  function safeCall(fnName) {
-    try {
-      if (typeof window[fnName] === 'function') {
-        window[fnName]();
-        return true;
-      }
-    } catch (e) {
-      console.error('Error calling ' + fnName + ':', e);
-    }
-    return false;
+  function byId(id) {
+    return document.getElementById(id);
   }
 
-  document.addEventListener('click', function (ev) {
+  function wireRealButtons() {
     try {
-      const target = ev.target && ev.target.closest ? ev.target.closest('button, [role="button"], .btn, [id*="btn" i], [id*="shop" i], [id*="play" i]') : null;
-      if (!target) return;
-      const id = (target.id || '').toLowerCase();
-      const txt = (target.textContent || '').trim().toLowerCase();
-
-      if (id.includes('shop') || txt.includes('متجر') || txt.includes('shop')) {
-        if (typeof renderShop === 'function') {
-          try { renderShop(); } catch (_) {}
-        }
-        safeCall('openShop') || safeCall('showShop');
-      } else if (id.includes('play') || id.includes('start') || txt.includes('لعب') || txt.includes('ابدأ') || txt.includes('play')) {
-        safeCall('startGame') || safeCall('playGame') || safeCall('beginGame');
+      const startBtn = byId('btnStartPlay');
+      if (startBtn) {
+        startBtn.style.pointerEvents = 'auto';
+        startBtn.disabled = false;
+        startBtn.onclick = function (e) {
+          if (e) e.preventDefault();
+          try {
+            const lv = (typeof Save !== 'undefined' && Save.data && Save.data.unlockedLevel) ? Save.data.unlockedLevel : 1;
+            if (typeof startRunFromLv === 'function') {
+              startRunFromLv(lv);
+            }
+          } catch (err) {
+            console.error('btnStartPlay error:', err);
+          }
+        };
       }
-    } catch (_) {}
-  }, true);
+
+      const shopBtn = byId('btnOpenShop');
+      if (shopBtn) {
+        shopBtn.style.pointerEvents = 'auto';
+        shopBtn.disabled = false;
+        shopBtn.onclick = function (e) {
+          if (e) e.preventDefault();
+          try {
+            if (typeof renderShop === 'function') renderShop();
+            if (typeof showOverlay === 'function') showOverlay('screenShop');
+          } catch (err) {
+            console.error('btnOpenShop error:', err);
+          }
+        };
+      }
+
+      const worldsBtn = byId('btnOpenWorlds');
+      if (worldsBtn) {
+        worldsBtn.style.pointerEvents = 'auto';
+        worldsBtn.disabled = false;
+        worldsBtn.onclick = function (e) {
+          if (e) e.preventDefault();
+          try {
+            const lv = (typeof Save !== 'undefined' && Save.data && Save.data.unlockedLevel) ? Save.data.unlockedLevel : 1;
+            if (typeof getIslandByLevel === 'function' && typeof selectedWorldsIsland !== 'undefined') {
+              selectedWorldsIsland = getIslandByLevel(lv).id;
+            }
+            if (typeof renderWorlds === 'function') renderWorlds();
+            if (typeof showOverlay === 'function') showOverlay('screenWorlds');
+          } catch (err) {
+            console.error('btnOpenWorlds error:', err);
+          }
+        };
+      }
+
+      const overlayMap = {
+        btnOpenChars: ['renderChars', 'screenChars'],
+        btnOpenAchiev: ['renderAchiev', 'screenAchiev'],
+        btnOpenStats: ['renderStats', 'screenStats'],
+        btnOpenSettings: ['renderSettings', 'screenSettings'],
+      };
+
+      Object.keys(overlayMap).forEach(function (btnId) {
+        const btn = byId(btnId);
+        if (!btn) return;
+        btn.style.pointerEvents = 'auto';
+        btn.disabled = false;
+        const [renderFn, screenId] = overlayMap[btnId];
+        btn.onclick = function (e) {
+          if (e) e.preventDefault();
+          try {
+            if (typeof window[renderFn] === 'function') window[renderFn]();
+            if (typeof showOverlay === 'function') showOverlay(screenId);
+          } catch (err) {
+            console.error(btnId + ' error:', err);
+          }
+        };
+      });
+
+      // ضمان تفعيل أزرار الرجوع (data-back)
+      document.querySelectorAll('[data-back]').forEach(function (backEl) {
+        backEl.style.pointerEvents = 'auto';
+        backEl.onclick = function (e) {
+          if (e) e.preventDefault();
+          const targetScreen = backEl.getAttribute('data-back');
+          if (targetScreen && typeof showOverlay === 'function') {
+            showOverlay(targetScreen);
+          }
+        };
+      });
+    } catch (err) {
+      console.error('wireRealButtons error:', err);
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', wireRealButtons);
+  } else {
+    wireRealButtons();
+  }
+  window.addEventListener('load', wireRealButtons);
+  setTimeout(wireRealButtons, 300);
+  setTimeout(wireRealButtons, 1200);
 })();
