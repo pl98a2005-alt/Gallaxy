@@ -3,137 +3,107 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
-<title>الطابق المفقود | ECHOES OF THE LOST FLOOR</title>
+<title>صدى الحلبة | 1V1 HORROR BOXING</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
-html,body,#wrap{width:100%;height:100%;overflow:hidden;background:#020306;color:#e2e8f0;font-family:system-ui,-apple-system,Segoe UI,Tahoma,sans-serif;touch-action:none}
-#view{display:block;width:100%;height:100%}
+html,body,#app{width:100%;height:100%;overflow:hidden;background:#050608;color:#f1f5f9;font-family:system-ui,-apple-system,Segoe UI,Tahoma,sans-serif;touch-action:none}
+#arena{display:block;width:100%;height:100%}
 .hidden{display:none!important}
 
-#hud{position:fixed;inset:0;pointer-events:none;z-index:5}
-.top-bar{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
-.panel{background:linear-gradient(165deg,rgba(12,16,24,.9),rgba(5,7,12,.95));border:1px solid rgba(148,163,184,.28);border-radius:12px;padding:8px 11px;backdrop-filter:blur(6px);box-shadow:0 8px 24px rgba(0,0,0,.7)}
-.vitals{width:165px;display:flex;flex-direction:column;gap:5px}
-.v-row{display:flex;justify-content:space-between;font-size:11px;font-weight:700}
-.bar{width:100%;height:6px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden}
-#hpFill{height:100%;width:100%;background:linear-gradient(90deg,#991b1b,#ef4444);transition:width .15s}
-#batFill{height:100%;width:100%;background:linear-gradient(90deg,#ca8a04,#fde047);transition:width .15s}
-#stamFill{height:100%;width:100%;background:linear-gradient(90deg,#0284c7,#38bdf8);transition:width .1s}
+#hud{position:fixed;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none;z-index:6}
+.fighter-hud{flex:1;max-width:220px;background:rgba(10,12,16,.88);border:1px solid rgba(255,255,255,.22);border-radius:10px;padding:7px 9px}
+.f-name{font-size:11px;font-weight:900;display:flex;justify-content:space-between;margin-bottom:4px}
+.bar{width:100%;height:7px;background:rgba(255,255,255,.12);border-radius:4px;overflow:hidden;margin-bottom:4px}
+.hp-bar{height:100%;width:100%;background:linear-gradient(90deg,#991b1b,#ef4444);transition:width .1s}
+.en-bar{height:100%;width:100%;background:linear-gradient(90deg,#0284c7,#e2e8f0);transition:width .1s}
+.rage-bar{height:100%;width:0%;background:linear-gradient(90deg,#7f1d1d,#f97316);transition:width .1s}
 
-.obj-box{max-width:250px;text-align:center;border-color:rgba(239,68,68,.35)}
-.chap-tag{font-size:10px;color:#f87171;font-weight:800;letter-spacing:.5px}
-.obj-text{font-size:11.5px;color:#f1f5f9;font-weight:700;margin-top:2px;line-height:1.35}
+.center-hud{background:rgba(10,12,16,.92);border:1px solid rgba(239,68,68,.45);border-radius:10px;padding:6px 12px;text-align:center;min-width:112px}
+.stage-txt{font-size:12px;font-weight:900;color:#fca5a5}
+.sub-txt{font-size:10px;color:#cbd5e1}
 
-.inv-box{display:flex;gap:8px;align-items:center;font-size:11px;font-weight:800}
-.inv-item{padding:3px 8px;border-radius:8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14)}
-.inv-item.ok{border-color:#4ade80;color:#86efac}
+#controls{position:fixed;inset:auto 12px 12px 12px;display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none;z-index:7}
+.move-group{display:flex;gap:8px;pointer-events:auto}
+.act-group{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:62%;pointer-events:auto}
+.c-btn{min-width:56px;height:54px;padding:0 12px;border-radius:12px;border:1.5px solid rgba(255,255,255,.32);background:linear-gradient(175deg,rgba(24,27,34,.94),rgba(8,10,14,.98));color:#f8fafc;font-size:12px;font-weight:900;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.7)}
+.c-btn:active{transform:scale(.93)}
+.c-btn.punch{border-color:#f8fafc;background:linear-gradient(175deg,#3f1318,#140608)}
+.c-btn.heavy{border-color:#fb923c;color:#fed7aa}
+.c-btn.glitch{border-color:#38bdf8;color:#bae6fd}
+.c-btn.spec{border-color:#ef4444;color:#fecaca}
 
-#reticle{position:absolute;top:50%;left:50%;width:10px;height:10px;transform:translate(-50%,-50%);border:1.5px solid rgba(255,255,255,.45);border-radius:50%;transition:transform .12s,border-color .12s}
-#reticle.active{transform:translate(-50%,-50%) scale(1.7);border-color:#fde047;box-shadow:0 0 12px rgba(253,224,71,.7)}
-
-#promptBox{position:absolute;top:56%;left:50%;transform:translateX(-50%);background:rgba(8,11,18,.92);border:1px solid #fde047;color:#fef08a;padding:6px 14px;border-radius:999px;font-size:12px;font-weight:800;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.75)}
-
-#storyModal{position:fixed;inset:0;background:rgba(2,4,9,.86);display:flex;align-items:center;justify-content:center;padding:18px;z-index:18;backdrop-filter:blur(5px)}
-.note-card{width:100%;max-width:480px;background:linear-gradient(175deg,#141821,#0a0d13);border:1px solid rgba(248,113,113,.45);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px;box-shadow:0 20px 60px rgba(0,0,0,.85)}
-.note-head{font-size:11px;color:#f87171;font-weight:900}
-.note-title{font-size:18px;color:#f8fafc;font-weight:900}
-.note-body{font-size:13px;line-height:1.7;color:#cbd5e1;background:rgba(0,0,0,.35);padding:12px;border-radius:10px;border-right:3px solid #ef4444}
-
-#touchUI{position:fixed;inset:auto 12px 12px 12px;display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none;z-index:8}
-#movePad{width:116px;height:116px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.08),rgba(8,12,20,.72));border:1.5px solid rgba(255,255,255,.28);position:relative;pointer-events:auto}
-#moveKnob{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e2e8f0,#64748b);position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);box-shadow:0 4px 14px rgba(0,0,0,.7)}
-#lookZone{position:fixed;top:64px;right:0;width:54%;height:62%;z-index:4;pointer-events:auto}
-.act-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:64%;pointer-events:auto}
-.h-btn{min-width:56px;height:52px;padding:0 12px;border-radius:14px;border:1px solid rgba(255,255,255,.3);background:linear-gradient(175deg,rgba(24,31,44,.92),rgba(10,13,20,.96));color:#f1f5f9;font-size:11.5px;font-weight:800;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.6)}
-.h-btn:active{transform:scale(.93)}
-.h-btn.light{border-color:#fde047;color:#fef08a}
-.h-btn.act{border-color:#4ade80;color:#bbf7d0}
-.h-btn.run{border-color:#38bdf8;color:#bae6fd}
-
-.screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;background:radial-gradient(circle at 50% 25%,rgba(45,12,18,.88),rgba(2,3,7,.97));z-index:20;text-align:center}
-.box{width:100%;max-width:520px;background:linear-gradient(170deg,rgba(15,19,29,.95),rgba(7,9,15,.98));border:1px solid rgba(239,68,68,.42);border-radius:20px;padding:22px 18px;display:flex;flex-direction:column;align-items:center;gap:12px;box-shadow:0 24px 64px rgba(0,0,0,.85)}
-h1{font-size:clamp(24px,5vw,38px);font-weight:900;color:#f8fafc;text-shadow:0 0 24px rgba(239,68,68,.55)}
-.sub-tag{font-size:10.5px;color:#fca5a5;background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.38);padding:3px 11px;border-radius:999px;font-weight:800}
-.desc{font-size:12.5px;line-height:1.65;color:#cbd5e1}
-button.main-btn{padding:11px 22px;border-radius:12px;border:none;background:linear-gradient(135deg,#dc2626,#991b1b);color:#fff;font-size:13px;font-weight:900;cursor:pointer;box-shadow:0 8px 24px rgba(220,38,38,.4)}
-button.sec-btn{padding:10px 18px;border-radius:12px;border:1px solid rgba(255,255,255,.28);background:rgba(20,26,38,.9);color:#e2e8f0;font-size:12px;font-weight:800;cursor:pointer}
-.btn-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:radial-gradient(circle at 50% 25%,rgba(38,10,14,.9),rgba(4,5,8,.98));z-index:20;text-align:center;overflow-y:auto}
+.card-box{width:100%;max-width:640px;background:rgba(12,14,20,.96);border:1px solid rgba(239,68,68,.4);border-radius:18px;padding:18px 16px;display:flex;flex-direction:column;align-items:center;gap:12px;box-shadow:0 24px 60px rgba(0,0,0,.85)}
+h1{font-size:clamp(22px,4.5vw,34px);font-weight:900;letter-spacing:.5px}
+.roster{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:9px;width:100%}
+.f-card{background:#121620;border:1.5px solid rgba(255,255,255,.2);border-radius:12px;padding:10px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px}
+.f-card.selected{border-color:#ef4444;box-shadow:0 0 18px rgba(239,68,68,.35)}
+.f-card canvas{width:76px;height:86px;display:block}
+.f-card .fn{font-size:12px;font-weight:900}
+.f-card .fd{font-size:10px;color:#cbd5e1;line-height:1.35}
+button.go-btn{padding:11px 24px;border-radius:12px;border:none;background:linear-gradient(135deg,#dc2626,#7f1d1d);color:#fff;font-size:13px;font-weight:900;cursor:pointer}
+button.ghost-btn{padding:10px 18px;border-radius:12px;border:1px solid rgba(255,255,255,.28);background:#151924;color:#e2e8f0;font-size:12px;font-weight:800;cursor:pointer}
 </style>
 </head>
 <body>
-<div id="wrap">
-  <canvas id="view"></canvas>
-  <div id="lookZone" class="hidden"></div>
+<div id="app">
+  <canvas id="arena"></canvas>
 
   <div id="hud" class="hidden">
-    <div class="top-bar">
-      <div class="panel vitals">
-        <div class="v-row"><span style="color:#fca5a5">❤ النبض والصحة</span><span id="hpTxt">100%</span></div>
-        <div class="bar"><div id="hpFill"></div></div>
-        <div class="v-row"><span style="color:#fde047">🔦 بطارية الكشاف</span><span id="batTxt">100%</span></div>
-        <div class="bar"><div id="batFill"></div></div>
-        <div class="v-row"><span style="color:#7dd3fc">💨 التحمّل</span><span id="stamTxt">100%</span></div>
-        <div class="bar"><div id="stamFill"></div></div>
-      </div>
-
-      <div class="panel obj-box">
-        <div class="chap-tag" id="chapTitle">الفصل 1: المدخل المهجور</div>
-        <div class="obj-text" id="objText">استكشف الممر واعثر على سجل الصيانة الأول</div>
-      </div>
-
-      <div class="panel inv-box">
-        <div class="inv-item" id="invKeys">🔑 المفاتيح: 0/3</div>
-        <div class="inv-item" id="invTapes">📼 التسجيلات: 0/3</div>
-      </div>
+    <div class="fighter-hud">
+      <div class="f-name"><span id="pHudName">الناسك المكسور</span><span id="pHpTxt">100</span></div>
+      <div class="bar"><div id="pHpBar" class="hp-bar"></div></div>
+      <div class="bar"><div id="pEnBar" class="en-bar"></div></div>
+      <div class="bar"><div id="pRageBar" class="rage-bar"></div></div>
     </div>
 
-    <div id="reticle"></div>
-    <div id="promptBox" class="hidden">اضغط (تفاعل) للفحص</div>
-  </div>
+    <div class="center-hud">
+      <div class="stage-txt" id="stageLabel">المستوى 1</div>
+      <div class="sub-txt" id="enemyRoleLabel">المواجهة 1v1</div>
+    </div>
 
-  <div id="touchUI" class="hidden">
-    <div id="movePad"><div id="moveKnob"></div></div>
-    <div class="act-btns">
-      <button id="btnFlash" class="h-btn light">🔦 كشاف</button>
-      <button id="btnCrouch" class="h-btn">👁 تسلل</button>
-      <button id="btnSprint" class="h-btn run">⚡ ركض</button>
-      <button id="btnInteract" class="h-btn act">✋ تفاعل</button>
+    <div class="fighter-hud">
+      <div class="f-name"><span id="eHpTxt">100</span><span id="eHudName">الخصم</span></div>
+      <div class="bar"><div id="eHpBar" class="hp-bar"></div></div>
+      <div class="bar"><div id="eEnBar" class="en-bar"></div></div>
+      <div class="bar"><div id="eRageBar" class="rage-bar"></div></div>
     </div>
   </div>
 
-  <div id="storyModal" class="hidden">
-    <div class="note-card">
-      <div class="note-head" id="noteHead">سجل صوتي / وثيقة</div>
-      <div class="note-title" id="noteTitle">ملاحظة</div>
-      <div class="note-body" id="noteBody"></div>
-      <div class="btn-row" id="noteActions">
-        <button id="btnCloseNote" class="main-btn">متابعة</button>
-      </div>
+  <div id="controls" class="hidden">
+    <div class="move-group">
+      <button id="btnLeft" class="c-btn">←</button>
+      <button id="btnRight" class="c-btn">→</button>
+    </div>
+    <div class="act-group">
+      <button id="btnGlitchStep" class="c-btn glitch">⚡ هزة مراوغة</button>
+      <button id="btnJab" class="c-btn punch">👊 لكمة</button>
+      <button id="btnCross" class="c-btn heavy">💥 قاضية</button>
+      <button id="btnSpecial" class="c-btn spec">👁 طاقة الغضب</button>
     </div>
   </div>
 
-  <section id="screenStart" class="screen">
-    <div class="box">
-      <div class="sub-tag">رعب نفسي وبقاء • منظور أول 3D</div>
-      <h1>الطابق المفقود</h1>
-      <p class="desc">
-        أنت <strong>طارق</strong>، مهندس صيانة ليلية أُرسل إلى الطابق السفلي من <strong>مجمع السديم</strong> بعد انقطاع الاتصالات.
-        في الظلام يتربص <strong>«الصدى»</strong> — كيان مشوّه يتتبع خطواتك السريعة وضوء الكشاف المباشر.
-        اجمع التسجيلات والمفاتيح الثلاثة لكشف الحقيقة والوصول إلى غرفة النواة قبل فوات الأوان.
+  <section id="selectScreen" class="overlay">
+    <div class="card-box">
+      <div style="font-size:10.5px;color:#fca5a5;font-weight:800">ملاكمة 1v1 • طابع رعب وهزة GLITCH/TWITCH • مستويات</div>
+      <h1>صدى الحلبة المظلمة</h1>
+      <p style="font-size:12px;color:#cbd5e1;line-height:1.55">
+        اختر مقاتلك ذي الطابع المظلم، استخدم <strong>هزة المراوغة</strong> لتفادي الضربات بقفزات وتوقفات متقطعة، واضرب بدقة لملء عداد الغضب وتجاوز المستويات.
       </p>
-      <p class="desc" style="font-size:11px;color:#94a3b8">
-        التحكم: اسحب يساراً للحركة ويميناً للالتفات (أو WASD + الماوس) • أطفئ الكشاف وتسلل عند اقتراب الصدى.
-      </p>
-      <button id="btnPlay" class="main-btn">▶ ادخل الطابق السفلي</button>
+      <div id="rosterGrid" class="roster"></div>
+      <button id="btnStartMatch" class="go-btn">▶ ابدأ المستوى 1</button>
     </div>
   </section>
 
-  <section id="screenEnd" class="screen hidden">
-    <div class="box">
-      <div class="sub-tag" id="endTag">نهاية القصة</div>
-      <h1 id="endTitle">ابتلعك الصدى</h1>
-      <p class="desc" id="endDesc"></p>
-      <button id="btnRestart" class="main-btn">↻ إعادة المحاولة</button>
+  <section id="resultScreen" class="overlay hidden">
+    <div class="card-box">
+      <h1 id="resTitle">انتصار</h1>
+      <p id="resDesc" style="font-size:12.5px;color:#cbd5e1;line-height:1.6"></p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+        <button id="btnNextStage" class="go-btn">المستوى التالي →</button>
+        <button id="btnRetryStage" class="ghost-btn">إعادة المستوى</button>
+        <button id="btnBackRoster" class="ghost-btn">تغيير المقاتل</button>
+      </div>
     </div>
   </section>
 </div>
@@ -143,144 +113,39 @@ button.sec-btn{padding:10px 18px;border-radius:12px;border:1px solid rgba(255,25
 'use strict';
 
 const $ = id => document.getElementById(id);
-const canvas = $('view');
+const canvas = $('arena');
 const ctx = canvas.getContext('2d');
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
-// --- توليد خامات بيئية واقعية عالية التفصيل (بدون أي أشكال صماء) ---
-const TEX_SIZE = 128;
-function makeTexture(drawFn) {
-  const c = document.createElement('canvas');
-  c.width = TEX_SIZE;
-  c.height = TEX_SIZE;
-  const g = c.getContext('2d');
-  drawFn(g, TEX_SIZE);
-  return { canvas: c, data: g.getImageData(0, 0, TEX_SIZE, TEX_SIZE).data };
-}
-
-const TEXTURES = {
-  // 1: جدار خرساني متشقق مع أنابيب صدئة وإشارات تحذير
-  1: makeTexture((g, s) => {
-    g.fillStyle = '#252a34';
-    g.fillRect(0, 0, s, s);
-    for (let i = 0; i < 900; i++) {
-      const v = 28 + ((i * 37) % 26);
-      g.fillStyle = `rgb(${v},${v + 3},${v + 8})`;
-      g.fillRect((i * 53) % s, (i * 97) % s, 2, 2);
-    }
-    // شريط تحذير سفلي
-    g.fillStyle = '#3f2e18';
-    g.fillRect(0, s - 26, s, 12);
-    g.fillStyle = '#eab308';
-    for (let x = -16; x < s; x += 16) {
-      g.beginPath();
-      g.moveTo(x, s - 26); g.lineTo(x + 8, s - 26);
-      g.lineTo(x + 2, s - 14); g.lineTo(x - 6, s - 14);
-      g.closePath(); g.fill();
-    }
-    // أنبوب معدني وصدأ
-    g.fillStyle = '#475569';
-    g.fillRect(0, 18, s, 7);
-    g.fillStyle = '#7c2d12';
-    g.fillRect(24, 18, 18, 7);
-    // تشققات
-    g.strokeStyle = '#0f131a';
-    g.lineWidth = 1.6;
-    g.beginPath();
-    g.moveTo(34, 40); g.lineTo(42, 62); g.lineTo(36, 84); g.lineTo(48, 98);
-    g.moveTo(92, 28); g.lineTo(84, 54); g.lineTo(95, 76);
-    g.stroke();
-  }),
-  // 2: جدار مختبر ببلاط طبي متسخ وبقع داكنة
-  2: makeTexture((g, s) => {
-    g.fillStyle = '#1e293b';
-    g.fillRect(0, 0, s, s);
-    const tile = 32;
-    for (let y = 0; y < s; y += tile) {
-      for (let x = 0; x < s; x += tile) {
-        const shade = 34 + (((x + y) / tile) % 2) * 7;
-        g.fillStyle = `rgb(${shade},${shade + 10},${shade + 14})`;
-        g.fillRect(x + 1, y + 1, tile - 2, tile - 2);
-      }
-    }
-    // آثار يد وبقع صدأ داكنة
-    g.fillStyle = 'rgba(127,29,29,0.55)';
-    g.beginPath(); g.arc(68, 72, 14, 0, Math.PI * 2); g.fill();
-    g.fillRect(62, 74, 4, 24); g.fillRect(71, 76, 3, 20);
-  }),
-  // 3: باب معدني ثقيل مع نافذة شبكية
-  3: makeTexture((g, s) => {
-    g.fillStyle = '#1f242d';
-    g.fillRect(0, 0, s, s);
-    g.strokeStyle = '#64748b';
-    g.lineWidth = 4;
-    g.strokeRect(8, 6, s - 16, s - 6);
-    // نافذة شبكية
-    g.fillStyle = '#090d16';
-    g.fillRect(34, 20, 60, 42);
-    g.strokeStyle = '#94a3b8';
-    g.lineWidth = 1.5;
-    for (let x = 34; x <= 94; x += 12) { g.beginPath(); g.moveTo(x, 20); g.lineTo(x, 62); g.stroke(); }
-    for (let y = 20; y <= 62; y += 10) { g.beginPath(); g.moveTo(34, y); g.lineTo(94, y); g.stroke(); }
-    // مقبض وقفل إلكتروني
-    g.fillStyle = '#ef4444';
-    g.fillRect(96, 72, 12, 18);
-    g.fillStyle = '#cbd5e1';
-    g.fillRect(20, 76, 26, 6);
-  }),
-  // 4: بوابة غرفة النواة النهائية
-  4: makeTexture((g, s) => {
-    g.fillStyle = '#181018';
-    g.fillRect(0, 0, s, s);
-    g.strokeStyle = '#ef4444';
-    g.lineWidth = 4;
-    g.strokeRect(6, 6, s - 12, s - 12);
-    g.fillStyle = '#7f1d1d';
-    g.beginPath(); g.arc(64, 54, 24, 0, Math.PI * 2); g.fill();
-    g.strokeStyle = '#fca5a5';
-    g.lineWidth = 2.5;
-    g.stroke();
-    g.fillStyle = '#fef08a';
-    g.fillRect(58, 40, 12, 28);
-  })
-};
-
-// خريطة الطابق السفلي (16x16)
-const MAP_W = 16, MAP_H = 16;
-const WORLD_MAP = [
-  [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
-  [1,0,0,0,1,0,0,0,0,0,1,0,0,0,0,1],
-  [1,0,0,0,1,0,2,2,0,0,3,0,2,0,0,1],
-  [1,0,0,0,0,0,2,0,0,0,1,0,2,0,0,1],
-  [1,1,3,1,1,0,0,0,1,1,1,0,0,0,0,1],
-  [1,0,0,0,0,0,0,0,0,0,0,0,1,1,0,1],
-  [1,0,2,2,0,1,1,3,1,1,0,0,0,0,0,1],
-  [1,0,2,0,0,0,0,0,0,1,0,2,2,0,0,1],
-  [1,0,0,0,1,0,0,0,0,1,0,2,0,0,0,1],
-  [1,1,0,1,1,0,2,0,0,0,0,0,0,1,3,1],
-  [1,0,0,0,0,0,2,0,1,1,1,0,0,1,0,1],
-  [1,0,1,1,0,0,0,0,1,4,1,0,0,0,0,1],
-  [1,0,1,0,0,2,2,0,0,0,0,0,2,2,0,1],
-  [1,0,0,0,0,2,0,0,0,0,0,0,2,0,0,1],
-  [1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,1],
-  [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
+const FIGHTERS = [
+  {
+    id: 'monk', name: 'الناسك المكسور', role: 'توازن وهزة ارتداد',
+    maxHp: 120, spd: 250, dmg: 16, glitchPower: 1.0,
+    skin: '#cbd5e1', shade: '#334155', glove: '#991b1b', eye: '#f8fafc', band: '#e2e8f0',
+    desc: 'ضمادات قديمة وتوازن عالٍ في الهجوم وهزة المراوغة'
+  },
+  {
+    id: 'wraith', name: 'الشبح الصامت', role: 'سرعة وغليتش خاطف',
+    maxHp: 100, spd: 325, dmg: 14, glitchPower: 1.45,
+    skin: '#94a3b8', shade: '#1e293b', glove: '#0f172a', eye: '#38bdf8', band: '#38bdf8',
+    desc: 'حركة سريعة جداً وتوقفات غليتش مربكة للخصم'
+  },
+  {
+    id: 'goliath', name: 'العملاق الحديدي', role: 'لكمات ثقيلة وكاسرة',
+    maxHp: 155, spd: 205, dmg: 23, glitchPower: 0.8,
+    skin: '#a1a1aa', shade: '#27272a', glove: '#7c2d12', eye: '#fb923c', band: '#fb923c',
+    desc: 'ضربات ثقيلة ومدمرة وصمود عالٍ أمام الضغط'
+  },
+  {
+    id: 'echo', name: 'الصدى المعذّب', role: 'كابوس مزدوج الإيقاع',
+    maxHp: 135, spd: 285, dmg: 19, glitchPower: 1.35,
+    skin: '#e2e8f0', shade: '#18181b', glove: '#7f1d1d', eye: '#ef4444', band: '#ef4444',
+    desc: 'يجمع بين الارتعاش العصبي والهجمات المتلاحقة'
+  }
 ];
 
-// العناصر التفاعلية في القصة
-const ITEMS = [
-  { id: 'note1', kind: 'note', x: 2.5, y: 2.5, taken: false, label: 'سجل الصيانة #01', title: 'الفصل 1: رسالة المهندس المفقود', body: '«إذا كنت تقرأ هذا، فلا ترفع إضاءة الكشاف في وجهه طويلاً. مشروع "الصدى" لم يكن جهاز إرسال... لقد نسخ أصواتنا ومخاوفنا. جمعتُ المفاتيح الثلاثة لغرفة النواة ووزعتها في الممرات قبل أن يحاصرني.»' },
-  { id: 'key1', kind: 'key', x: 13.5, y: 2.5, taken: false, label: 'مفتاح الأمان الأزرق', title: 'تم العثور على المفتاح الأول (1/3)', body: 'مفتاح مشفّر عليه شعار مختبر الصوتيات. بقيت بوابتان تمنعان الوصول إلى غرفة النواة في الجنوب.' },
-  { id: 'tape1', kind: 'tape', x: 6.5, y: 7.5, taken: false, label: 'تسجيل صوتي #02', title: 'الفصل 2: قواعد الصدى', body: '«اكتشفت قاعدته: عندما تركض يصبح أسرع في تتبع خطواتك، وعندما تطفئ الكشاف وتنحني يضيع أثره في الظلام. استخدم الصمت لصالحك.»' },
-  { id: 'bat1', kind: 'battery', x: 11.5, y: 5.5, taken: false, label: 'بطارية ليثيوم صناعية' },
-  { id: 'key2', kind: 'key', x: 2.5, y: 12.5, taken: false, label: 'مفتاح الأمان القرمزي', title: 'تم العثور على المفتاح الثاني (2/3)', body: 'رائحة الأوزون تزداد كلما اقتربت من منتصف الطابق. الصدى بدأ يقلّد صوت أنفاسك.' },
-  { id: 'tape2', kind: 'tape', x: 14.5, y: 10.5, taken: false, label: 'تسجيل صوتي #03', title: 'الفصل 3: الحقيقة خلف الجدران', body: '«الصدى ليس وحشاً أتى من الخارج... إنه الوعي المتشظي لكل من حوصر هنا. النواة تغذّيه بالطاقة، وإغلاقها سيحبسه للأبد.»' },
-  { id: 'bat2', kind: 'battery', x: 4.5, y: 13.5, taken: false, label: 'بطارية ليثيوم صناعية' },
-  { id: 'key3', kind: 'key', x: 13.5, y: 13.5, taken: false, label: 'مفتاح النواة الرئيسي', title: 'الفصل 4: اكتملت المفاتيح (3/3)', body: 'معك الآن المفاتيح الثلاثة! توجّه إلى بوابة النواة الحمراء في منتصف الطابق (الإحداثي 9,11) لحسم المصير.' }
-];
-
-// --- نظام الصوت التوليدي للرعب ---
-const AudioSys = {
-  ctx: null, droneTimer: null,
+const Sfx = {
+  ctx: null,
   init() {
     if (!this.ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
@@ -288,663 +153,583 @@ const AudioSys = {
     }
     if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
   },
-  tone(freq, dur, type = 'sine', vol = 0.08, endFreq = null) {
+  play(f, d, type = 'triangle', vol = 0.1, endF = null) {
     if (!this.ctx || this.ctx.state !== 'running') return;
     try {
       const t = this.ctx.currentTime;
       const o = this.ctx.createOscillator();
       const g = this.ctx.createGain();
       o.type = type;
-      o.frequency.setValueAtTime(freq, t);
-      if (endFreq) o.frequency.exponentialRampToValueAtTime(Math.max(25, endFreq), t + dur);
+      o.frequency.setValueAtTime(f, t);
+      if (endF) o.frequency.exponentialRampToValueAtTime(Math.max(25, endF), t + d);
       g.gain.setValueAtTime(0.0001, t);
-      g.gain.linearRampToValueAtTime(vol, t + 0.015);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      g.gain.linearRampToValueAtTime(vol, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + d);
       o.connect(g); g.connect(this.ctx.destination);
-      o.start(t); o.stop(t + dur + 0.02);
+      o.start(t); o.stop(t + d + 0.02);
     } catch (_) {}
   },
-  step(sprint) { this.tone(sprint ? 95 : 72, 0.07, 'triangle', sprint ? 0.08 : 0.045, 42); },
-  click() { this.tone(920, 0.05, 'square', 0.06, 480); },
-  pickup() { this.tone(520, 0.12, 'triangle', 0.09, 880); },
-  heartbeat(intensity) {
-    this.tone(58, 0.14, 'sine', 0.08 + intensity * 0.14, 34);
-    setTimeout(() => this.tone(52, 0.16, 'sine', 0.06 + intensity * 0.12, 30), 140);
-  },
-  whisper() { this.tone(240, 0.45, 'sawtooth', 0.04, 110); },
-  startAmbience() {
-    this.stopAmbience();
-    this.droneTimer = setInterval(() => {
-      if (!Game.active || Game.paused) return;
-      this.tone(46, 2.2, 'sine', 0.05, 41);
-      if (Math.random() < 0.35) this.whisper();
-    }, 2400);
-  },
-  stopAmbience() { if (this.droneTimer) { clearInterval(this.droneTimer); this.droneTimer = null; } }
+  jab() { this.play(260, 0.07, 'triangle', 0.11, 110); },
+  heavy() { this.play(150, 0.16, 'sawtooth', 0.16, 48); },
+  glitch() { this.play(780, 0.08, 'square', 0.09, 240); },
+  hit() { this.play(120, 0.13, 'square', 0.17, 42); }
 };
 
-const Game = {
-  active: false, paused: false, w: 360, h: 640,
-  px: 2.2, py: 1.8, dir: 0.4,
-  hp: 100, battery: 100, stamina: 100,
-  flashlightOn: true, crouching: false, sprinting: false,
-  keys: 0, tapes: 0, bobPhase: 0, stepAccum: 0, heartAccum: 0,
-  // كيان الصدى بتفاصيله
-  monster: { x: 10.5, y: 10.5, state: 'stalk', alertTimer: 0, anim: 0, roarCd: 0 },
-  input: { moveX: 0, moveY: 0, kFwd: 0, kBack: 0, kLeft: 0, kRight: 0, turn: 0 },
-  nearbyItem: null, nearCoreDoor: false
+const Match = {
+  active: false, finished: false,
+  w: 360, h: 640, groundY: 460,
+  stage: 1, selectedId: 'monk',
+  time: 0, hitstop: 0, shake: 0,
+  player: null, enemy: null,
+  particles: [],
+  input: { left: false, right: false }
 };
 
 function resize() {
   const r = canvas.parentElement.getBoundingClientRect();
-  Game.w = Math.max(1, Math.floor(r.width));
-  Game.h = Math.max(1, Math.floor(r.height));
-  canvas.width = Game.w;
-  canvas.height = Game.h;
+  Match.w = Math.max(1, Math.floor(r.width));
+  Match.h = Math.max(1, Math.floor(r.height));
+  Match.groundY = Math.floor(Match.h * 0.72);
+  canvas.width = Match.w;
+  canvas.height = Match.h;
 }
 window.addEventListener('resize', resize);
 resize();
 
-function isWall(x, y) {
-  const mx = Math.floor(x), my = Math.floor(y);
-  if (mx < 0 || my < 0 || mx >= MAP_W || my >= MAP_H) return true;
-  return WORLD_MAP[my][mx] > 0;
-}
+// --- رسم المقاتل بنظام مفاصل مترابطة + هزة Glitch/Twitch ---
+function drawFighter(c2d, f, isEnemy) {
+  const jitterX = (f.twitchTimer > 0 || f.rage >= 100) ? Math.sin(Match.time * 58 + (isEnemy ? 7 : 0)) * (f.twitchTimer > 0 ? 4.5 : 2) : 0;
+  const headSnap = f.headTwitch > 0 ? Math.sin(Match.time * 48) * 0.28 : 0;
+  const stepCycle = Math.sin(f.walkPhase) * (f.moving ? 14 : 2);
+  const punchExt = f.atkTimer > 0 ? Math.sin((1 - f.atkTimer / f.atkDur) * Math.PI) * (f.atkKind === 'heavy' ? 44 : 30) : 0;
+  const crouchY = f.glitchHold > 0 ? 8 : 0;
 
-function openStoryNote(head, title, body, choices = null) {
-  Game.paused = true;
-  $('noteHead').textContent = head;
-  $('noteTitle').textContent = title;
-  $('noteBody').textContent = body;
-  const act = $('noteActions');
-  act.innerHTML = '';
-  if (choices) {
-    for (const ch of choices) {
-      const b = document.createElement('button');
-      b.className = ch.primary ? 'main-btn' : 'sec-btn';
-      b.textContent = ch.label;
-      b.onclick = () => { $('storyModal').classList.add('hidden'); ch.fn(); };
-      act.appendChild(b);
-    }
-  } else {
-    const b = document.createElement('button');
-    b.className = 'main-btn';
-    b.textContent = 'متابعة الاستكشاف';
-    b.onclick = () => { $('storyModal').classList.add('hidden'); Game.paused = false; };
-    act.appendChild(b);
+  c2d.save();
+  c2d.translate(f.x + jitterX, Match.groundY + crouchY);
+  if (f.flash > 0) { c2d.shadowColor = '#ef4444'; c2d.shadowBlur = 16; }
+  c2d.scale(f.facing, 1);
+
+  // ظل أرضي متشقق
+  c2d.fillStyle = 'rgba(0,0,0,0.65)';
+  c2d.beginPath();
+  c2d.ellipse(0, 4, 34, 8, 0, 0, Math.PI * 2);
+  c2d.fill();
+
+  // الساق الخلفية والساق الأمامية
+  c2d.lineCap = 'round';
+  c2d.lineJoin = 'round';
+  c2d.strokeStyle = f.shade;
+  c2d.lineWidth = 11;
+  c2d.beginPath();
+  c2d.moveTo(-6, -42);
+  c2d.lineTo(-12 - stepCycle * 0.6, -20);
+  c2d.lineTo(-16 - stepCycle, 0);
+  c2d.stroke();
+
+  c2d.strokeStyle = f.skin;
+  c2d.lineWidth = 12;
+  c2d.beginPath();
+  c2d.moveTo(6, -42);
+  c2d.lineTo(14 + stepCycle * 0.6, -20);
+  c2d.lineTo(18 + stepCycle, 0);
+  c2d.stroke();
+
+  // حزام/لفافة خصر مرعبة
+  c2d.fillStyle = '#090b10';
+  c2d.fillRect(-16, -48, 32, 9);
+  c2d.fillStyle = f.band;
+  c2d.fillRect(-16, -45, 32, 3);
+
+  // الجذع والكتفان (مائل للأمام قليلًا بوضعية ملاكمة)
+  c2d.save();
+  c2d.translate(0, -46);
+  c2d.rotate(0.14 + (f.atkTimer > 0 ? 0.14 : 0));
+
+  const torsoGrad = c2d.createLinearGradient(-18, -42, 18, 0);
+  torsoGrad.addColorStop(0, f.skin);
+  torsoGrad.addColorStop(1, f.shade);
+  c2d.fillStyle = torsoGrad;
+  c2d.strokeStyle = '#090b10';
+  c2d.lineWidth = 2.5;
+  c2d.beginPath();
+  c2d.moveTo(-18, -40);
+  c2d.lineTo(20, -40);
+  c2d.lineTo(13, 2);
+  c2d.lineTo(-14, 2);
+  c2d.closePath();
+  c2d.fill();
+  c2d.stroke();
+
+  // خطوط تشريحية/ندوب على الجذع
+  c2d.strokeStyle = 'rgba(9,11,16,0.55)';
+  c2d.lineWidth = 1.8;
+  c2d.beginPath();
+  c2d.moveTo(-4, -30); c2d.lineTo(8, -18);
+  c2d.moveTo(6, -28); c2d.lineTo(-5, -14);
+  c2d.stroke();
+
+  // الذراع الخلفية وقفاز الحماية قرب الوجه
+  c2d.strokeStyle = f.shade;
+  c2d.lineWidth = 9;
+  c2d.beginPath();
+  c2d.moveTo(-10, -34);
+  c2d.lineTo(4, -46);
+  c2d.lineTo(14, -54);
+  c2d.stroke();
+  c2d.fillStyle = f.glove;
+  c2d.beginPath();
+  c2d.ellipse(16, -55, 10, 8, -0.3, 0, Math.PI * 2);
+  c2d.fill();
+
+  // الرأس مع هزة الـ Twitch الحادة والعين المتوهجة
+  c2d.save();
+  c2d.translate(4, -44);
+  c2d.rotate(0.08 + headSnap);
+  c2d.fillStyle = f.skin;
+  c2d.strokeStyle = '#090b10';
+  c2d.lineWidth = 2.2;
+  c2d.beginPath();
+  c2d.moveTo(-11, -22);
+  c2d.lineTo(12, -21);
+  c2d.lineTo(14, -4);
+  c2d.lineTo(6, 4);
+  c2d.lineTo(-9, 2);
+  c2d.closePath();
+  c2d.fill();
+  c2d.stroke();
+
+  // عصابة أو جرح على الجبهة
+  c2d.fillStyle = f.band;
+  c2d.fillRect(-11, -17, 24, 4);
+
+  // عين بارزة ذات طابع مرعب
+  c2d.fillStyle = f.eye;
+  c2d.shadowColor = f.eye;
+  c2d.shadowBlur = 10;
+  c2d.beginPath();
+  c2d.ellipse(8, -10, 4.2, 2.4, 0, 0, Math.PI * 2);
+  c2d.fill();
+  c2d.shadowBlur = 0;
+  c2d.restore();
+
+  // الذراع الأمامية وقفاز الهجوم الممتد
+  const fistX = 18 + punchExt;
+  const fistY = -36 - (f.atkKind === 'heavy' ? 6 : 0);
+  c2d.strokeStyle = f.skin;
+  c2d.lineWidth = 10;
+  c2d.beginPath();
+  c2d.moveTo(10, -34);
+  c2d.lineTo(14 + punchExt * 0.45, -24);
+  c2d.lineTo(fistX, fistY);
+  c2d.stroke();
+
+  // لفافة معصم + قفاز الملاكمة
+  c2d.fillStyle = f.band;
+  c2d.fillRect(fistX - 7, fistY - 5, 6, 10);
+  c2d.fillStyle = f.glove;
+  c2d.strokeStyle = '#f8fafc';
+  c2d.lineWidth = 1.6;
+  c2d.beginPath();
+  c2d.ellipse(fistX + 5, fistY, f.atkKind === 'heavy' ? 14 : 11, f.atkKind === 'heavy' ? 11 : 9, 0, 0, Math.PI * 2);
+  c2d.fill();
+  c2d.stroke();
+
+  // أثر الضربة السريع أثناء اللكمة
+  if (f.atkTimer > 0 && punchExt > 14) {
+    c2d.strokeStyle = f.atkKind === 'heavy' ? '#fb923c' : '#f8fafc';
+    c2d.lineWidth = 3;
+    c2d.beginPath();
+    c2d.arc(fistX + 12, fistY, 18, -0.8, 0.8);
+    c2d.stroke();
   }
-  $('storyModal').classList.remove('hidden');
+
+  c2d.restore();
+  c2d.restore();
 }
 
-function triggerEnding(type) {
-  Game.active = false;
-  AudioSys.stopAmbience();
+function makeFighter(template, isEnemy, stage) {
+  const scale = isEnemy ? (1 + (stage - 1) * 0.14) : 1;
+  return {
+    id: template.id,
+    name: isEnemy ? `${template.name} [ظل #${stage}]` : template.name,
+    maxHp: Math.round(template.maxHp * scale),
+    hp: Math.round(template.maxHp * scale),
+    energy: 100,
+    rage: 0,
+    spd: template.spd,
+    dmg: Math.round(template.dmg * (isEnemy ? (1 + (stage - 1) * 0.1) : 1)),
+    glitchPower: template.glitchPower,
+    skin: template.skin,
+    shade: template.shade,
+    glove: template.glove,
+    eye: template.eye,
+    band: template.band,
+    x: isEnemy ? Match.w * 0.72 : Match.w * 0.28,
+    vx: 0,
+    facing: isEnemy ? -1 : 1,
+    moving: false,
+    walkPhase: 0,
+    atkTimer: 0,
+    atkDur: 0.26,
+    atkKind: 'jab',
+    hitDealt: false,
+    cd: 0,
+    glitchCd: 0,
+    twitchTimer: 0,
+    headTwitch: 0,
+    glitchHold: 0,
+    flash: 0,
+    aiTimer: 0.45
+  };
+}
+
+function spawnHitSparks(x, y, color, count = 10) {
+  for (let i = 0; i < count; i++) {
+    const ang = Math.random() * Math.PI * 2;
+    const spd = 80 + Math.random() * 240;
+    Match.particles.push({
+      x, y,
+      vx: Math.cos(ang) * spd,
+      vy: Math.sin(ang) * spd - 60,
+      life: 0.25 + Math.random() * 0.2,
+      color
+    });
+  }
+}
+
+function doAttack(actor, target, kind = 'jab') {
+  if (!actor || !target || actor.cd > 0 || actor.glitchHold > 0) return;
+  const cost = kind === 'heavy' ? 26 : 12;
+  if (actor.energy < cost) return;
+  actor.energy -= cost;
+  actor.atkKind = kind;
+  actor.atkDur = kind === 'heavy' ? 0.36 : 0.22;
+  actor.atkTimer = actor.atkDur;
+  actor.cd = kind === 'heavy' ? 0.52 : 0.28;
+  actor.hitDealt = false;
+  if (kind === 'heavy') Sfx.heavy(); else Sfx.jab();
+}
+
+function doGlitchStep(actor) {
+  if (!actor || actor.glitchCd > 0 || actor.energy < 22) return;
+  actor.energy -= 22;
+  actor.glitchCd = 0.85;
+  actor.twitchTimer = 0.26;
+  actor.headTwitch = 0.32;
+  actor.glitchHold = 0.08;
+  const jumpDist = 85 * actor.glitchPower;
+  actor.x = clamp(actor.x + actor.facing * jumpDist, 48, Match.w - 48);
+  Match.shake = Math.max(Match.shake, 6);
+  Sfx.glitch();
+  spawnHitSparks(actor.x, Match.groundY - 40, '#38bdf8', 8);
+}
+
+function doRageBurst(actor, target) {
+  if (!actor || !target || actor.rage < 100) return;
+  actor.rage = 0;
+  actor.twitchTimer = 0.45;
+  actor.headTwitch = 0.45;
+  Match.hitstop = 0.07;
+  Match.shake = 14;
+  Sfx.heavy();
+  const dist = Math.abs(target.x - actor.x);
+  if (dist < 175) {
+    const burstDmg = Math.round(actor.dmg * 2.1);
+    target.hp = Math.max(0, target.hp - burstDmg);
+    target.flash = 0.2;
+    target.headTwitch = 0.35;
+    target.x = clamp(target.x + actor.facing * 55, 48, Match.w - 48);
+    spawnHitSparks(target.x, Match.groundY - 52, '#ef4444', 18);
+  }
+}
+
+function applyStrikeIfInRange(attacker, defender) {
+  if (attacker.hitDealt || attacker.atkTimer <= 0) return;
+  const progress = 1 - attacker.atkTimer / attacker.atkDur;
+  if (progress < 0.35 || progress > 0.72) return;
+  attacker.hitDealt = true;
+
+  const reach = attacker.atkKind === 'heavy' ? 96 : 78;
+  const dx = (defender.x - attacker.x) * attacker.facing;
+  if (dx > -15 && dx <= reach) {
+    const mult = attacker.atkKind === 'heavy' ? 1.55 : 1.0;
+    const dmg = Math.round(attacker.dmg * mult);
+    defender.hp = Math.max(0, defender.hp - dmg);
+    defender.flash = 0.14;
+    defender.headTwitch = 0.22;
+    defender.x = clamp(defender.x + attacker.facing * (attacker.atkKind === 'heavy' ? 28 : 14), 48, Match.w - 48);
+    attacker.rage = clamp(attacker.rage + (attacker.atkKind === 'heavy' ? 28 : 16), 0, 100);
+    defender.rage = clamp(defender.rage + 12, 0, 100);
+    Match.hitstop = attacker.atkKind === 'heavy' ? 0.045 : 0.02;
+    Match.shake = attacker.atkKind === 'heavy' ? 9 : 4.5;
+    Sfx.hit();
+    spawnHitSparks(defender.x, Match.groundY - 48, attacker.atkKind === 'heavy' ? '#fb923c' : '#f8fafc', attacker.atkKind === 'heavy' ? 14 : 7);
+  }
+}
+
+function stepEntity(f, opponent, dt) {
+  f.energy = clamp(f.energy + 22 * dt, 0, 100);
+  f.cd = Math.max(0, f.cd - dt);
+  f.glitchCd = Math.max(0, f.glitchCd - dt);
+  f.twitchTimer = Math.max(0, f.twitchTimer - dt);
+  f.headTwitch = Math.max(0, f.headTwitch - dt);
+  f.flash = Math.max(0, f.flash - dt);
+
+  if (f.glitchHold > 0) {
+    f.glitchHold = Math.max(0, f.glitchHold - dt);
+    return;
+  }
+
+  if (f.atkTimer > 0) {
+    f.atkTimer = Math.max(0, f.atkTimer - dt);
+    applyStrikeIfInRange(f, opponent);
+  }
+
+  f.facing = opponent.x >= f.x ? 1 : -1;
+  f.x = clamp(f.x + f.vx * dt, 48, Match.w - 48);
+  f.moving = Math.abs(f.vx) > 15;
+  if (f.moving) f.walkPhase += dt * 13;
+}
+
+function stepAI(enemy, player, dt) {
+  enemy.aiTimer -= dt;
+  const dist = Math.abs(player.x - enemy.x);
+  const dir = player.x >= enemy.x ? 1 : -1;
+
+  if (dist > 68) {
+    enemy.vx = dir * enemy.spd * 0.82;
+  } else {
+    enemy.vx = 0;
+  }
+
+  if (enemy.aiTimer <= 0) {
+    enemy.aiTimer = Math.max(0.28, 0.68 - Match.stage * 0.03);
+    if (enemy.rage >= 100 && dist < 160) {
+      doRageBurst(enemy, player);
+    } else if (dist < 88) {
+      doAttack(enemy, player, Math.random() < 0.35 ? 'heavy' : 'jab');
+    } else if (dist > 170 && Math.random() < 0.38) {
+      doGlitchStep(enemy);
+    }
+  }
+}
+
+function syncHud() {
+  const p = Match.player, e = Match.enemy;
+  if (!p || !e) return;
+  $('pHpTxt').textContent = p.hp;
+  $('eHpTxt').textContent = e.hp;
+  $('pHpBar').style.width = `${(p.hp / p.maxHp) * 100}%`;
+  $('eHpBar').style.width = `${(e.hp / e.maxHp) * 100}%`;
+  $('pEnBar').style.width = `${p.energy}%`;
+  $('eEnBar').style.width = `${e.energy}%`;
+  $('pRageBar').style.width = `${p.rage}%`;
+  $('eRageBar').style.width = `${e.rage}%`;
+}
+
+function finishMatch(won) {
+  Match.active = false;
+  Match.finished = true;
   $('hud').classList.add('hidden');
-  $('touchUI').classList.add('hidden');
-  $('lookZone').classList.add('hidden');
-  if (type === 'seal') {
-    $('endTag').textContent = 'النهاية الأولى • التضحية والإغلاق';
-    $('endTitle').textContent = 'سُجن الصدى في الأعماق';
-    $('endDesc').textContent = 'أدخلت المفاتيح الثلاثة وأغلقت نواة السديم نهائياً. انقطعت الطاقة عن الطابق السفلي وتلاشى الصدى في الصمت، بينما بقيت تنتظر فريق الإنقاذ في العتمة الهادئة بعد أن أنقذت من في الأعلى.';
-  } else if (type === 'escape') {
-    $('endTag').textContent = 'النهاية الثانية • الهروب المشوّه';
-    $('endTitle').textContent = 'نجوت... لكن الصوت تبعك';
-    $('endDesc').textContent = 'فتحت مصعد الطوارئ وصعدت إلى السطح حياً، لكن مع أول خطوة لك في الخارج سمعت وقع خطواتٍ ثانية خلفك تكرر أنفاسك بنفس الإيقاع.';
-  } else {
-    $('endTag').textContent = 'نهاية مظلمة';
-    $('endTitle').textContent = 'أصبحت صدىً جديداً';
-    $('endDesc').textContent = 'أمسك بك الصدى في ظلام الممرات. الآن ستبقى خطواتك تتردد في الطابق المفقود بانتظار مهندس الصيانة القادم.';
-  }
-  $('screenEnd').classList.remove('hidden');
+  $('controls').classList.add('hidden');
+  $('resTitle').textContent = won ? `سقط خصم المستوى ${Match.stage}` : 'سقطت في الظلام';
+  $('resDesc').textContent = won
+    ? `تجاوزت المستوى ${Match.stage} بثبات. استعد لخصم أسرع وهزة غليتش أشد في المستوى التالي.`
+    : `تغلب عليك ${Match.enemy.name}. جرّب استخدام هزة المراوغة لكسر إيقاع اللكمات الثقيلة.`;
+  $('btnNextStage').classList.toggle('hidden', !won);
+  $('resultScreen').classList.remove('hidden');
 }
 
-function interact() {
-  if (!Game.active || Game.paused) return;
-  if (Game.nearCoreDoor) {
-    if (Game.keys < 3) {
-      AudioSys.click();
-      openStoryNote('بوابة غرفة النواة', 'البوابة مقفلة إلكترونياً', `تحتاج إلى 3 مفاتيح أمان لفتح بوابة النواة. معك حالياً (${Game.keys}/3).`);
-    } else {
-      openStoryNote('الفصل الرابع • غرفة النواة', 'القرار الأخير أمام النواة',
-        'تقف الآن أمام قلب تجربة السديم. الصدى يطرق البوابة المعدنية خلفك بعنف! كيف ستنهي القصة؟',
-        [
-          { label: '🔒 إغلاق النواة وحبس الصدى للأبد', primary: true, fn: () => triggerEnding('seal') },
-          { label: '🚪 تفعيل مصعد الطوارئ والهروب', primary: false, fn: () => triggerEnding('escape') }
-        ]
-      );
-    }
-    return;
-  }
-  const it = Game.nearbyItem;
-  if (!it) return;
-  it.taken = true;
-  AudioSys.pickup();
-  if (it.kind === 'battery') {
-    Game.battery = clamp(Game.battery + 55, 0, 100);
-    return;
-  }
-  if (it.kind === 'key') {
-    Game.keys++;
-    $('invKeys').textContent = `🔑 المفاتيح: ${Game.keys}/3`;
-    if (Game.keys >= 3) $('invKeys').classList.add('ok');
-  } else if (it.kind === 'tape') {
-    Game.tapes++;
-    $('invTapes').textContent = `📼 التسجيلات: ${Game.tapes}/3`;
-    if (Game.tapes >= 3) $('invTapes').classList.add('ok');
-  }
-  updateChapterHud();
-  openStoryNote(it.label, it.title, it.body);
-}
+function drawArenaBackdrop() {
+  const bg = ctx.createLinearGradient(0, 0, 0, Match.h);
+  bg.addColorStop(0, '#050609');
+  bg.addColorStop(0.55, '#12151e');
+  bg.addColorStop(1, '#07080c');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, Match.w, Match.h);
 
-function updateChapterHud() {
-  if (Game.keys >= 3) {
-    $('chapTitle').textContent = 'الفصل 4: غرفة النواة';
-    $('objText').textContent = 'توجّه لبوابة النواة الحمراء (منتصف الطابق) واحسم القصة';
-  } else if (Game.keys === 2) {
-    $('chapTitle').textContent = 'الفصل 3: ممر التسجيلات';
-    $('objText').textContent = 'ابحث عن المفتاح الثالث الأخير في الركن الجنوبي الشرقي';
-  } else if (Game.keys === 1) {
-    $('chapTitle').textContent = 'الفصل 2: مختبر الصدى';
-    $('objText').textContent = 'اجمع المفتاح الثاني وتجنب الركض أو الكشاف عند اقتراب الصدى';
-  } else {
-    $('chapTitle').textContent = 'الفصل 1: المدخل المهجور';
-    $('objText').textContent = 'استكشف الممرات واجمع المفاتيح الثلاثة والتسجيلات';
-  }
-}
+  // ضوء مصباح علوي متذبذب يسلط الضوء على الحلبة
+  const flicker = 0.88 + Math.sin(Match.time * 19) * 0.08;
+  const spot = ctx.createRadialGradient(Match.w * 0.5, Match.groundY - 90, 20, Match.w * 0.5, Match.groundY - 30, Match.w * 0.58 * flicker);
+  spot.addColorStop(0, 'rgba(241,245,249,0.16)');
+  spot.addColorStop(0.55, 'rgba(127,29,29,0.08)');
+  spot.addColorStop(1, 'rgba(0,0,0,0.85)');
+  ctx.fillStyle = spot;
+  ctx.fillRect(0, 0, Match.w, Match.h);
 
-function stepGame(dt) {
-  if (!Game.active || Game.paused) return;
-
-  // حركة اللاعب
-  const fwdInput = clamp(-Game.input.moveY + Game.input.kFwd - Game.input.kBack, -1, 1);
-  const strafeInput = clamp(Game.input.moveX + Game.input.kRight - Game.input.kLeft, -1, 1);
-  Game.dir += Game.input.turn * 2.3 * dt;
-
-  const canSprint = Game.sprinting && Game.stamina > 5 && !Game.crouching && Math.abs(fwdInput) > 0.1;
-  const speed = Game.crouching ? 1.35 : (canSprint ? 3.55 : 2.35);
-  if (canSprint) Game.stamina = Math.max(0, Game.stamina - 24 * dt);
-  else Game.stamina = Math.min(100, Game.stamina + 14 * dt);
-
-  const cos = Math.cos(Game.dir), sin = Math.sin(Game.dir);
-  const vx = (cos * fwdInput - sin * strafeInput) * speed * dt;
-  const vy = (sin * fwdInput + cos * strafeInput) * speed * dt;
-  const pad = 0.24;
-  if (!isWall(Game.px + vx + Math.sign(vx) * pad, Game.py)) Game.px += vx;
-  if (!isWall(Game.px, Game.py + vy + Math.sign(vy) * pad)) Game.py += vy;
-
-  const moving = Math.hypot(vx, vy) > 0.001;
-  if (moving) {
-    Game.bobPhase += dt * (canSprint ? 13 : 8);
-    Game.stepAccum += dt * (canSprint ? 2.8 : 1.7);
-    if (Game.stepAccum >= 1) { Game.stepAccum = 0; AudioSys.step(canSprint); }
-  }
-
-  // استهلاك البطارية
-  if (Game.flashlightOn && Game.battery > 0) {
-    Game.battery = Math.max(0, Game.battery - 1.55 * dt);
-    if (Game.battery <= 0) Game.flashlightOn = false;
-  }
-
-  // ذكاء "الصدى" القائم على الصوت والضوء
-  const m = Game.monster;
-  m.anim += dt * 7;
-  const distToPlayer = Math.hypot(Game.px - m.x, Game.py - m.y);
-  const noiseLevel = (canSprint ? 7.5 : (moving && !Game.crouching ? 4.2 : 1.4)) + (Game.flashlightOn ? 3.2 : 0);
-
-  if (distToPlayer < noiseLevel) m.alertTimer = 4.0;
-  else m.alertTimer = Math.max(0, m.alertTimer - dt);
-
-  const mSpeed = m.alertTimer > 0 ? (1.85 + Game.keys * 0.18) : 0.95;
-  let targetX = Game.px, targetY = Game.py;
-  if (m.alertTimer <= 0) {
-    targetX = 8 + Math.cos(m.anim * 0.12) * 5;
-    targetY = 8 + Math.sin(m.anim * 0.12) * 5;
-  }
-  const ang = Math.atan2(targetY - m.y, targetX - m.x);
-  const mx = Math.cos(ang) * mSpeed * dt;
-  const my = Math.sin(ang) * mSpeed * dt;
-  if (!isWall(m.x + mx, m.y)) m.x += mx;
-  else if (!isWall(m.x, m.y + Math.sign(my || 1) * mSpeed * dt)) m.y += Math.sign(my || 1) * mSpeed * dt;
-  if (!isWall(m.x, m.y + my)) m.y += my;
-
-  if (distToPlayer < 6.5) {
-    const danger = clamp(1 - distToPlayer / 6.5, 0, 1);
-    Game.heartAccum += dt * (1.2 + danger * 2.2);
-    if (Game.heartAccum >= 1) { Game.heartAccum = 0; AudioSys.heartbeat(danger); }
-  }
-  if (distToPlayer < 0.62) {
-    Game.hp = Math.max(0, Game.hp - 55 * dt);
-    if (Game.hp <= 0) { triggerEnding('caught'); return; }
-  } else {
-    Game.hp = Math.min(100, Game.hp + 3 * dt);
-  }
-
-  // فحص العناصر القريبة وبوابة النواة
-  Game.nearbyItem = ITEMS.find(it => !it.taken && Math.hypot(it.x - Game.px, it.y - Game.py) < 1.15) || null;
-  const lookX = Game.px + Math.cos(Game.dir) * 1.15;
-  const lookY = Game.py + Math.sin(Game.dir) * 1.15;
-  Game.nearCoreDoor = (WORLD_MAP[Math.floor(lookY)] && WORLD_MAP[Math.floor(lookY)][Math.floor(lookX)] === 4);
-
-  const pr = $('promptBox');
-  const ret = $('reticle');
-  if (Game.nearCoreDoor) {
-    pr.textContent = Game.keys >= 3 ? '✋ افتح بوابة النواة (3/3)' : `🔒 بوابة النواة (${Game.keys}/3 مفاتيح)`;
-    pr.classList.remove('hidden'); ret.classList.add('active');
-  } else if (Game.nearbyItem) {
-    pr.textContent = `✋ التقط: ${Game.nearbyItem.label}`;
-    pr.classList.remove('hidden'); ret.classList.add('active');
-  } else {
-    pr.classList.add('hidden'); ret.classList.remove('active');
-  }
-
-  $('hpFill').style.width = `${Game.hp}%`; $('hpTxt').textContent = `${Math.ceil(Game.hp)}%`;
-  $('batFill').style.width = `${Game.battery}%`; $('batTxt').textContent = `${Math.ceil(Game.battery)}%`;
-  $('stamFill').style.width = `${Game.stamina}%`; $('stamTxt').textContent = `${Math.ceil(Game.stamina)}%`;
-}
-
-// --- رسم كائن "الصدى" بتشريح مرعب مفصل (بدون أي دوائر صماء) ---
-function drawEchoMonster(sx, sy, size, lightLevel) {
-  const m = Game.monster;
-  const sway = Math.sin(m.anim * 1.6) * size * 0.06;
-  const clawSwing = Math.cos(m.anim * 2.1) * size * 0.08;
-  ctx.save();
-  ctx.translate(sx, sy);
-  ctx.globalAlpha = clamp(0.35 + lightLevel * 0.85, 0.35, 1);
-
-  // هالة تشويش ظلية خلف الكيان
-  const aura = ctx.createRadialGradient(0, -size * 0.1, size * 0.05, 0, 0, size * 0.65);
-  aura.addColorStop(0, 'rgba(127,29,29,0.55)');
-  aura.addColorStop(1, 'rgba(0,0,0,0)');
-  ctx.fillStyle = aura;
-  ctx.fillRect(-size * 0.7, -size * 0.7, size * 1.4, size * 1.4);
-
-  // الأرجل الطويلة المنحنية
-  ctx.strokeStyle = '#090b10';
-  ctx.lineWidth = Math.max(3, size * 0.055);
-  ctx.lineCap = 'round';
+  // خطوط حلبة الملاكمة وأعمدة الظل
+  ctx.strokeStyle = 'rgba(226,232,240,0.18)';
+  ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(-size * 0.09, size * 0.12);
-  ctx.lineTo(-size * 0.18 + sway * 0.4, size * 0.32);
-  ctx.lineTo(-size * 0.13, size * 0.52);
-  ctx.moveTo(size * 0.09, size * 0.12);
-  ctx.lineTo(size * 0.19 - sway * 0.4, size * 0.32);
-  ctx.lineTo(size * 0.14, size * 0.52);
+  ctx.moveTo(0, Match.groundY);
+  ctx.lineTo(Match.w, Match.groundY);
+  ctx.moveTo(0, Match.groundY - 58);
+  ctx.lineTo(Match.w, Match.groundY - 58);
   ctx.stroke();
 
-  // الجذع الهزيل والأضلاع البارزة
-  ctx.fillStyle = '#0d1017';
-  ctx.strokeStyle = '#334155';
-  ctx.lineWidth = Math.max(1.5, size * 0.02);
-  ctx.beginPath();
-  ctx.moveTo(-size * 0.14, -size * 0.22);
-  ctx.lineTo(size * 0.14, -size * 0.22);
-  ctx.lineTo(size * 0.09, size * 0.14);
-  ctx.lineTo(-size * 0.09, size * 0.14);
-  ctx.closePath();
-  ctx.fill(); ctx.stroke();
-
-  // أضلاع شاحبة
-  ctx.strokeStyle = 'rgba(148,163,184,0.45)';
-  for (let r = -0.14; r <= 0.04; r += 0.06) {
-    ctx.beginPath();
-    ctx.moveTo(-size * 0.09, size * r);
-    ctx.quadraticCurveTo(0, size * (r + 0.025), size * 0.09, size * r);
-    ctx.stroke();
-  }
-
-  // الأذرع الطويلة جداً بمخالب حادة
-  ctx.strokeStyle = '#0b0e14';
-  ctx.lineWidth = Math.max(2.5, size * 0.042);
-  ctx.beginPath();
-  ctx.moveTo(-size * 0.14, -size * 0.19);
-  ctx.lineTo(-size * 0.28, size * 0.05 + clawSwing);
-  ctx.lineTo(-size * 0.22, size * 0.34 + clawSwing);
-  ctx.moveTo(size * 0.14, -size * 0.19);
-  ctx.lineTo(size * 0.29, size * 0.05 - clawSwing);
-  ctx.lineTo(size * 0.23, size * 0.34 - clawSwing);
-  ctx.stroke();
-
-  // مخالب معدنية/عظمية
-  ctx.strokeStyle = '#cbd5e1';
-  ctx.lineWidth = Math.max(1.2, size * 0.015);
-  for (const side of [-1, 1]) {
-    const hx = side * size * 0.225;
-    const hy = size * 0.34 + (side < 0 ? clawSwing : -clawSwing);
-    for (let f = -1; f <= 1; f++) {
+  // خطوط تشويش تحبيرية خفيفة عند التوتر أو الغضب
+  if (Match.shake > 2 || (Match.player && Match.player.rage >= 100)) {
+    ctx.strokeStyle = 'rgba(239,68,68,0.28)';
+    ctx.lineWidth = 1.5;
+    for (let i = 0; i < 4; i++) {
+      const y = ((Match.time * 190 + i * 97) % Match.h);
       ctx.beginPath();
-      ctx.moveTo(hx, hy);
-      ctx.lineTo(hx + f * size * 0.035, hy + size * 0.09);
+      ctx.moveTo(0, y);
+      ctx.lineTo(Match.w, y);
       ctx.stroke();
     }
   }
-
-  // الرأس المائل والقناع المشوّه
-  ctx.save();
-  ctx.translate(sway * 0.8, -size * 0.31);
-  ctx.rotate(Math.sin(m.anim) * 0.14);
-  ctx.fillStyle = '#cbd5e1';
-  ctx.strokeStyle = '#1e293b';
-  ctx.lineWidth = Math.max(1.5, size * 0.02);
-  ctx.beginPath();
-  ctx.moveTo(0, -size * 0.13);
-  ctx.quadraticCurveTo(size * 0.12, -size * 0.08, size * 0.08, size * 0.09);
-  ctx.lineTo(0, size * 0.13);
-  ctx.lineTo(-size * 0.08, size * 0.09);
-  ctx.quadraticCurveTo(-size * 0.12, -size * 0.08, 0, -size * 0.13);
-  ctx.closePath();
-  ctx.fill(); ctx.stroke();
-
-  // العيون الغائرة المتوهجة بالأحمر
-  ctx.fillStyle = m.alertTimer > 0 ? '#ff2a2a' : '#991b1b';
-  ctx.shadowColor = '#ef4444';
-  ctx.shadowBlur = 12;
-  ctx.beginPath();
-  ctx.ellipse(-size * 0.038, -size * 0.02, size * 0.022, size * 0.014, -0.2, 0, Math.PI * 2);
-  ctx.ellipse(size * 0.038, -size * 0.02, size * 0.022, size * 0.014, 0.2, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
-  ctx.restore();
 }
 
-// --- رسم مجسمات العناصر 3D على الأرضية ---
-function drawWorldProp(item, sx, sy, size, lightLevel) {
+function render() {
   ctx.save();
-  ctx.translate(sx, sy + size * 0.22);
-  ctx.globalAlpha = clamp(0.25 + lightLevel * 0.9, 0.25, 1);
-  if (item.kind === 'key') {
-    ctx.strokeStyle = '#fde047'; ctx.fillStyle = '#ca8a04'; ctx.lineWidth = 2.5;
-    ctx.beginPath(); ctx.arc(0, -size * 0.12, size * 0.09, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillRect(-size * 0.02, -size * 0.03, size * 0.04, size * 0.2);
-    ctx.fillRect(0, size * 0.08, size * 0.08, size * 0.035);
-  } else if (item.kind === 'tape') {
-    ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
-    ctx.fillRect(-size * 0.16, -size * 0.08, size * 0.32, size * 0.2);
-    ctx.strokeRect(-size * 0.16, -size * 0.08, size * 0.32, size * 0.2);
-    ctx.fillStyle = '#e2e8f0';
-    ctx.fillRect(-size * 0.1, -size * 0.02, size * 0.07, size * 0.07);
-    ctx.fillRect(size * 0.03, -size * 0.02, size * 0.07, size * 0.07);
-  } else if (item.kind === 'battery') {
-    ctx.fillStyle = '#064e3b'; ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 2;
-    ctx.fillRect(-size * 0.09, -size * 0.12, size * 0.18, size * 0.26);
-    ctx.strokeRect(-size * 0.09, -size * 0.12, size * 0.18, size * 0.26);
-    ctx.fillStyle = '#fde047'; ctx.fillRect(-size * 0.04, -size * 0.16, size * 0.08, size * 0.04);
-  } else {
-    // سجل ورقي / ملف تحقيق
-    ctx.fillStyle = '#e2e8f0'; ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2;
-    ctx.fillRect(-size * 0.15, -size * 0.1, size * 0.3, size * 0.22);
-    ctx.strokeRect(-size * 0.15, -size * 0.1, size * 0.3, size * 0.22);
-    ctx.fillStyle = '#475569';
-    ctx.fillRect(-size * 0.1, -size * 0.04, size * 0.2, 2);
-    ctx.fillRect(-size * 0.1, size * 0.02, size * 0.16, 2);
+  if (Match.shake > 0) {
+    ctx.translate((Math.random() - 0.5) * Match.shake * 2, (Math.random() - 0.5) * Match.shake * 2);
+  }
+  drawArenaBackdrop();
+
+  if (Match.player && Match.enemy) {
+    drawFighter(ctx, Match.enemy, true);
+    drawFighter(ctx, Match.player, false);
+  }
+
+  for (const pt of Match.particles) {
+    ctx.fillStyle = pt.color;
+    ctx.fillRect(pt.x - 3, pt.y - 3, 6, 6);
   }
   ctx.restore();
-}
-
-// --- رسم يد المهندس والكشاف في المنظور الأول ---
-function drawFirstPersonHand() {
-  const bobX = Math.cos(Game.bobPhase * 0.5) * 8;
-  const bobY = Math.abs(Math.sin(Game.bobPhase)) * 9 + (Game.crouching ? 18 : 0);
-  const bx = Game.w * 0.78 + bobX;
-  const by = Game.h * 0.84 + bobY;
-
-  ctx.save();
-  ctx.translate(bx, by);
-  ctx.rotate(-0.28);
-
-  // ساعد سترة الصيانة
-  const sleeve = ctx.createLinearGradient(-30, 0, 40, 120);
-  sleeve.addColorStop(0, '#1e293b');
-  sleeve.addColorStop(1, '#090d16');
-  ctx.fillStyle = sleeve;
-  ctx.strokeStyle = '#475569';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(-26, 12); ctx.lineTo(32, 12); ctx.lineTo(48, 140); ctx.lineTo(-14, 140);
-  ctx.closePath(); ctx.fill(); ctx.stroke();
-
-  // شريط عاكس على الكم
-  ctx.fillStyle = '#ca8a04';
-  ctx.fillRect(-20, 44, 56, 8);
-
-  // جسم الكشاف المعدني الصناعي
-  ctx.fillStyle = '#334155';
-  ctx.strokeStyle = '#94a3b8';
-  ctx.lineWidth = 2;
-  ctx.fillRect(-22, -46, 36, 66);
-  ctx.strokeRect(-22, -46, 36, 66);
-  // رأس الكشاف العريض
-  ctx.fillStyle = '#1e293b';
-  ctx.fillRect(-28, -66, 48, 22);
-  ctx.strokeRect(-28, -66, 48, 22);
-
-  // عدسة الكشاف المضيئة
-  if (Game.flashlightOn && Game.battery > 0) {
-    ctx.fillStyle = '#fef9c3';
-    ctx.shadowColor = '#fde047';
-    ctx.shadowBlur = 24;
-    ctx.fillRect(-23, -69, 38, 5);
-  }
-  ctx.restore();
-}
-
-// --- محرك العرض 3D (Raycasting) ---
-function render3D() {
-  const W = Game.w, H = Game.h;
-  const pitchOffset = (Game.crouching ? -42 : 0) + Math.sin(Game.bobPhase) * 6;
-  const horizon = H * 0.5 + pitchOffset;
-
-  // السقف المظلم والأرضية المبللة العاكسة
-  const ceilGrad = ctx.createLinearGradient(0, 0, 0, horizon);
-  ceilGrad.addColorStop(0, '#020306');
-  ceilGrad.addColorStop(1, '#0b0f18');
-  ctx.fillStyle = ceilGrad;
-  ctx.fillRect(0, 0, W, horizon);
-
-  const floorGrad = ctx.createLinearGradient(0, horizon, 0, H);
-  floorGrad.addColorStop(0, '#090c12');
-  floorGrad.addColorStop(1, '#18202c');
-  ctx.fillStyle = floorGrad;
-  ctx.fillRect(0, horizon, W, H - horizon);
-
-  const fov = Math.PI / 3;
-  const numRays = Math.min(320, Math.floor(W / 2.5));
-  const colW = W / numRays;
-  const zBuf = new Float32Array(numRays);
-
-  for (let i = 0; i < numRays; i++) {
-    const camX = (i / numRays) * 2 - 1;
-    const rayAngle = Game.dir + Math.atan(camX * Math.tan(fov * 0.5));
-    const rayDirX = Math.cos(rayAngle);
-    const rayDirY = Math.sin(rayAngle);
-
-    let mapX = Math.floor(Game.px);
-    let mapY = Math.floor(Game.py);
-    const deltaDistX = Math.abs(1 / (rayDirX || 1e-6));
-    const deltaDistY = Math.abs(1 / (rayDirY || 1e-6));
-    let stepX, stepY, sideDistX, sideDistY;
-
-    if (rayDirX < 0) { stepX = -1; sideDistX = (Game.px - mapX) * deltaDistX; }
-    else { stepX = 1; sideDistX = (mapX + 1.0 - Game.px) * deltaDistX; }
-    if (rayDirY < 0) { stepY = -1; sideDistY = (Game.py - mapY) * deltaDistY; }
-    else { stepY = 1; sideDistY = (mapY + 1.0 - Game.py) * deltaDistY; }
-
-    let hit = 0, side = 0;
-    while (hit === 0) {
-      if (sideDistX < sideDistY) { sideDistX += deltaDistX; mapX += stepX; side = 0; }
-      else { sideDistY += deltaDistY; mapY += stepY; side = 1; }
-      if (mapX < 0 || mapY < 0 || mapX >= MAP_W || mapY >= MAP_H) { hit = 1; break; }
-      if (WORLD_MAP[mapY][mapX] > 0) hit = WORLD_MAP[mapY][mapX];
-    }
-
-    const perpWallDist = Math.max(0.08, side === 0 ? (sideDistX - deltaDistX) : (sideDistY - deltaDistY));
-    zBuf[i] = perpWallDist;
-
-    const lineH = H / perpWallDist;
-    const drawStart = horizon - lineH * 0.5;
-    let wallX = side === 0 ? (Game.py + perpWallDist * rayDirY) : (Game.px + perpWallDist * rayDirX);
-    wallX -= Math.floor(wallX);
-    const texX = Math.floor(wallX * TEX_SIZE);
-
-    const tex = TEXTURES[hit] || TEXTURES[1];
-    ctx.drawImage(tex.canvas, texX, 0, 1, TEX_SIZE, i * colW, drawStart, colW + 0.8, lineH);
-
-    // حساب الإضاءة الديناميكية (المسافة + مخروط الكشاف)
-    const centerFactor = 1 - Math.min(1, Math.abs(camX) * 1.15);
-    const flicker = Game.battery < 22 && Math.random() < 0.08 ? 0.35 : 1;
-    const beam = (Game.flashlightOn && Game.battery > 0) ? (centerFactor * 0.95 * flicker) : 0.14;
-    const shade = clamp(1 - (perpWallDist / (7.5 + beam * 5.5)) * (side === 1 ? 1.15 : 1.0) + beam * 0.25, 0.03, 0.96);
-
-    ctx.fillStyle = `rgba(2,4,9,${1 - shade})`;
-    ctx.fillRect(i * colW, drawStart, colW + 0.8, lineH);
-  }
-
-  // ترتيب ورسم الكائنات ثلاثية الأبعاد (الصدى + الأدوات) مع عمق Z-Buffer
-  const sprites = [];
-  sprites.push({ type: 'monster', x: Game.monster.x, y: Game.monster.y });
-  for (const it of ITEMS) if (!it.taken) sprites.push({ type: 'item', item: it, x: it.x, y: it.y });
-  sprites.sort((a, b) => Math.hypot(b.x - Game.px, b.y - Game.py) - Math.hypot(a.x - Game.px, a.y - Game.py));
-
-  const dirX = Math.cos(Game.dir), dirY = Math.sin(Game.dir);
-  const planeX = -dirY * Math.tan(fov * 0.5), planeY = dirX * Math.tan(fov * 0.5);
-  const invDet = 1.0 / (planeX * dirY - dirX * planeY);
-
-  for (const sp of sprites) {
-    const sx = sp.x - Game.px, sy = sp.y - Game.py;
-    const transX = invDet * (dirY * sx - dirX * sy);
-    const transY = invDet * (-planeY * sx + planeX * sy);
-    if (transY <= 0.18) continue;
-
-    const screenX = (W * 0.5) * (1 + transX / transY);
-    const rayIdx = clamp(Math.floor(screenX / colW), 0, numRays - 1);
-    if (transY >= zBuf[rayIdx]) continue;
-
-    const spSize = Math.abs(H / transY);
-    const light = clamp(1 - transY / (Game.flashlightOn ? 9.5 : 4.2), 0.12, 1);
-    if (sp.type === 'monster') drawEchoMonster(screenX, horizon, spSize, light);
-    else drawWorldProp(sp.item, screenX, horizon, spSize, light);
-  }
-
-  // مخروط إضاءة الكشاف والظلال المحيطية
-  const vig = ctx.createRadialGradient(W * 0.5, H * 0.5, W * (Game.flashlightOn ? 0.14 : 0.05), W * 0.5, H * 0.5, W * 0.65);
-  vig.addColorStop(0, Game.flashlightOn ? 'rgba(254,249,195,0.06)' : 'rgba(0,0,0,0.45)');
-  vig.addColorStop(1, 'rgba(1,2,5,0.92)');
-  ctx.fillStyle = vig;
-  ctx.fillRect(0, 0, W, H);
-
-  // تشويش بصري أحمر عند الخطر الشديد
-  const mDist = Math.hypot(Game.monster.x - Game.px, Game.monster.y - Game.py);
-  if (mDist < 4.5 || Game.hp < 65) {
-    const pulse = clamp(1 - mDist / 4.5, 0, 0.45);
-    ctx.fillStyle = `rgba(185,28,28,${pulse * (0.6 + 0.4 * Math.sin(performance.now() * 0.015))})`;
-    ctx.fillRect(0, 0, W, H);
-  }
-
-  drawFirstPersonHand();
 }
 
 let lastT = performance.now();
 function loop(now) {
   const dt = Math.min(0.05, Math.max(0.001, (now - lastT) / 1000));
   lastT = now;
-  stepGame(dt);
-  if (Game.active) render3D();
-  else {
-    ctx.fillStyle = '#03050a';
-    ctx.fillRect(0, 0, Game.w, Game.h);
+  Match.time += dt;
+  Match.shake = Math.max(0, Match.shake - dt * 36);
+
+  if (Match.active && !Match.finished) {
+    if (Match.hitstop > 0) {
+      Match.hitstop = Math.max(0, Match.hitstop - dt);
+    } else {
+      const p = Match.player, e = Match.enemy;
+      let moveDir = 0;
+      if (Match.input.left) moveDir -= 1;
+      if (Match.input.right) moveDir += 1;
+      p.vx = moveDir * p.spd;
+
+      stepEntity(p, e, dt);
+      stepAI(e, p, dt);
+      stepEntity(e, p, dt);
+      syncHud();
+
+      if (e.hp <= 0) finishMatch(true);
+      else if (p.hp <= 0) finishMatch(false);
+    }
   }
+
+  Match.particles = Match.particles.filter(pt => {
+    pt.x += pt.vx * dt;
+    pt.y += pt.vy * dt;
+    pt.vy += 420 * dt;
+    pt.life -= dt;
+    return pt.life > 0;
+  });
+
+  render();
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
 
-function startGame() {
-  AudioSys.init();
-  Game.px = 2.2; Game.py = 1.8; Game.dir = 0.35;
-  Game.hp = 100; Game.battery = 100; Game.stamina = 100;
-  Game.flashlightOn = true; Game.crouching = false; Game.sprinting = false;
-  Game.keys = 0; Game.tapes = 0;
-  Game.monster = { x: 10.5, y: 10.5, state: 'stalk', alertTimer: 0, anim: 0, roarCd: 0 };
-  for (const it of ITEMS) it.taken = false;
-  $('invKeys').textContent = '🔑 المفاتيح: 0/3'; $('invKeys').classList.remove('ok');
-  $('invTapes').textContent = '📼 التسجيلات: 0/3'; $('invTapes').classList.remove('ok');
-  updateChapterHud();
+function startStage(stageNum) {
+  Sfx.init();
+  Match.stage = Math.max(1, stageNum);
+  Match.finished = false;
+  Match.particles = [];
 
-  $('screenStart').classList.add('hidden');
-  $('screenEnd').classList.add('hidden');
+  const pTpl = FIGHTERS.find(f => f.id === Match.selectedId) || FIGHTERS[0];
+  const ePool = FIGHTERS.filter(f => f.id !== pTpl.id);
+  const eTpl = ePool[(Match.stage - 1) % ePool.length];
+
+  Match.player = makeFighter(pTpl, false, Match.stage);
+  Match.enemy = makeFighter(eTpl, true, Match.stage);
+  Match.active = true;
+
+  $('pHudName').textContent = Match.player.name;
+  $('eHudName').textContent = Match.enemy.name;
+  $('stageLabel').textContent = `المستوى ${Match.stage}`;
+  $('enemyRoleLabel').textContent = `${eTpl.role} • 1v1`;
+  syncHud();
+
+  $('selectScreen').classList.add('hidden');
+  $('resultScreen').classList.add('hidden');
   $('hud').classList.remove('hidden');
-  $('touchUI').classList.remove('hidden');
-  $('lookZone').classList.remove('hidden');
-  Game.active = true; Game.paused = false;
-  AudioSys.startAmbience();
-  openStoryNote('مقدمة • مجمع السديم', 'الطابق المفقود — 02:15 صباحاً',
-    'انقطع المصعد بك في الطابق البحثي السفلي. الكشاف في يدك هو وسيلتك الوحيدة للرؤية، لكن تذكّر: صوت خطواتك السريعة وضوء الكشاف يجذبان ما يختبئ في الظلام.');
+  $('controls').classList.remove('hidden');
 }
 
-$('btnPlay').onclick = startGame;
-$('btnRestart').onclick = startGame;
+function buildRoster() {
+  const grid = $('rosterGrid');
+  grid.innerHTML = '';
+  for (const f of FIGHTERS) {
+    const card = document.createElement('div');
+    card.className = 'f-card' + (f.id === Match.selectedId ? ' selected' : '');
+    const mini = document.createElement('canvas');
+    mini.width = 76; mini.height = 86;
+    const mctx = mini.getContext('2d');
+    const previewObj = { ...f, x: 38, walkPhase: 0, moving: false, atkTimer: 0, atkDur: 0.25, atkKind: 'jab', glitchHold: 0, twitchTimer: 0, headTwitch: 0, flash: 0, rage: 0, facing: 1 };
+    const prevGround = Match.groundY;
+    Match.groundY = 78;
+    drawFighter(mctx, previewObj, false);
+    Match.groundY = prevGround;
 
-$('btnFlash').addEventListener('pointerdown', e => {
-  e.preventDefault(); AudioSys.init(); AudioSys.click();
-  if (Game.battery > 0) Game.flashlightOn = !Game.flashlightOn;
-});
-$('btnCrouch').addEventListener('pointerdown', e => {
-  e.preventDefault(); Game.crouching = !Game.crouching;
-  $('btnCrouch').style.borderColor = Game.crouching ? '#fde047' : 'rgba(255,255,255,.3)';
-});
-$('btnSprint').addEventListener('pointerdown', e => { e.preventDefault(); Game.sprinting = true; });
-$('btnSprint').addEventListener('pointerup', () => { Game.sprinting = false; });
-$('btnSprint').addEventListener('pointercancel', () => { Game.sprinting = false; });
-$('btnInteract').addEventListener('pointerdown', e => { e.preventDefault(); interact(); });
-
-// عصا الحركة اليسرى + الالتفات بالسحب على يمين الشاشة
-const pad = $('movePad'), knob = $('moveKnob');
-let movePid = null;
-pad.addEventListener('pointerdown', e => { e.preventDefault(); movePid = e.pointerId; pad.setPointerCapture(e.pointerId); updateMove(e.clientX, e.clientY); });
-pad.addEventListener('pointermove', e => { if (e.pointerId === movePid) updateMove(e.clientX, e.clientY); });
-function stopMove(e) { if (e.pointerId !== movePid) return; movePid = null; Game.input.moveX = 0; Game.input.moveY = 0; knob.style.transform = 'translate(-50%,-50%)'; }
-pad.addEventListener('pointerup', stopMove); pad.addEventListener('pointercancel', stopMove);
-
-function updateMove(cx, cy) {
-  const r = pad.getBoundingClientRect(), maxR = r.width * 0.36;
-  let dx = cx - (r.left + r.width / 2), dy = cy - (r.top + r.height / 2);
-  const d = Math.hypot(dx, dy);
-  if (d > maxR) { dx = (dx / d) * maxR; dy = (dy / d) * maxR; }
-  knob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
-  Game.input.moveX = dx / maxR; Game.input.moveY = dy / maxR;
+    card.appendChild(mini);
+    const n = document.createElement('div'); n.className = 'fn'; n.textContent = f.name;
+    const d = document.createElement('div'); d.className = 'fd'; d.textContent = f.desc;
+    card.appendChild(n); card.appendChild(d);
+    card.onclick = () => { Match.selectedId = f.id; buildRoster(); };
+    grid.appendChild(card);
+  }
 }
 
-const lookZone = $('lookZone');
-let lookPid = null, lastLookX = 0;
-lookZone.addEventListener('pointerdown', e => { e.preventDefault(); lookPid = e.pointerId; lastLookX = e.clientX; lookZone.setPointerCapture(e.pointerId); });
-lookZone.addEventListener('pointermove', e => {
-  if (e.pointerId !== lookPid || !Game.active || Game.paused) return;
-  const dx = e.clientX - lastLookX; lastLookX = e.clientX;
-  Game.dir += dx * 0.0065;
-});
-function stopLook(e) { if (e.pointerId === lookPid) lookPid = null; }
-lookZone.addEventListener('pointerup', stopLook); lookZone.addEventListener('pointercancel', stopLook);
+$('btnStartMatch').onclick = () => startStage(1);
+$('btnNextStage').onclick = () => startStage(Match.stage + 1);
+$('btnRetryStage').onclick = () => startStage(Match.stage);
+$('btnBackRoster').onclick = () => {
+  $('resultScreen').classList.add('hidden');
+  $('selectScreen').classList.remove('hidden');
+  buildRoster();
+};
+
+const bindHold = (id, key) => {
+  const el = $(id);
+  el.addEventListener('pointerdown', e => { e.preventDefault(); Match.input[key] = true; });
+  el.addEventListener('pointerup', () => { Match.input[key] = false; });
+  el.addEventListener('pointercancel', () => { Match.input[key] = false; });
+  el.addEventListener('pointerleave', () => { Match.input[key] = false; });
+};
+bindHold('btnLeft', 'left');
+bindHold('btnRight', 'right');
+
+$('btnJab').addEventListener('pointerdown', e => { e.preventDefault(); doAttack(Match.player, Match.enemy, 'jab'); });
+$('btnCross').addEventListener('pointerdown', e => { e.preventDefault(); doAttack(Match.player, Match.enemy, 'heavy'); });
+$('btnGlitchStep').addEventListener('pointerdown', e => { e.preventDefault(); doGlitchStep(Match.player); });
+$('btnSpecial').addEventListener('pointerdown', e => { e.preventDefault(); doRageBurst(Match.player, Match.enemy); });
 
 window.addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
-  if (k === 'w' || k === 'arrowup') Game.input.kFwd = 1;
-  if (k === 's' || k === 'arrowdown') Game.input.kBack = 1;
-  if (k === 'a') Game.input.kLeft = 1;
-  if (k === 'd') Game.input.kRight = 1;
-  if (k === 'arrowleft') Game.input.turn = -1;
-  if (k === 'arrowright') Game.input.turn = 1;
-  if (k === 'shift') Game.sprinting = true;
-  if (k === 'c') Game.crouching = !Game.crouching;
-  if (k === 'f') { AudioSys.click(); if (Game.battery > 0) Game.flashlightOn = !Game.flashlightOn; }
-  if (k === 'e' || k === ' ') interact();
+  if (k === 'a' || k === 'arrowleft') Match.input.left = true;
+  if (k === 'd' || k === 'arrowright') Match.input.right = true;
+  if (k === 'j' || k === 'z') doAttack(Match.player, Match.enemy, 'jab');
+  if (k === 'k' || k === 'x') doAttack(Match.player, Match.enemy, 'heavy');
+  if (k === 'shift' || k === 'l') doGlitchStep(Match.player);
+  if (k === 'e' || k === ' ') doRageBurst(Match.player, Match.enemy);
 });
 window.addEventListener('keyup', e => {
   const k = e.key.toLowerCase();
-  if (k === 'w' || k === 'arrowup') Game.input.kFwd = 0;
-  if (k === 's' || k === 'arrowdown') Game.input.kBack = 0;
-  if (k === 'a') Game.input.kLeft = 0;
-  if (k === 'd') Game.input.kRight = 0;
-  if (k === 'arrowleft' || k === 'arrowright') Game.input.turn = 0;
-  if (k === 'shift') Game.sprinting = false;
+  if (k === 'a' || k === 'arrowleft') Match.input.left = false;
+  if (k === 'd' || k === 'arrowright') Match.input.right = false;
 });
+
+buildRoster();
 })();
 </script>
 </body>
