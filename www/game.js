@@ -11,184 +11,67 @@ const rand = (a, b) => a + Math.random() * (b - a);
 
 function toast(msg) {
   const t = $('toast');
+  if (!t) return;
   t.textContent = msg;
   t.classList.add('show');
   clearTimeout(toast._tm);
-  toast._tm = setTimeout(() => t.classList.remove('show'), 1700);
+  toast._tm = setTimeout(() => t.classList.remove('show'), 1800);
 }
 
-function hideToast() {
-  const t = $('toast');
-  t.classList.remove('show');
-  clearTimeout(toast._tm);
-}
+window.onerror = function (message, source, lineno) {
+  toast(`خطأ (${lineno || 0}): ${message}`);
+  return false;
+};
 
-// ===== 10 ISLANDS (100 LEVELS) =====
 const ISLANDS = [
-  { id: 1, name: 'الفجر السديمي', gateStars: 20, bgTop: '#040614', bgMid: '#0c1432', accent: '#38f8ff', platTop: '#38f8ff', platBody: '#132145', bossName: 'حارس المدار', bossColor: '#f43f5e', mentorTip: 'اضغط (صد) لحظة الضربة أو المقذوف لارتدادها وإرباك العدو، واستخدم (اندفاع) للمناورة!', mentorLine: 'أهلاً بك يا طليعة النبض! سأحمي ظهرك وأريك توقيت الصد والاندفاع قبل أن نعيد التوازن للسديم.', story: 'استيقظت طليعة النبض في أطراف السديم بعد اضطراب المدارات. يرافقك المرشد الدفاعي في أولى الخطوات لاختبار رد فعلك قبل مواجهة حارس المدار.' },
-  { id: 2, name: 'الجمر البركاني', gateStars: 22, bgTop: '#160508', bgMid: '#3b0d14', accent: '#fb923c', platTop: '#fb923c', platBody: '#2b1216', bossName: 'سيد الصهارة', bossColor: '#ff4d2a', mentorTip: 'راقب مناطق الخطر الأرضية قبل تفعيلها، والتفّ خلف المدرّعين أو استخدم سلاح الاختراق.', mentorLine: 'الحرارة هنا مرتفعة؛ تحرّك بين المنصات وتجنّب الوقوف أمام الدرع الأمامي للمدرّع.', story: 'بعد تهدئة الفجر السديمي قادت آثار الطاقة نحو قلب بركاني مشتعل، حيث يتطلب التمركز والاندفاع وتفادي المخاطر دقة أعلى قبل لقاء سيد الصهارة.' },
-  { id: 3, name: 'الصقيع الكريستالي', gateStars: 24, bgTop: '#051124', bgMid: '#0e294b', accent: '#7dd3fc', platTop: '#bae6fd', platBody: '#133156', bossName: 'عملاق البلور', bossColor: '#38bdf8', mentorTip: 'احتمِ بالحاجز المؤقت أو اصعد للمنصات لتفادي القنّاص، وارتدّ المقذوفات بالصد.', mentorLine: 'القنّاص يراقب الخطوط المفتوحة؛ استخدم السواتر أو غيّر زاويتك قبل الإطلاق.', story: 'خلف حزام الجمر تمتد جزر متجمدة تحفظ بلورات طاقة قديمة تحرسها وحدات بعيدة المدى يقودها عملاق البلور.' },
-  { id: 4, name: 'العاصفة الرعدية', gateStars: 25, bgTop: '#0c0724', bgMid: '#21134d', accent: '#fde047', platTop: '#fde047', platBody: '#1d163d', bossName: 'ملك الصواعق', bossColor: '#facc15', mentorTip: 'تخلّص من الداعم أولاً أو قاطع الهجمات أثناء التحضير لكسر إيقاع العاصفة.', mentorLine: 'الداعم يقوّي الصفوف؛ قرّر أولويتك بسرعة ولا تتركه يربك الميدان.', story: 'تشتد المقاومة في العاصفة الرعدية؛ هجمات أسرع وموجات متلاحقة تسبق المواجهة مع ملك الصواعق.' },
-  { id: 5, name: 'الظلال المعمارية', gateStars: 26, bgTop: '#090617', bgMid: '#1d1138', accent: '#c084fc', platTop: '#c084fc', platBody: '#19112e', bossName: 'شبح الظل', bossColor: '#a855f7', mentorTip: 'المنصة المتحركة والمنصات العلوية تمنحك زاوية هجوم آمنة ضد الأعداء السفليين.', mentorLine: 'الظلال تختبر قراءتك للزوايا؛ استغل ارتفاعك واقتنص لحظات الانكشاف.', story: 'في أطلال معمارية قديمة تغمرها الظلال تتربص هجمات مباغتة تقودها إرادة شبح الظل.' },
-  { id: 6, name: 'الرمال الذهبية', gateStars: 27, bgTop: '#191004', bgMid: '#3d270a', accent: '#fbbf24', platTop: '#fbbf24', platBody: '#2e1f0c', bossName: 'حامي الكثبان', bossColor: '#f59e0b', mentorTip: 'فجّر خلايا الطاقة عند تجمع الأعداء أو استخدم الصواعق والاختراق لإصابة صف كامل.', mentorLine: 'التجمعات فرصة مثالية لانتقال الصاعقة واختراق الشعاع أو تفجير الخلايا.', story: 'عواصف ذهبية كثيفة تلف ساحة الرمال؛ كثافة المهاجمين تختبر قدرتك على السيطرة قبل تحدي حامي الكثبان.' },
-  { id: 7, name: 'النواة المغناطيسية', gateStars: 28, bgTop: '#041226', bgMid: '#0b2a54', accent: '#22d3ee', platTop: '#22d3ee', platBody: '#102847', bossName: 'قلب النواة', bossColor: '#06b6d4', mentorTip: 'الضربات الموجهة نحو الأعداء المترنحين أو بعد هجومهم تمنح ضرراً مضاعفاً.', mentorLine: 'المجال المغناطيسي مشحون؛ اضرب بدقة عندما يهدأ العدو أو ينكشف بعد هجومه.', story: 'اقتربت الرحلة من مراكز الطاقة النابضة حيث تختبر النواة المغناطيسية اتزانك قبل مواجهة قلب النواة.' },
-  { id: 8, name: 'الشفق القرمزي', gateStars: 28, bgTop: '#1a040e', bgMid: '#420b23', accent: '#fb7185', platTop: '#fb7185', platBody: '#2e0b1b', bossName: 'نصل الشفق', bossColor: '#f43f5e', mentorTip: 'راقب تحوّل الزعيم في المرحلة الثانية وتفادَ أنماطه المزدوجة بهدوء.', mentorLine: 'الأفق قرمزي والهجمات حادة؛ اقرأ التحذير ولا تتسرع في الاندفاع.', story: 'يشتعل الأفق بلون الشفق القرمزي مع اقترابك من ذروة التحدي، حيث يختبر نصل الشفق سرعة استجابتك.' },
-  { id: 9, name: 'الفراغ الكوني', gateStars: 29, bgTop: '#050412', bgMid: '#150d36', accent: '#e879f9', platTop: '#e879f9', platBody: '#161030', bossName: 'سيد الفراغ', bossColor: '#d946ef', mentorTip: 'ادمج القفز والاندفاع والصد والقدرات معاً لإدارة الموجات المختلطة.', mentorLine: 'في الفراغ الكوني لا مجال للتردد؛ كل قرار محسوب يقرّبنا من الحقيقة.', story: 'جزر معلّقة في فراغ سحيق تقترب بك من كشف مصدر الخلل خلف سيد الفراغ.' },
-  { id: 10, name: 'القمة السيادية', gateStars: 30, bgTop: '#140f04', bgMid: '#332409', accent: '#fde047', platTop: '#fde047', platBody: '#261d0b', bossName: 'إمبراطور السديم', bossColor: '#facc15', mentorTip: 'أظهر كل ما أتقنته في رحلتك؛ قراءة الأدوار، الصد، الاندفاع، الساحة، والقدرات!', mentorLine: 'هذه هي القمة السيادية؛ قاتل بقلب واحد لنعيد النور الكامل إلى المدار!', story: 'وصلت إلى القمة السيادية حيث تتجمع أقصى التحديات في مواجهة إمبراطور السديم لحسم مصير المدار.' }
+  { id: 1, name: 'الفجر السديمي', gateStars: 20, bgTop: '#040614', bgMid: '#0c1432', accent: '#38f8ff', platTop: '#38f8ff', platBody: '#132145', bossName: 'حارس المدار', bossColor: '#f43f5e', mentorTip: 'اضغط (صد) لحظة الضربة أو المقذوف لارتدادها، واستخدم (اندفاع) للمناورة!', mentorLine: 'أهلاً بك يا طليعة النبض! سأحمي ظهرك وأريك توقيت الصد والاندفاع.', story: 'استيقظت طليعة النبض في أطراف السديم بعد اضطراب المدارات.' },
+  { id: 2, name: 'الجمر البركاني', gateStars: 22, bgTop: '#160508', bgMid: '#3b0d14', accent: '#fb923c', platTop: '#fb923c', platBody: '#2b1216', bossName: 'سيد الصهارة', bossColor: '#ff4d2a', mentorTip: 'راقب مناطق الخطر الأرضية والتفّ خلف المدرّعين.', mentorLine: 'الحرارة هنا مرتفعة؛ تحرّك بين المنصات وتجنّب الدرع الأمامي.', story: 'قلعة بركانية مشتعلة تحرسها وحدات متطورة قبل سيد الصهارة.' },
+  { id: 3, name: 'الصقيع الكريستالي', gateStars: 24, bgTop: '#051124', bgMid: '#0e294b', accent: '#7dd3fc', platTop: '#bae6fd', platBody: '#133156', bossName: 'عملاق البلور', bossColor: '#38bdf8', mentorTip: 'احتمِ بالحاجز المؤقت وارتدّ مقذوفات القنّاص بالصد.', mentorLine: 'القنّاص يراقب الخطوط المفتوحة؛ استخدم السواتر أو المنصات.', story: 'جزر متجمدة تحفظ بلورات طاقة يقودها عملاق البلور.' },
+  { id: 4, name: 'العاصفة الرعدية', gateStars: 25, bgTop: '#0c0724', bgMid: '#21134d', accent: '#fde047', platTop: '#fde047', platBody: '#1d163d', bossName: 'ملك الصواعق', bossColor: '#facc15', mentorTip: 'تخلّص من الداعم أولاً أو قاطع الهجمات أثناء التحضير.', mentorLine: 'الداعم يقوّي الصفوف؛ قرّر أولويتك بسرعة.', story: 'موجات متلاحقة تسبق المواجهة مع ملك الصواعق.' },
+  { id: 5, name: 'الظلال المعمارية', gateStars: 26, bgTop: '#090617', bgMid: '#1d1138', accent: '#c084fc', platTop: '#c084fc', platBody: '#19112e', bossName: 'شبح الظل', bossColor: '#a855f7', mentorTip: 'المنصة المتحركة والمنصات العلوية تمنحك زاوية هجوم آمنة.', mentorLine: 'الظلال تختبر قراءتك للزوايا؛ استغل ارتفاعك.', story: 'أطلال معمارية قديمة تقودها إرادة شبح الظل.' },
+  { id: 6, name: 'الرمال الذهبية', gateStars: 27, bgTop: '#191004', bgMid: '#3d270a', accent: '#fbbf24', platTop: '#fbbf24', platBody: '#2e1f0c', bossName: 'حامي الكثبان', bossColor: '#f59e0b', mentorTip: 'فجّر خلايا الطاقة عند تجمع الأعداء.', mentorLine: 'التجمعات فرصة مثالية لانتقال الصاعقة وتفجير الخلايا.', story: 'عواصف ذهبية كثيفة قبل تحدي حامي الكثبان.' },
+  { id: 7, name: 'النواة المغناطيسية', gateStars: 28, bgTop: '#041226', bgMid: '#0b2a54', accent: '#22d3ee', platTop: '#22d3ee', platBody: '#102847', bossName: 'قلب النواة', bossColor: '#06b6d4', mentorTip: 'الضربات ضد الأعداء المترنحين تمنح ضرراً مضاعفاً.', mentorLine: 'اضرب بدقة عندما يهدأ العدو أو ينكشف.', story: 'مراكز الطاقة النابضة قبل مواجهة قلب النواة.' },
+  { id: 8, name: 'الشفق القرمزي', gateStars: 28, bgTop: '#1a040e', bgMid: '#420b23', accent: '#fb7185', platTop: '#fb7185', platBody: '#2e0b1b', bossName: 'نصل الشفق', bossColor: '#f43f5e', mentorTip: 'راقب تحوّل الزعيم في المرحلة الثانية.', mentorLine: 'اقرأ التحذير ولا تتسرع في الاندفاع.', story: 'أفق قرمزي حاد يختبر استجابتك أمام نصل الشفق.' },
+  { id: 9, name: 'الفراغ الكوني', gateStars: 29, bgTop: '#050412', bgMid: '#150d36', accent: '#e879f9', platTop: '#e879f9', platBody: '#161030', bossName: 'سيد الفراغ', bossColor: '#d946ef', mentorTip: 'ادمج القفز والاندفاع والصد والقدرات معاً.', mentorLine: 'كل قرار محسوب يقرّبنا من الحقيقة.', story: 'جزر معلّقة في فراغ سحيق خلف سيد الفراغ.' },
+  { id: 10, name: 'القمة السيادية', gateStars: 30, bgTop: '#140f04', bgMid: '#332409', accent: '#fde047', platTop: '#fde047', platBody: '#261d0b', bossName: 'إمبراطور السديم', bossColor: '#facc15', mentorTip: 'أظهر كل ما أتقنته في رحلتك!', mentorLine: 'هذه هي القمة السيادية؛ قاتل بقلب واحد!', story: 'المواجهة النهائية أمام إمبراطور السديم.' }
 ];
 
-function getIslandByLevel(lv) {
-  const idx = clamp(Math.floor((lv - 1) / 10), 0, ISLANDS.length - 1);
-  return ISLANDS[idx];
-}
+const CHARS = [
+  { id: 'vanguard', name: 'طليعة النبض', color: '#22f6ff', accent: '#c084fc', hp: 110, spd: 340, dmg: 24, desc: 'متوازن مع صد مرن وسرعة ثابتة' },
+  { id: 'striker', name: 'صياد الشفق', color: '#ff5cf4', accent: '#fde047', hp: 95, spd: 405, dmg: 28, desc: 'اندفاع خاطف وهجوم مرتفع' },
+  { id: 'warden', name: 'حارس المدار', color: '#4ade80', accent: '#22f6ff', hp: 155, spd: 305, dmg: 22, desc: 'درع عالٍ وقدرة تحمل كبيرة' }
+];
 
-function getIslandStars(islId) {
-  const startLv = (islId - 1) * 10 + 1;
-  let sum = 0;
-  for (let i = 0; i < 9; i++) {
-    sum += (Save.data.levelStars[startLv + i] || 0);
-  }
-  return sum;
-}
+const WEAPONS = [
+  { id: 'blaster', name: 'نبض الفجر', price: 0, gems: 0, rate: 0.22, count: 1, spread: 0, speed: 720, desc: 'إصابة دقيقة ومكافأة قوية ضد المترنحين' },
+  { id: 'shotgun', name: 'مشتت النجوم', price: 280, gems: 1, rate: 0.38, count: 3, spread: 0.16, speed: 650, desc: '3 طلقات متفرعة مع دفع قوي' },
+  { id: 'laser', name: 'شعاع الفوتون', price: 520, gems: 2, rate: 0.25, count: 1, spread: 0, speed: 960, desc: 'يخترق الصفوف ويضعف الدروع' },
+  { id: 'meteor', name: 'قوس النيزك', price: 680, gems: 2, rate: 0.44, count: 1, spread: 0, speed: 610, desc: 'نيزك بموجة صدمية تكسر الدروع' },
+  { id: 'volt', name: 'موزّع الصواعق', price: 760, gems: 3, rate: 0.2, count: 2, spread: 0.08, speed: 860, desc: 'شحنات كهربائية تقفز بين الأعداء' }
+];
 
-function isLevelUnlocked(lv) {
-  if (lv <= 1) return true;
-  if (lv - 1 > Save.data.unlockedLevel) return false;
-  if (lv % 10 === 0) {
-    const isl = getIslandByLevel(lv);
-    return getIslandStars(isl.id) >= isl.gateStars;
-  }
-  return true;
-}
+const ABILITY_META = [
+  { id: 'bomb', name: 'قنبلة نبضية', sym: '💣', price: 0, cd: 8, cost: 25, desc: 'تضر وتقاطع وتدفع الأعداء القريبين (25 طاقة)' },
+  { id: 'shield', name: 'درع طاقة', sym: '🛡', price: 250, cd: 12, cost: 20, desc: 'حماية مؤقتة لـ 4.5 ثانية (20 طاقة)' },
+  { id: 'slow', name: 'إبطاء الزمن', sym: '⏳', price: 350, cd: 10, cost: 20, desc: 'يبطئ الأعداء والمقذوفات لـ 3 ثوانٍ (20 طاقة)' },
+  { id: 'bolt', name: 'صاعقة سلسلة', sym: '⚡', price: 450, cd: 6, cost: 15, desc: 'صواعق متتابعة على حتى 5 أعداء (15 طاقة)' }
+];
 
-// ===== HIGH-CRAFT VECTOR ARTWORKS (SVG) =====
-function artSvg(kind) {
-  const map = {
-    blaster: `<svg viewBox="0 0 68 46">
-      <defs><linearGradient id="gBl" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#67e8f9"/><stop offset="100%" stop-color="#0284c7"/></linearGradient></defs>
-      <path d="M10 18 L36 16 L54 20 L54 26 L36 28 L12 28 Z" fill="#1e293b" stroke="url(#gBl)" stroke-width="1.8"/>
-      <rect x="20" y="19" width="18" height="6" rx="2" fill="url(#gBl)"/>
-      <path d="M15 28 L11 39 L20 39 L23 28 Z" fill="#0f172a" stroke="#38bdf8" stroke-width="1.3"/>
-      <circle cx="48" cy="23" r="4" fill="#e0f2fe"/><circle cx="48" cy="23" r="2" fill="#38f8ff"/>
-    </svg>`,
-    shotgun: `<svg viewBox="0 0 68 46">
-      <defs><linearGradient id="gSh" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#ea580c"/></linearGradient></defs>
-      <path d="M8 16 L36 15 L36 29 L10 29 Z" fill="#1e293b" stroke="url(#gSh)" stroke-width="1.8"/>
-      <rect x="36" y="14" width="20" height="4" rx="1.5" fill="#fde047"/>
-      <rect x="36" y="20" width="22" height="4.5" rx="1.5" fill="#fb923c"/>
-      <rect x="36" y="26.5" width="20" height="4" rx="1.5" fill="#f97316"/>
-      <path d="M14 29 L9 39 L19 39 L23 29 Z" fill="#0f172a" stroke="#fbbf24" stroke-width="1.3"/>
-    </svg>`,
-    laser: `<svg viewBox="0 0 68 46">
-      <path d="M8 17 L32 16 L42 19 L42 27 L32 29 L9 29 Z" fill="#18181b" stroke="#fb7185" stroke-width="1.8"/>
-      <rect x="16" y="20" width="16" height="5" rx="2" fill="#e11d48"/>
-      <line x1="42" y1="22.5" x2="63" y2="22.5" stroke="#fb7185" stroke-width="5" stroke-linecap="round" opacity="0.55"/>
-      <line x1="42" y1="22.5" x2="63" y2="22.5" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
-    </svg>`,
-    meteor: `<svg viewBox="0 0 68 46">
-      <defs><radialGradient id="gMe" cx="65%" cy="45%" r="55%"><stop offset="0%" stop-color="#fef08a"/><stop offset="50%" stop-color="#fb923c"/><stop offset="100%" stop-color="#dc2626"/></radialGradient></defs>
-      <path d="M8 23 Q28 8 48 15 Q38 30 14 33 Z" fill="url(#gMe)" opacity="0.88"/>
-      <circle cx="48" cy="19" r="8.5" fill="url(#gMe)" stroke="#fff7ed" stroke-width="1.6"/>
-      <circle cx="50" cy="17" r="3" fill="#ffffff"/>
-      <path d="M10 15 L25 16 M12 31 L27 28" stroke="#fde047" stroke-width="1.8" stroke-linecap="round"/>
-    </svg>`,
-    volt: `<svg viewBox="0 0 68 46">
-      <defs><linearGradient id="gVo" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="100%" stop-color="#eab308"/></linearGradient></defs>
-      <rect x="8" y="17" width="25" height="11" rx="3" fill="#1e1b4b" stroke="url(#gVo)" stroke-width="1.8"/>
-      <polygon points="36,9 47,19 39,21 52,35 33,24 41,21" fill="url(#gVo)" stroke="#ffffff" stroke-width="1.1"/>
-    </svg>`,
-    bomb: `<svg viewBox="0 0 68 46">
-      <defs><radialGradient id="gBo" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#fef08a"/><stop offset="55%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#78350f"/></radialGradient></defs>
-      <circle cx="31" cy="26" r="12" fill="url(#gBo)" stroke="#fde68a" stroke-width="2"/>
-      <path d="M40 16 L48 8" stroke="#fbbf24" stroke-width="2.6" stroke-linecap="round"/>
-      <polygon points="51,4 53,8 57,9 53,11 51,15 49,11 45,9 49,8" fill="#fb7185"/>
-    </svg>`,
-    shield: `<svg viewBox="0 0 68 46">
-      <defs><linearGradient id="gSi" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#a5f3fc"/><stop offset="100%" stop-color="#0284c7"/></linearGradient></defs>
-      <path d="M34 6 L51 12 V25 C51 34 42 39 34 42 C26 39 17 34 17 25 V12 Z" fill="rgba(56,248,255,0.22)" stroke="url(#gSi)" stroke-width="2.4"/>
-      <path d="M34 12 L45 16 V25 C45 31 39 35 34 37" fill="none" stroke="#ffffff" stroke-width="1.6" opacity="0.85"/>
-    </svg>`,
-    slow: `<svg viewBox="0 0 68 46">
-      <defs><radialGradient id="gSl" cx="40%" cy="35%" r="65%"><stop offset="0%" stop-color="#f5d0fe"/><stop offset="60%" stop-color="#a855f7"/><stop offset="100%" stop-color="#3b0764"/></radialGradient></defs>
-      <circle cx="34" cy="25" r="13.5" fill="url(#gSl)" stroke="#e879f9" stroke-width="2.2"/>
-      <path d="M34 16 V25 L41 29" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round"/>
-      <rect x="29" y="5" width="10" height="3.5" rx="1.5" fill="#c084fc"/>
-    </svg>`,
-    bolt: `<svg viewBox="0 0 68 46">
-      <polygon points="38,5 17,26 31,26 26,41 49,18 34,18" fill="#fde047" stroke="#ffffff" stroke-width="1.5"/>
-    </svg>`,
-    vanguard: `<svg viewBox="0 0 68 46">
-      <path d="M34 5 L50 24 L41 39 L34 34 L27 39 L18 24 Z" fill="#0f172a" stroke="#22f6ff" stroke-width="2.2"/>
-      <path d="M24 21 L34 12 L44 21 L34 30 Z" fill="rgba(34,246,255,0.2)" stroke="#c084fc" stroke-width="1.6"/>
-      <circle cx="34" cy="21" r="4" fill="#ffffff"/>
-    </svg>`,
-    striker: `<svg viewBox="0 0 68 46">
-      <polygon points="34,4 53,22 38,26 42,41 22,23 36,19" fill="#1e1b4b" stroke="#ff5cf4" stroke-width="2.2"/>
-      <circle cx="35" cy="21" r="3.8" fill="#fde047"/>
-    </svg>`,
-    warden: `<svg viewBox="0 0 68 46">
-      <path d="M17 9 H51 V24 C51 34 34 41 34 41 C34 41 17 34 17 24 Z" fill="#052e16" stroke="#4ade80" stroke-width="2.4"/>
-      <rect x="31" y="15" width="6" height="16" rx="1.5" fill="#86efac"/>
-      <rect x="26" y="20" width="16" height="6" rx="1.5" fill="#86efac"/>
-    </svg>`,
-    hp: `<svg viewBox="0 0 68 46"><path d="M34 38 C34 38 13 26 13 15 C13 9 19 6 24 6 C28 6 32 9 34 12 C36 9 40 6 44 6 C49 6 55 9 55 15 C55 26 34 38 34 38 Z" fill="#fb7185" stroke="#ffe4e6" stroke-width="1.7"/></svg>`,
-    dmg: `<svg viewBox="0 0 68 46"><line x1="16" y1="36" x2="49" y2="9" stroke="#38f8ff" stroke-width="4" stroke-linecap="round"/><line x1="51" y1="36" x2="18" y2="9" stroke="#c084fc" stroke-width="4" stroke-linecap="round"/><circle cx="34" cy="22.5" r="4.5" fill="#fde047"/></svg>`,
-    spd: `<svg viewBox="0 0 68 46"><path d="M12 16 H42 C48 16 51 13 51 9 C51 6 48 4 44 4" fill="none" stroke="#38f8ff" stroke-width="2.6" stroke-linecap="round"/><path d="M10 25 H50 C55 25 58 28 58 32 C58 35 55 37 51 37" fill="none" stroke="#4ade80" stroke-width="2.6" stroke-linecap="round"/></svg>`,
-    parry: `<svg viewBox="0 0 68 46"><polygon points="34,5 40,17 53,23 40,29 34,41 28,29 15,23 28,17" fill="#4ade80" stroke="#ffffff" stroke-width="1.6"/></svg>`,
-    slash: `<svg viewBox="0 0 68 46"><path d="M14 36 Q35 7 55 10 Q40 23 22 38 Z" fill="#38f8ff" stroke="#ffffff" stroke-width="1.5"/></svg>`,
-    fire: `<svg viewBox="0 0 68 46"><path d="M34 6 C43 16 50 22 50 30 A16 16 0 0 1 18 30 C18 22 26 16 34 6 Z" fill="#fb923c" stroke="#fde047" stroke-width="1.6"/></svg>`,
-    feather: `<svg viewBox="0 0 68 46"><path d="M15 36 C22 18 37 9 53 8 C47 22 35 32 20 36 Z" fill="#c084fc" stroke="#ffffff" stroke-width="1.5"/></svg>`,
-    heal: `<svg viewBox="0 0 68 46"><rect x="14" y="10" width="40" height="26" rx="7" fill="#064e3b" stroke="#4ade80" stroke-width="2.2"/><rect x="31" y="15" width="6" height="16" rx="1.5" fill="#86efac"/><rect x="26" y="20" width="16" height="6" rx="1.5" fill="#86efac"/></svg>`
-  };
-  return map[kind] || artSvg('vanguard');
-}
+const UPGRADES_META = [
+  { id: 'hp', name: 'درع الهيكل', sym: '❤', price: 140, max: 6, desc: '+20 صحة قصوى' },
+  { id: 'dmg', name: 'مضاعف النواة', sym: '⚔', price: 170, max: 6, desc: '+6 ضرر أساسي' },
+  { id: 'spd', name: 'محرك الدفع', sym: '🏃', price: 150, max: 6, desc: '+25 سرعة حركة' },
+  { id: 'parry', name: 'مكثف الصد', sym: '🛡', price: 190, max: 5, desc: '+25% ضرر ارتداد الصد ونافذة أوسع' }
+];
 
-function buildStorySceneSvg(isl) {
-  return `<svg viewBox="0 0 520 146">
-    <defs>
-      <linearGradient id="scBg" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="${isl.bgTop}"/>
-        <stop offset="100%" stop-color="${isl.bgMid}"/>
-      </linearGradient>
-    </defs>
-    <rect width="520" height="146" fill="url(#scBg)"/>
-    <circle cx="100" cy="38" r="34" fill="${isl.accent}" opacity="0.22"/>
-    <circle cx="420" cy="44" r="40" fill="${isl.bossColor}" opacity="0.22"/>
-    <rect x="0" y="106" width="520" height="40" fill="${isl.platBody}"/>
-    <line x1="0" y1="106" x2="520" y2="106" stroke="${isl.platTop}" stroke-width="3"/>
-    <g transform="translate(152,84)">
-      <path d="M-8 -11 L-24 -3 L-11 4 Z" fill="#4ade80" opacity="0.78"/>
-      <line x1="-4" y1="7" x2="-8" y2="22" stroke="#86efac" stroke-width="4.5" stroke-linecap="round"/>
-      <line x1="4" y1="7" x2="8" y2="22" stroke="#dcfce7" stroke-width="4.5" stroke-linecap="round"/>
-      <polygon points="-10,-12 10,-12 8,8 -8,8" fill="#064e3b" stroke="#4ade80" stroke-width="2.2"/>
-      <circle cx="0" cy="-18" r="7" fill="#dcfce7" stroke="#4ade80" stroke-width="1.8"/>
-      <path d="M16 -16 C26 -12 26 4 16 10" fill="none" stroke="#4ade80" stroke-width="3" stroke-linecap="round"/>
-    </g>
-    <g transform="translate(232,84)">
-      <path d="M-10 -11 L-28 -18 L-15 -3 Z" fill="#c084fc" opacity="0.82"/>
-      <line x1="-4" y1="7" x2="-9" y2="22" stroke="#64748b" stroke-width="5" stroke-linecap="round"/>
-      <line x1="4" y1="7" x2="9" y2="22" stroke="#e2e8f0" stroke-width="5" stroke-linecap="round"/>
-      <polygon points="-11,-12 11,-12 8,8 -8,8" fill="#0f172a" stroke="${isl.accent}" stroke-width="2.4"/>
-      <path d="M-9 -14 Q0 -31 12 -20 L10 -12 Z" fill="#e0f2fe" stroke="${isl.accent}" stroke-width="2"/>
-      <line x1="10" y1="-4" x2="29" y2="-4" stroke="${isl.accent}" stroke-width="4" stroke-linecap="round"/>
-    </g>
-    <g transform="translate(396,76)">
-      <polygon points="0,-28 26,6 15,30 -15,30 -26,6" fill="#180c24" stroke="${isl.bossColor}" stroke-width="2.6"/>
-      <polygon points="0,-14 11,-2 0,10 -11,-2" fill="${isl.bossColor}"/>
-    </g>
-  </svg>`;
-}
+const ACHIEVEMENTS = [
+  { id: 'k10', name: 'أول اشتباك', desc: 'اهزم 10 أعداء', fn: d => d.totalKills >= 10 },
+  { id: 'k50', name: 'كاسح المدار', desc: 'اهزم 50 عدواً', fn: d => d.totalKills >= 50 },
+  { id: 'p5', name: 'سيد الارتداد', desc: 'نفّذ 5 عمليات صد موقوتة', fn: d => d.totalParries >= 5 },
+  { id: 'l10', name: 'قاهر الجزر', desc: 'افتح المستوى 10 أو أعلى', fn: d => d.unlockedLevel >= 10 },
+  { id: 's2000', name: 'نجم الطليعة', desc: 'اجمع 2000 نقطة', fn: d => d.bestScore >= 2000 }
+];
 
-function hydrateAbilityIcons() {
-  for (const ab of ABILITY_META) {
-    const btn = $('ab' + ab.id[0].toUpperCase() + ab.id.slice(1));
-    if (!btn) continue;
-    const iconEl = btn.querySelector('.ab-icon');
-    if (iconEl) iconEl.innerHTML = artSvg(ab.art);
-  }
-}
-
-// ===== SAFE SAVE SYSTEM =====
 const DEFAULT_SAVE = {
   coins: 120,
   gems: 2,
@@ -208,85 +91,77 @@ const DEFAULT_SAVE = {
   settings: { music: 45, sfx: 75, vibe: 45, padSwapped: false, padScale: 100, padAlpha: 92, hitFlash: true }
 };
 
-function sanitizeSavePayload(rawObj) {
-  const src = (rawObj && typeof rawObj === 'object') ? rawObj : {};
-  const numSafe = (v, fb, min = 0, max = 9999999) => {
-    const n = Number(v);
-    return Number.isFinite(n) ? clamp(n, min, max) : fb;
+function sanitizeSave(raw) {
+  const s = (raw && typeof raw === 'object') ? raw : {};
+  const n = (v, fb, min, max) => {
+    const x = Number(v);
+    return Number.isFinite(x) ? clamp(x, min, max) : fb;
   };
   const validChars = CHARS.map(c => c.id);
   const validWeapons = WEAPONS.map(w => w.id);
-  const char = validChars.includes(src.char) ? src.char : 'vanguard';
-  const ownedWeapons = Array.isArray(src.ownedWeapons)
-    ? Array.from(new Set(src.ownedWeapons.filter(id => validWeapons.includes(id))))
+  const char = validChars.includes(s.char) ? s.char : 'vanguard';
+  const ownedWeapons = Array.isArray(s.ownedWeapons)
+    ? Array.from(new Set(s.ownedWeapons.filter(id => validWeapons.includes(id))))
     : ['blaster'];
   if (!ownedWeapons.includes('blaster')) ownedWeapons.unshift('blaster');
-  const weapon = validWeapons.includes(src.weapon) && ownedWeapons.includes(src.weapon) ? src.weapon : ownedWeapons[0];
-
-  const cleanStars = {};
-  if (src.levelStars && typeof src.levelStars === 'object') {
-    for (let lv = 1; lv <= 100; lv++) {
-      const st = numSafe(src.levelStars[lv], 0, 0, 3);
-      if (st > 0) cleanStars[lv] = st;
-    }
-  }
+  const weapon = validWeapons.includes(s.weapon) && ownedWeapons.includes(s.weapon) ? s.weapon : ownedWeapons[0];
 
   return {
-    coins: Math.floor(numSafe(src.coins, DEFAULT_SAVE.coins, 0, 999999)),
-    gems: Math.floor(numSafe(src.gems, DEFAULT_SAVE.gems, 0, 99999)),
-    bestScore: Math.floor(numSafe(src.bestScore, 0, 0, 99999999)),
-    bestWave: Math.floor(numSafe(src.bestWave, 1, 1, 100)),
-    totalKills: Math.floor(numSafe(src.totalKills, 0, 0, 9999999)),
-    totalParries: Math.floor(numSafe(src.totalParries, 0, 0, 9999999)),
-    totalGames: Math.floor(numSafe(src.totalGames, 0, 0, 9999999)),
-    unlockedLevel: Math.floor(numSafe(src.unlockedLevel, 1, 1, 100)),
-    levelStars: cleanStars,
+    coins: Math.floor(n(s.coins, 120, 0, 999999)),
+    gems: Math.floor(n(s.gems, 2, 0, 99999)),
+    bestScore: Math.floor(n(s.bestScore, 0, 0, 99999999)),
+    bestWave: Math.floor(n(s.bestWave, 1, 1, 100)),
+    totalKills: Math.floor(n(s.totalKills, 0, 0, 9999999)),
+    totalParries: Math.floor(n(s.totalParries, 0, 0, 9999999)),
+    totalGames: Math.floor(n(s.totalGames, 0, 0, 9999999)),
+    unlockedLevel: Math.floor(n(s.unlockedLevel, 1, 1, 100)),
+    levelStars: (s.levelStars && typeof s.levelStars === 'object') ? { ...s.levelStars } : {},
     char,
     weapon,
     ownedWeapons,
     unlockedAbilities: ['bomb', 'shield', 'slow', 'bolt'],
     upgrades: {
-      hp: Math.floor(numSafe(src.upgrades && src.upgrades.hp, 0, 0, 6)),
-      dmg: Math.floor(numSafe(src.upgrades && src.upgrades.dmg, 0, 0, 6)),
-      spd: Math.floor(numSafe(src.upgrades && src.upgrades.spd, 0, 0, 6)),
-      parry: Math.floor(numSafe(src.upgrades && src.upgrades.parry, 0, 0, 5))
+      hp: Math.floor(n(s.upgrades && s.upgrades.hp, 0, 0, 6)),
+      dmg: Math.floor(n(s.upgrades && s.upgrades.dmg, 0, 0, 6)),
+      spd: Math.floor(n(s.upgrades && s.upgrades.spd, 0, 0, 6)),
+      parry: Math.floor(n(s.upgrades && s.upgrades.parry, 0, 0, 5))
     },
-    achievements: (src.achievements && typeof src.achievements === 'object') ? { ...src.achievements } : {},
+    achievements: (s.achievements && typeof s.achievements === 'object') ? { ...s.achievements } : {},
     settings: {
-      music: numSafe(src.settings && src.settings.music, 45, 0, 100),
-      sfx: numSafe(src.settings && src.settings.sfx, 75, 0, 100),
-      vibe: numSafe(src.settings && src.settings.vibe, 45, 0, 100),
-      padSwapped: Boolean(src.settings && src.settings.padSwapped),
-      padScale: numSafe(src.settings && src.settings.padScale, 100, 80, 125),
-      padAlpha: numSafe(src.settings && src.settings.padAlpha, 92, 45, 100),
-      hitFlash: src.settings && typeof src.settings.hitFlash === 'boolean' ? src.settings.hitFlash : true
+      music: n(s.settings && s.settings.music, 45, 0, 100),
+      sfx: n(s.settings && s.settings.sfx, 75, 0, 100),
+      vibe: n(s.settings && s.settings.vibe, 45, 0, 100),
+      padSwapped: Boolean(s.settings && s.settings.padSwapped),
+      padScale: n(s.settings && s.settings.padScale, 100, 80, 125),
+      padAlpha: n(s.settings && s.settings.padAlpha, 92, 45, 100),
+      hitFlash: s.settings && typeof s.settings.hitFlash === 'boolean' ? s.settings.hitFlash : true
     }
   };
 }
 
 const Save = {
-  data: sanitizeSavePayload(DEFAULT_SAVE),
+  data: sanitizeSave(DEFAULT_SAVE),
   load() {
     try {
-      const raw = localStorage.getItem('nebula_vanguard_save_v6');
-      if (raw) {
-        this.data = sanitizeSavePayload(JSON.parse(raw));
-      }
+      const raw = localStorage.getItem('nebula_vanguard_save_v7');
+      if (raw) this.data = sanitizeSave(JSON.parse(raw));
     } catch (_) {
-      this.data = sanitizeSavePayload(DEFAULT_SAVE);
+      this.data = sanitizeSave(DEFAULT_SAVE);
     }
   },
   save() {
-    try { localStorage.setItem('nebula_vanguard_save_v6', JSON.stringify(this.data)); } catch (_) {}
+    try { localStorage.setItem('nebula_vanguard_save_v7', JSON.stringify(this.data)); } catch (_) {}
   },
   reset() {
-    localStorage.removeItem('nebula_vanguard_save_v6');
-    location.reload();
+    try { localStorage.removeItem('nebula_vanguard_save_v7'); } catch (_) {}
+    this.data = sanitizeSave(DEFAULT_SAVE);
+    this.save();
+    refreshMenu();
+    toast('تم تصفير الحفظ');
   }
 };
 Save.load();
 
-// ===== OFFLINE WEB AUDIO SYNTH =====
 const Sound = {
   ctx: null, musicTimer: null, step: 0,
   ensure() {
@@ -296,2378 +171,101 @@ const Sound = {
     }
     if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
   },
-  play(freq, dur, type = 'triangle', gainPeak = 0.08, slideTo = null, channel = 'sfx', cutoff = 2800) {
+  play(freq, dur, type = 'triangle', gainPeak = 0.08, slideTo = null, channel = 'sfx') {
     if (!this.ctx || this.ctx.state !== 'running') return;
-    const vol = channel === 'music' ? Save.data.settings.music / 100 * 0.28 : Save.data.settings.sfx / 100 * 0.5;
+    const vol = channel === 'music' ? Save.data.settings.music / 100 * 0.25 : Save.data.settings.sfx / 100 * 0.45;
     if (vol <= 0.005) return;
     try {
       const now = this.ctx.currentTime;
       const osc = this.ctx.createOscillator();
-      const flt = this.ctx.createBiquadFilter();
       const g = this.ctx.createGain();
       osc.type = type;
       osc.frequency.setValueAtTime(freq, now);
       if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(30, slideTo), now + dur);
-      flt.type = 'lowpass';
-      flt.frequency.setValueAtTime(cutoff, now);
-      g.gain.setValueAtTime(0.0001, now);
-      g.gain.linearRampToValueAtTime(gainPeak * vol, now + 0.012);
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.linearRampToValueAtTime(gainPeak * vol, now + 0.01);
       g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-      osc.connect(flt);
-      flt.connect(g);
+      osc.connect(g);
       g.connect(this.ctx.destination);
       osc.start(now);
       osc.stop(now + dur + 0.02);
     } catch (_) {}
   },
-  slash() { this.play(480, 0.085, 'triangle', 0.12, 180, 'sfx', 2200); },
-  shoot() { this.play(820, 0.08, 'sawtooth', 0.12, 260, 'sfx', 2600); },
-  laser() {
-    this.play(1560, 0.12, 'sawtooth', 0.14, 340, 'sfx', 3200);
-    this.play(780, 0.1, 'sine', 0.1, 190, 'sfx', 1800);
-  },
-  meteor() {
-    this.play(310, 0.16, 'sawtooth', 0.15, 95, 'sfx', 1500);
-    this.play(620, 0.1, 'triangle', 0.1, 220, 'sfx', 2400);
-  },
-  volt() { this.play(1740, 0.07, 'square', 0.11, 520, 'sfx', 3500); },
-  dash() { this.play(540, 0.09, 'sine', 0.13, 880, 'sfx', 2400); },
-  parry() {
-    this.play(1046, 0.14, 'sine', 0.22, 1568, 'sfx', 3600);
-    this.play(1568, 0.16, 'triangle', 0.16, 2093, 'sfx', 3800);
-  },
-  heavyHit() {
-    this.play(260, 0.12, 'square', 0.2, 85, 'sfx', 1800);
-    this.play(520, 0.09, 'triangle', 0.15, 160, 'sfx', 2400);
-  },
-  armorBlock() {
-    this.play(210, 0.08, 'triangle', 0.14, 140, 'sfx', 1100);
-  },
-  hit() {
-    this.play(195, 0.09, 'square', 0.16, 75, 'sfx', 1350);
-    this.play(120, 0.15, 'sawtooth', 0.19, 44, 'sfx', 950);
-  },
-  explode() { this.play(115, 0.28, 'sawtooth', 0.22, 34, 'sfx', 900); },
-  bolt() { this.play(1680, 0.12, 'square', 0.12, 420, 'sfx', 3400); },
-  pickup() { this.play(698, 0.09, 'triangle', 0.14, 1318, 'sfx', 3000); },
-  levelup() {
-    this.play(523.25, 0.11, 'triangle', 0.15, null, 'sfx', 2600);
-    setTimeout(() => this.play(659.25, 0.11, 'triangle', 0.15, null, 'sfx', 2800), 75);
-    setTimeout(() => this.play(783.99, 0.16, 'triangle', 0.16, 1046.5, 'sfx', 3200), 150);
-  },
-  gameover() {
-    this.play(392, 0.18, 'sawtooth', 0.15, 293.66, 'sfx', 1500);
-    setTimeout(() => this.play(261.63, 0.28, 'sawtooth', 0.15, 130.81, 'sfx', 1100), 150);
-  },
   startMusic() {
     this.stopMusic();
-    const isl = getIslandByLevel(State.levelStage || 1);
-    const scales = [
-      [293.66, 349.23, 440.00, 523.25, 440.00, 392.00, 349.23, 329.63],
-      [220.00, 261.63, 329.63, 392.00, 440.00, 392.00, 329.63, 293.66],
-      [329.63, 392.00, 493.88, 587.33, 493.88, 440.00, 392.00, 329.63],
-      [246.94, 293.66, 369.99, 440.00, 493.88, 440.00, 369.99, 329.63]
-    ];
-    const lead = scales[(isl.id - 1) % scales.length];
-    const bass = [73.42, 73.42, 87.31, 98.00];
-    const tempo = Math.max(210, 295 - isl.id * 7);
+    const notes = [293.66, 349.23, 440, 523.25, 440, 392, 349.23, 329.63];
     this.musicTimer = setInterval(() => {
       if (!State.running || State.paused) return;
-      const n = lead[this.step % lead.length];
-      this.play(n, 0.21, isl.id % 2 === 0 ? 'sawtooth' : 'triangle', 0.07, null, 'music', 1450);
-      if (this.step % 2 === 0) {
-        const b = bass[(this.step / 2) % bass.length];
-        this.play(b, 0.36, 'sine', 0.11, null, 'music', 640);
-      }
+      this.play(notes[this.step % notes.length], 0.2, 'triangle', 0.06, null, 'music');
       this.step++;
-    }, tempo);
+    }, 260);
   },
   stopMusic() {
     if (this.musicTimer) { clearInterval(this.musicTimer); this.musicTimer = null; }
   }
 };
 
-// ===== CATALOGS =====
-const CHARS = [
-  { id: 'vanguard', name: 'طليعة النبض', art: 'vanguard', color: '#22f6ff', accent: '#c084fc', hp: 110, spd: 340, dmg: 24, desc: 'متوازن مع صد مرن وسرعة ثابتة' },
-  { id: 'striker', name: 'صياد الشفق', art: 'striker', color: '#ff5cf4', accent: '#fde047', hp: 95, spd: 405, dmg: 28, desc: 'اندفاع خاطف وهجوم مرتفع' },
-  { id: 'warden', name: 'حارس المدار', art: 'warden', color: '#4ade80', accent: '#22f6ff', hp: 155, spd: 305, dmg: 22, desc: 'درع عالٍ وقدرة تحمل كبيرة' }
-];
-
-const WEAPONS = [
-  { id: 'blaster', name: 'نبض الفجر', art: 'blaster', price: 0, gems: 0, rate: 0.22, count: 1, spread: 0, speed: 720, desc: 'إصابة دقيقة ومكافأة قوية ضد الأهداف المترنحة أو المكشوفة' },
-  { id: 'shotgun', name: 'مشتت النجوم', art: 'shotgun', price: 280, gems: 1, rate: 0.38, count: 3, spread: 0.16, speed: 650, desc: '3 طلقات متفرعة مع دفع قوي وكسر ضغط الاقتراب' },
-  { id: 'laser', name: 'شعاع الفوتون', art: 'laser', price: 520, gems: 2, rate: 0.25, count: 1, spread: 0, speed: 960, desc: 'يخترق صف الأعداء ويضعف الدروع مع حرق مستمر' },
-  { id: 'meteor', name: 'قوس النيزك', art: 'meteor', price: 680, gems: 2, rate: 0.44, count: 1, spread: 0, speed: 610, desc: 'نيزك بموجة صدمية تكسر الدروع وتزعزع التحضير' },
-  { id: 'volt', name: 'موزّع الصواعق', art: 'volt', price: 760, gems: 3, rate: 0.2, count: 2, spread: 0.08, speed: 860, desc: 'شحنات كهربائية تقفز بين الأعداء المتجاورين' }
-];
-
-const ABILITY_META = [
-  { id: 'bomb', name: 'قنبلة نبضية', art: 'bomb', price: 0, cd: 8, cost: 25, desc: 'تضر وتقاطع وتدفع الأعداء القريبين (25 طاقة)' },
-  { id: 'shield', name: 'درع طاقة', art: 'shield', price: 250, cd: 12, cost: 20, desc: 'حماية مؤقتة لـ 4.5 ثانية (20 طاقة)' },
-  { id: 'slow', name: 'إبطاء الزمن', art: 'slow', price: 350, cd: 10, cost: 20, desc: 'يبطئ الأعداء والمقذوفات لـ 3 ثوانٍ (20 طاقة)' },
-  { id: 'bolt', name: 'صاعقة سلسلة', art: 'bolt', price: 450, cd: 6, cost: 15, desc: 'صواعق متتابعة على حتى 5 أعداء (15 طاقة)' }
-];
-
-const UPGRADES_META = [
-  { id: 'hp', name: 'درع الهيكل', art: 'hp', price: 140, max: 6, desc: '+20 صحة قصوى' },
-  { id: 'dmg', name: 'مضاعف النواة', art: 'dmg', price: 170, max: 6, desc: '+6 ضرر أساسي' },
-  { id: 'spd', name: 'محرك الدفع', art: 'spd', price: 150, max: 6, desc: '+25 سرعة حركة' },
-  { id: 'parry', name: 'مكثف الصد', art: 'parry', price: 190, max: 5, desc: '+25% ضرر ارتداد الصد ونافذة أوسع' }
-];
-
-const ACHIEVEMENTS = [
-  { id: 'k10', name: 'أول اشتباك', desc: 'اهزم 10 أعداء', fn: d => d.totalKills >= 10 },
-  { id: 'k50', name: 'كاسح المدار', desc: 'اهزم 50 عدواً', fn: d => d.totalKills >= 50 },
-  { id: 'p5', name: 'سيد الارتداد', desc: 'نفّذ 5 عمليات صد موقوتة', fn: d => d.totalParries >= 5 },
-  { id: 'l10', name: 'قاهر الجزر', desc: 'افتح المستوى 10 أو أعلى', fn: d => d.unlockedLevel >= 10 },
-  { id: 's2000', name: 'نجم الطليعة', desc: 'اجمع 2000 نقطة', fn: d => d.bestScore >= 2000 }
-];
-
-const CHAR_DRAFT_CARDS = [
-  {
-    kind: 'char', tag: 'بطاقة شخصية', name: 'نبض الحياة', art: 'hp',
-    desc: '+25 صحة قصوى وترميم 45 دم مع نبضة شفاء',
-    apply: p => {
-      p.maxHp += 25;
-      p.hp = Math.min(p.maxHp, p.hp + 45);
-      addShockwave(p.x, p.y, 74, '#4ade80');
-      spawnParticles(p.x, p.y, '#4ade80', 14, 190);
-    }
-  },
-  {
-    kind: 'char', tag: 'بطاقة شخصية', name: 'خفة مدار', art: 'feather',
-    desc: '+16% سرعة حركة واندفاع أسرع مع أثر مدار',
-    apply: p => {
-      p.spd *= 1.16;
-      p.dashCdMax = Math.max(0.35, p.dashCdMax * 0.78);
-      addShockwave(p.x, p.y, 68, '#c084fc');
-      spawnParticles(p.x, p.y, '#c084fc', 12, 210);
-    }
-  },
-  {
-    kind: 'char', tag: 'بطاقة شخصية', name: 'مكثف الطاقة', art: 'heal',
-    desc: '+40 طاقة وتقليل انتظار القدرات 18%',
-    apply: p => {
-      p.energy = Math.min(100, p.energy + 40);
-      for (const k of Object.keys(State.cd)) State.cd[k] *= 0.82;
-      addShockwave(p.x, p.y, 72, '#38f8ff');
-    }
-  },
-  {
-    kind: 'char', tag: 'بطاقة شخصية', name: 'نصل الارتداد', art: 'parry',
-    desc: '+32% مدى الضربة القريبة وضرر الصد',
-    apply: p => {
-      p.slashRadius *= 1.32;
-      p.parryBonus += 0.32;
-      addShockwave(p.x, p.y, 82, '#4ade80');
-    }
-  }
-];
-
-function getWeaponDraftCards() {
-  const w = WEAPONS.find(item => item.id === Save.data.weapon) || WEAPONS[0];
-  return [
-    {
-      kind: 'weap', tag: `سلاح: ${w.name}`, name: 'تواتر الفوهة', art: w.art,
-      desc: `+25% سرعة إطلاق لـ (${w.name})`,
-      apply: p => {
-        p.fireRateMult *= 0.76;
-        addShockwave(p.x, p.y, 58, '#fde047');
-      }
-    },
-    {
-      kind: 'weap', tag: `سلاح: ${w.name}`, name: 'نواة الشحن', art: 'fire',
-      desc: `+30% ضرر لـ (${w.name})`,
-      apply: p => {
-        p.dmgMult += 0.3;
-        addShockwave(p.x, p.y, 64, '#fb923c');
-      }
-    },
-    {
-      kind: 'weap', tag: `سلاح: ${w.name}`, name: 'حزمة مزدوجة', art: 'slash',
-      desc: `+1 مقذوف أو حزمة إضافية لـ (${w.name})`,
-      apply: p => {
-        p.extraShots += 1;
-        addShockwave(p.x, p.y, 66, '#38f8ff');
-      }
-    }
-  ];
+function getIslandByLevel(lv) {
+  return ISLANDS[clamp(Math.floor((lv - 1) / 10), 0, ISLANDS.length - 1)];
 }
 
-// ===== ENGINE STATE =====
+function getIslandStars(islId) {
+  const startLv = (islId - 1) * 10 + 1;
+  let sum = 0;
+  for (let i = 0; i < 9; i++) sum += (Save.data.levelStars[startLv + i] || 0);
+  return sum;
+}
+
+function isLevelUnlocked(lv) {
+  if (lv <= 1) return true;
+  if (lv - 1 > Save.data.unlockedLevel) return false;
+  if (lv % 10 === 0) {
+    const isl = getIslandByLevel(lv);
+    return getIslandStars(isl.id) >= isl.gateStars;
+  }
+  return true;
+}
+
 const State = {
-  running: false,
-  paused: false,
-  stageCleared: false,
-  width: 360,
-  height: 640,
-  dpr: Math.min(window.devicePixelRatio || 1, 2),
-  zoom: 1.42,
-  worldW: 1600,
-  worldH: 900,
-  time: 0,
-  hitstop: 0,
-  slowTimer: 0,
-  shake: 0,
-  damageFlash: 0,
-  shockwaves: [],
-  beams: [],
-  bolts: [],
-  coverBarriers: [],
-  volatileCells: [],
-  hazards: [],
-  camX: 0,
-  camY: 0,
-  levelStage: 1,
-  stageKills: 0,
-  stageTarget: 5,
-  bossSpawned: false,
-  score: 0,
-  runCoins: 0,
-  runGems: 0,
-  kills: 0,
-  xp: 0,
-  xpNeed: 60,
-  level: 1,
-  combo: 1,
-  comboTimer: 0,
-  spawnTimer: 0,
-  hazardTimer: 2.2,
-  mentorTimer: 4.5,
-  player: null,
-  mentor: null,
-  platforms: [],
-  enemies: [],
-  projectiles: [],
-  particles: [],
-  pickups: [],
-  popups: [],
-  challenge: { id: 'parry', label: 'تحدي: نفّذ صدّاً متقناً', done: false, progress: 0, target: 1 },
-  cd: { bomb: 0, shield: 0, slow: 0, bolt: 0 },
-  shieldTimer: 0,
+  running: false, paused: false, stageCleared: false,
+  width: 360, height: 640, zoom: 1.38, worldW: 1600, worldH: 900,
+  time: 0, hitstop: 0, slowTimer: 0, shake: 0, damageFlash: 0,
+  camX: 0, camY: 0, levelStage: 1, stageKills: 0, stageTarget: 5, bossSpawned: false,
+  score: 0, runCoins: 0, runGems: 0, kills: 0, xp: 0, xpNeed: 60, level: 1,
+  combo: 1, comboTimer: 0, spawnTimer: 0.25, hazardTimer: 2.5, mentorTimer: 4,
+  player: null, mentor: null, platforms: [], enemies: [], projectiles: [],
+  particles: [], shockwaves: [], pickups: [], popups: [], hazards: [],
+  cd: { bomb: 0, shield: 0, slow: 0, bolt: 0 }, shieldTimer: 0,
   input: { left: false, right: false, jump: false, joyX: 0, joyY: 0 },
   stars: []
 };
 
 let selectedWorldsIsland = 1;
 let pendingStoryAction = null;
+let currentShopTab = 'upgrades';
 
-function initStars() {
-  State.stars = [0, 1, 2].map(layer => Array.from({ length: 48 }, (_, i) => ({
-    x: ((i * 173 + layer * 89) % 1000) / 1000,
-    y: ((i * 251 + layer * 61) % 1000) / 1000,
-    r: 1.2 + layer * 0.95,
-    sp: 0.16 + layer * 0.24,
-    a: 0.28 + layer * 0.24
-  })));
-}
-initStars();
+State.stars = Array.from({ length: 65 }, (_, i) => ({
+  x: ((i * 173) % 1000) / 1000,
+  y: ((i * 251) % 1000) / 1000,
+  r: 1.2 + (i % 3) * 0.8,
+  a: 0.3 + (i % 4) * 0.16
+}));
 
 function resizeCanvas() {
   const rect = canvas.parentElement.getBoundingClientRect();
   State.width = Math.max(1, Math.floor(rect.width));
   State.height = Math.max(1, Math.floor(rect.height));
-  State.dpr = Math.min(window.devicePixelRatio || 1, 2);
-  canvas.width = Math.floor(State.width * State.dpr);
-  canvas.height = Math.floor(State.height * State.dpr);
-  ctx.setTransform(State.dpr, 0, 0, State.dpr, 0, 0);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.floor(State.width * dpr);
+  canvas.height = Math.floor(State.height * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 window.addEventListener('resize', resizeCanvas);
 resizeCanvas();
 
-function buildArenaObjects() {
-  const groundY = State.worldH - 80;
-  const isl = getIslandByLevel(State.levelStage);
-  const shift = ((isl.id - 1) % 3) * 22;
-
-  State.platforms = [
-    { x: 0, y: groundY, w: State.worldW, h: 80, main: true },
-    { x: 240 + shift, y: groundY - 120, w: 250, h: 18, main: false },
-    { x: 640 - shift, y: groundY - 210, w: 280, h: 18, main: false, moving: true, baseX: 640 - shift, ampX: 65, phase: 0 },
-    { x: 1050 + shift, y: groundY - 130, w: 255, h: 18, main: false }
-  ];
-
-  State.coverBarriers = [
-    { x: 520, y: groundY - 56, w: 16, h: 56, hp: 90, maxHp: 90, brokenTimer: 0 },
-    { x: 1020, y: groundY - 56, w: 16, h: 56, hp: 90, maxHp: 90, brokenTimer: 0 }
-  ];
-
-  State.volatileCells = [
-    { x: 780, y: groundY - 20, r: 16, active: true, respawnTimer: 0 },
-    { x: 1210, y: groundY - 20, r: 16, active: true, respawnTimer: 0 }
-  ];
-
-  State.hazards = [];
-}
-
-function setupStageChallenge() {
-  const idx = State.levelStage % 3;
-  if (idx === 1) {
-    State.challenge = { id: 'parry', label: 'تحدي: نفّذ صدّاً متقناً (0/1)', done: false, progress: 0, target: 1 };
-  } else if (idx === 2) {
-    State.challenge = { id: 'combo', label: 'تحدي: اصل إلى كومبو x4', done: false, progress: 0, target: 4 };
-  } else {
-    State.challenge = { id: 'boss_or_cells', label: 'تحدي: فجّر خلية أو اهزم عدواً وهو مترنح', done: false, progress: 0, target: 1 };
-  }
-  updateChallengeHud();
-}
-
-function markChallengeProgress(type, amount = 1) {
-  const ch = State.challenge;
-  if (!ch || ch.done) return;
-  if (ch.id === 'parry' && type === 'parry') {
-    ch.progress += amount;
-  } else if (ch.id === 'combo' && type === 'combo') {
-    ch.progress = Math.max(ch.progress, amount);
-  } else if (ch.id === 'boss_or_cells' && (type === 'cell' || type === 'stagger_kill')) {
-    ch.progress += amount;
-  }
-  if (ch.progress >= ch.target) {
-    ch.done = true;
-    State.runCoins += 20;
-    addPopup(State.player ? State.player.x : 400, (State.player ? State.player.y : 400) - 52, 'اكتمل التحدي! +20 🪙', '#4ade80');
-    toast('اكتمل تحدي المرحلة (+20 عملة)!');
-  }
-  updateChallengeHud();
-}
-
-function updateChallengeHud() {
-  const el = $('challengeHud');
-  if (!el || !State.challenge) return;
-  if (State.challenge.done) {
-    el.textContent = '✓ التحدي مكتمل (+20 🪙)';
-    el.classList.add('done');
-  } else {
-    const progTxt = State.challenge.id === 'combo' ? ` (x${State.combo}/x4)` : '';
-    el.textContent = State.challenge.label + progTxt;
-    el.classList.remove('done');
-  }
-}
-
-function createPlayer() {
-  const ch = CHARS.find(c => c.id === Save.data.char) || CHARS[0];
-  const u = Save.data.upgrades;
-  const maxHp = ch.hp + u.hp * 20;
-  return {
-    id: ch.id,
-    x: State.worldW * 0.42,
-    y: State.worldH - 130,
-    vx: 0, vy: 0,
-    r: 22,
-    facing: 1,
-    onGround: false,
-    jumpsLeft: 2,
-    coyoteTimer: 0,
-    jumpBuffer: 0,
-    maxHp,
-    hp: maxHp,
-    energy: 100,
-    baseDmg: ch.dmg + u.dmg * 6,
-    dmgMult: 1,
-    fireRateMult: 1,
-    extraShots: 0,
-    parryBonus: 0,
-    spd: ch.spd + u.spd * 25,
-    slashCd: 0,
-    shootCd: 0,
-    dashCd: 0,
-    dashCdMax: 0.72,
-    dashTimer: 0,
-    parryCd: 0,
-    parryWindow: 0,
-    parryArc: null,
-    invuln: 0,
-    slashRadius: 74,
-    slashArc: null,
-    landSquash: 0,
-    color: ch.color,
-    accent: ch.accent
-  };
-}
-
-function createMentor() {
-  return {
-    x: State.worldW * 0.42 - 54,
-    y: State.worldH - 130,
-    vx: 0, vy: 0,
-    r: 19,
-    facing: 1,
-    atkCd: 1.0,
-    guardPulse: 0
-  };
-}
-
-function showMentorTip(msg, duration = 3.6) {
-  const el = $('mentorBanner');
-  $('mentorText').textContent = msg;
-  el.classList.remove('hidden');
-  State.mentorTimer = duration;
-}
-
-function addPopup(x, y, text, color = '#38f8ff') {
-  State.popups.push({ x, y, text, color, life: 0.75 });
-}
-
-function addShockwave(x, y, maxR, color) {
-  State.shockwaves.push({ x, y, r: 8, maxR, color, life: 0.28, maxLife: 0.28 });
-}
-
-function addLaserBeam(x1, y1, x2, y2, color) {
-  State.beams.push({ x1, y1, x2, y2, color, life: 0.16, maxLife: 0.16 });
-}
-
-function addChainBolt(x1, y1, x2, y2) {
-  State.bolts.push({ x1, y1, x2, y2, life: 0.22, maxLife: 0.22 });
-}
-
-function spawnParticles(x, y, color, count = 10, speed = 220) {
-  for (let i = 0; i < count; i++) {
-    const a = rand(0, Math.PI * 2);
-    const sp = rand(40, speed);
-    State.particles.push({
-      x, y,
-      vx: Math.cos(a) * sp,
-      vy: Math.sin(a) * sp,
-      size: rand(3, 6.5),
-      color,
-      life: rand(0.25, 0.55),
-      maxLife: 0.55
-    });
-  }
-}
-
-function detonateVolatileCell(cell) {
-  if (!cell || !cell.active) return;
-  cell.active = false;
-  cell.respawnTimer = 9.0;
-  State.hitstop = 0.04;
-  State.shake = 15;
-  addShockwave(cell.x, cell.y, 130, '#38f8ff');
-  Sound.explode();
-  spawnParticles(cell.x, cell.y, '#38f8ff', 22, 310);
-  addPopup(cell.x, cell.y - 26, 'انفجار خلية طاقة!', '#38f8ff');
-  markChallengeProgress('cell', 1);
-
-  for (const e of [...State.enemies]) {
-    if (Math.hypot(e.x - cell.x, e.y - cell.y) <= 155) {
-      e.shieldHp = 0;
-      e.state = 'staggered';
-      e.stateTimer = 0;
-      e.staggerTimer = 1.2;
-      e.openPunishTimer = 1.4;
-      damageEnemy(e, (State.player ? State.player.baseDmg : 24) * 1.9, (e.x >= cell.x ? 1 : -1) * 260, { heavy: true, crit: true });
-    }
-  }
-}
-
-// ===== SEPARATED DASH & TIMED PARRY =====
-function triggerDash() {
-  const p = State.player;
-  if (!p || !State.running || State.paused || State.stageCleared) return;
-  if (p.dashCd > 0) return;
-
-  p.dashTimer = 0.17;
-  p.invuln = Math.max(p.invuln, 0.2);
-  p.dashCd = p.dashCdMax;
-  p.vx = p.facing * (p.spd * 2.65);
-  p.vy = Math.min(p.vy, -45);
-  addShockwave(p.x, p.y, 44, p.color);
-  Sound.dash();
-  spawnParticles(p.x, p.y, p.color, 9, 175);
-}
-
-function triggerParry() {
-  const p = State.player;
-  if (!p || !State.running || State.paused || State.stageCleared) return;
-  if (p.parryCd > 0) return;
-
-  const winDuration = 0.24 + (Save.data.upgrades.parry || 0) * 0.025;
-  p.parryWindow = winDuration;
-  p.parryCd = 0.52;
-  p.parryArc = { x: p.x, y: p.y, dir: p.facing, life: winDuration, maxLife: winDuration };
-  addShockwave(p.x + p.facing * 18, p.y, 46, '#4ade80');
-  Sound.play(760, 0.07, 'sine', 0.12, 1140);
-  checkTimedParryHits();
-}
-
-function checkTimedParryHits() {
-  const p = State.player;
-  if (!p || p.parryWindow <= 0) return false;
-
-  let hitSomething = false;
-  const parryReach = 92;
-
-  for (const pr of State.projectiles) {
-    if (pr.fromEnemy && Math.hypot(pr.x - p.x, pr.y - p.y) <= parryReach + pr.r) {
-      pr.fromEnemy = false;
-      pr.color = '#4ade80';
-      const spd = Math.max(580, Math.hypot(pr.vx, pr.vy) * 1.45);
-      const aimAngle = Math.atan2(pr.y - p.y, pr.x - p.x);
-      pr.vx = Math.cos(aimAngle) * spd;
-      pr.vy = Math.sin(aimAngle) * spd;
-      pr.dmg = p.baseDmg * (2.0 + (Save.data.upgrades.parry || 0) * 0.25 + p.parryBonus);
-      pr.life = 2.2;
-      hitSomething = true;
-    }
-  }
-
-  for (const e of [...State.enemies]) {
-    if ((e.state === 'attack' || e.state === 'windup') && Math.hypot(e.x - p.x, e.y - p.y) <= parryReach + e.r) {
-      e.state = 'staggered';
-      e.stateTimer = 0;
-      e.staggerTimer = 1.45;
-      e.openPunishTimer = 1.65;
-      const pushDir = e.x >= p.x ? 1 : -1;
-      e.vx = pushDir * 290;
-      const counterDmg = p.baseDmg * (1.35 + (Save.data.upgrades.parry || 0) * 0.25 + p.parryBonus);
-      damageEnemy(e, counterDmg, pushDir * 250, { isParryCounter: true, heavy: true });
-      hitSomething = true;
-    }
-  }
-
-  if (hitSomething) {
-    p.parryWindow = 0;
-    p.parryCd = 0.25;
-    Save.data.totalParries++;
-    markChallengeProgress('parry', 1);
-    State.score += 140 * State.combo;
-    p.energy = Math.min(100, p.energy + 26);
-    State.hitstop = 0.055;
-    State.shake = 11;
-    addShockwave(p.x + p.facing * 16, p.y, 82, '#4ade80');
-    Sound.parry();
-    addPopup(p.x, p.y - 40, 'صد متقن! اضغط للهجوم المرتد', '#4ade80');
-    spawnParticles(p.x + p.facing * 20, p.y, '#4ade80', 16, 290);
-  }
-  return hitSomething;
-}
-
-function triggerAttack() {
-  const p = State.player;
-  if (!p || !State.running || State.paused || State.stageCleared) return;
-
-  for (const cell of State.volatileCells) {
-    if (cell.active && Math.hypot(cell.x - p.x, cell.y - p.y) <= 86) {
-      detonateVolatileCell(cell);
-    }
-  }
-
-  const w = WEAPONS.find(item => item.id === Save.data.weapon) || WEAPONS[0];
-  const isLaser = w.id === 'laser';
-
-  if (p.slashCd <= 0 && !isLaser) {
-    p.slashCd = 0.27;
-    p.slashArc = { x: p.x, y: p.y, dir: p.facing, r: p.slashRadius * 0.9, life: 0.12 };
-    Sound.slash();
-    for (const e of [...State.enemies]) {
-      const dx = e.x - p.x;
-      const dy = e.y - p.y;
-      if (Math.hypot(dx, dy) <= p.slashRadius * 0.9 + e.r && dx * p.facing >= -18) {
-        const isExposed = (e.openPunishTimer || 0) > 0 || e.state === 'staggered';
-        const punishMult = isExposed ? 1.55 : (State.combo >= 6 ? 1.25 : 1);
-        const meleeDmg = p.baseDmg * p.dmgMult * punishMult;
-        damageEnemy(e, meleeDmg, p.facing * 255, { crit: isExposed, heavy: isExposed, fromBehind: true });
-        p.energy = Math.min(100, p.energy + 10);
-      }
-    }
-  }
-
-  if (p.shootCd <= 0) {
-    p.shootCd = Math.max(0.08, w.rate * p.fireRateMult);
-    const startX = p.x + p.facing * 32;
-    const startY = p.y - 4;
-
-    if (isLaser) {
-      Sound.laser();
-      const maxLen = 620;
-      const endX = clamp(startX + p.facing * maxLen, 20, State.worldW - 20);
-      const beamOffsets = p.extraShots > 0 ? [-7, 7] : [0];
-      for (const offY of beamOffsets) {
-        addLaserBeam(startX, startY + offY, endX, startY + offY, '#fb7185');
-      }
-      spawnParticles(startX + p.facing * 12, startY, '#fb7185', 7, 190);
-      for (const e of [...State.enemies]) {
-        const withinX = p.facing > 0 ? (e.x >= startX - 10 && e.x <= endX + e.r) : (e.x <= startX + 10 && e.x >= endX - e.r);
-        if (withinX && Math.abs(e.y - startY) <= e.r + 25 + p.extraShots * 6) {
-          const isExposed = (e.openPunishTimer || 0) > 0 || e.state === 'staggered';
-          const punishMult = isExposed ? 1.5 : 1;
-          e.burnTimer = 2.6;
-          e.burnDmg = p.baseDmg * 0.24 * p.dmgMult;
-          damageEnemy(e, p.baseDmg * (1.2 + p.extraShots * 0.22) * p.dmgMult * punishMult, p.facing * 165, { crit: isExposed, heavy: true, armorPierce: true });
-          spawnParticles(e.x, e.y, '#fb7185', 10, 240);
-          p.energy = Math.min(100, p.energy + 8);
-        }
-      }
-      return;
-    }
-
-    if (w.id === 'meteor') Sound.meteor();
-    else if (w.id === 'volt') Sound.volt();
-    else Sound.shoot();
-
-    const baseAngle = p.facing > 0 ? 0 : Math.PI;
-    const orbColor = w.id === 'shotgun' ? '#fbbf24' : w.id === 'meteor' ? '#fb923c' : w.id === 'volt' ? '#fde047' : p.color;
-    const totalShots = w.count + p.extraShots;
-    const spreadStep = totalShots > 1 ? Math.max(0.08, w.spread || 0.09) : 0;
-    const shotDmgMult = w.id === 'meteor' ? 1.42 : w.id === 'volt' ? 0.72 : w.id === 'shotgun' ? 0.78 : 0.92;
-    const knockForce = w.id === 'shotgun' ? 285 : (w.id === 'meteor' ? 220 : 135);
-
-    for (let i = 0; i < totalShots; i++) {
-      const offset = totalShots === 1 ? 0 : (i - (totalShots - 1) / 2) * spreadStep;
-      const ang = baseAngle + offset;
-      State.projectiles.push({
-        x: startX,
-        y: startY,
-        vx: Math.cos(ang) * w.speed,
-        vy: Math.sin(ang) * w.speed,
-        r: w.id === 'meteor' ? 11 + Math.min(4, p.extraShots) : w.id === 'shotgun' ? 6.5 : 7,
-        dmg: p.baseDmg * shotDmgMult * p.dmgMult,
-        knock: knockForce,
-        weaponId: w.id,
-        fromEnemy: false,
-        color: orbColor,
-        trail: [],
-        life: 1.35
-      });
-    }
-  }
-}
-
-function triggerJump() {
-  const p = State.player;
-  if (!p || !State.running || State.paused || State.stageCleared) return;
-  p.jumpBuffer = 0.14;
-}
-
-function useAbility(id) {
-  const p = State.player;
-  if (!p || !State.running || State.paused || State.stageCleared) return;
-  const meta = ABILITY_META.find(a => a.id === id);
-  if (!meta || !Save.data.unlockedAbilities.includes(id)) return;
-  if (State.cd[id] > 0) {
-    toast(`${meta.name} قيد الانتظار (${State.cd[id].toFixed(1)}ث)`);
-    return;
-  }
-  if (p.energy < meta.cost) {
-    toast(`تحتاج ${meta.cost}⚡ طاقة لتفعيل ${meta.name}`);
-    return;
-  }
-
-  p.energy = Math.max(0, p.energy - meta.cost);
-
-  if (id === 'bomb') {
-    State.cd.bomb = 8;
-    State.shake = 18;
-    State.hitstop = 0.045;
-    addShockwave(p.x, p.y, 195, '#fbbf24');
-    addShockwave(p.x, p.y, 130, '#fb7185');
-    Sound.explode();
-    spawnParticles(p.x, p.y, '#fde047', 28, 380);
-    spawnParticles(p.x, p.y, '#fb7185', 16, 260);
-    for (const e of [...State.enemies]) {
-      if (Math.hypot(e.x - p.x, e.y - p.y) <= 270) {
-        if (e.state === 'windup') {
-          e.state = 'staggered';
-          e.staggerTimer = 1.1;
-          e.openPunishTimer = 1.3;
-        }
-        damageEnemy(e, p.baseDmg * 2.2, (e.x >= p.x ? 1 : -1) * 320, { heavy: true, armorPierce: true });
-      }
-    }
-  } else if (id === 'shield') {
-    State.cd.shield = 12;
-    State.shieldTimer = 4.5;
-    p.invuln = Math.max(p.invuln, 1.0);
-    addShockwave(p.x, p.y, 76, '#38f8ff');
-    spawnParticles(p.x, p.y, '#38f8ff', 16, 210);
-    Sound.parry();
-    toast('درع الطاقة نشط (-20⚡)');
-  } else if (id === 'slow') {
-    State.cd.slow = 10;
-    State.slowTimer = 3.0;
-    addShockwave(p.x, p.y, 210, '#c084fc');
-    spawnParticles(p.x, p.y, '#e879f9', 18, 190);
-    Sound.play(320, 0.25, 'sine', 0.14, 150);
-    toast('تباطؤ الزمن مفعل (-20⚡)');
-  } else if (id === 'bolt') {
-    State.cd.bolt = 6;
-    Sound.bolt();
-    const near = [...State.enemies]
-      .sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))
-      .slice(0, 5);
-    let prevX = p.x, prevY = p.y - 6;
-    for (const e of near) {
-      addChainBolt(prevX, prevY, e.x, e.y);
-      prevX = e.x;
-      prevY = e.y;
-      damageEnemy(e, p.baseDmg * 1.7, 0, { heavy: true });
-      addShockwave(e.x, e.y, 52, '#fde047');
-      spawnParticles(e.x, e.y, '#fde047', 12, 240);
-    }
-  }
-}
-
-function spawnEnemy(forceBoss = false, forcedRole = null) {
-  const p = State.player;
-  if (!p || State.stageCleared) return;
-  const isl = getIslandByLevel(State.levelStage);
-  const side = Math.random() < 0.5 ? -1 : 1;
-  const spawnOnPlat = !forceBoss && Math.random() < 0.28 && State.platforms.length > 1;
-  const chosenPlat = spawnOnPlat ? State.platforms[1 + Math.floor(Math.random() * (State.platforms.length - 1))] : null;
-  const x = chosenPlat
-    ? rand(chosenPlat.x + 24, chosenPlat.x + chosenPlat.w - 24)
-    : clamp(p.x + side * rand(180, 320), 90, State.worldW - 90);
-  const y = chosenPlat ? chosenPlat.y - 28 : State.worldH - 130;
-  const roll = Math.random();
-  const isBoss = forceBoss || (State.levelStage % 10 === 0 && !State.bossSpawned);
-
-  let kind = forcedRole || 'rusher';
-  if (isBoss) kind = 'boss';
-  else if (!forcedRole) {
-    if (roll > 0.76) kind = 'support';
-    else if (roll > 0.52) kind = 'tank';
-    else if (roll > 0.28) kind = 'shooter';
-    else kind = 'rusher';
-  }
-
-  const scale = 1 + (State.levelStage - 1) * 0.08;
-  const cfg = kind === 'boss'
-    ? { hp: 290 * scale, r: 36, spd: 165, color: isl.bossColor, dmg: 20, shield: 0 }
-    : kind === 'tank'
-    ? { hp: 78 * scale, r: 23, spd: 112, color: '#60a5fa', dmg: 15, shield: 42 * scale }
-    : kind === 'support'
-    ? { hp: 44 * scale, r: 19, spd: 150, color: '#4ade80', dmg: 10, shield: 0 }
-    : kind === 'shooter'
-    ? { hp: 46 * scale, r: 20, spd: 130, color: '#e879f9', dmg: 13, shield: 0 }
-    : { hp: 40 * scale, r: 20, spd: 235 * Math.min(1.45, 1 + State.levelStage * 0.012), color: isl.accent, dmg: 12, shield: 0 };
-
-  if (kind === 'boss') {
-    State.bossSpawned = true;
-    showMentorTip(`حذار! ${isl.bossName} دخل الساحة — راقب تحضيره وصد ضرباته في توقيتها!`, 4.2);
-  }
-
-  State.enemies.push({
-    kind,
-    islandId: isl.id,
-    x, y,
-    vx: 0, vy: 0,
-    r: cfg.r,
-    hp: cfg.hp,
-    maxHp: cfg.hp,
-    shieldHp: cfg.shield,
-    maxShieldHp: cfg.shield,
-    spd: cfg.spd,
-    dmg: cfg.dmg,
-    color: cfg.color,
-    state: 'chase',
-    stateTimer: 0,
-    windupDur: kind === 'boss' ? 0.56 : 0.48,
-    aimAngle: 0,
-    aimDir: 1,
-    staggerTimer: 0,
-    openPunishTimer: 0,
-    burnTimer: 0,
-    burnTick: 0,
-    burnDmg: 0,
-    supportPulseCd: 2.6,
-    bossPattern: 0,
-    enraged: false,
-    hitFlash: 0
-  });
-}
-
-function spawnHazardZone() {
-  if (!State.player || State.stageCleared) return;
-  const groundY = State.worldH - 80;
-  const hx = clamp(State.player.x + rand(-180, 180), 120, State.worldW - 120);
-  State.hazards.push({
-    x: hx,
-    y: groundY,
-    w: 110,
-    h: 14,
-    warnTimer: 1.05,
-    activeTimer: 0.9,
-    dmg: 14,
-    hitDone: false
-  });
-}
-
-function computeEarnedStars() {
-  const p = State.player;
-  const hpRatio = p ? p.hp / Math.max(1, p.maxHp) : 0;
-  const bonus = State.challenge && State.challenge.done ? 0.15 : 0;
-  if (hpRatio + bonus >= 0.55 || State.combo >= 4) return 3;
-  if (hpRatio + bonus >= 0.25) return 2;
-  return 1;
-}
-
-function checkStageWinCondition() {
-  if (!State.running || State.stageCleared) return false;
-  if (State.levelStage % 10 === 0) {
-    if (State.bossSpawned && !State.enemies.some(e => e.kind === 'boss')) {
-      completeStage();
-      return true;
-    }
-  } else if (State.stageKills >= State.stageTarget) {
-    completeStage();
-    return true;
-  }
-  return false;
-}
-
-function completeStage() {
-  if (State.stageCleared) return;
-  State.stageCleared = true;
-  const stars = computeEarnedStars();
-  const prev = Save.data.levelStars[State.levelStage] || 0;
-  if (stars > prev) Save.data.levelStars[State.levelStage] = stars;
-  if (State.levelStage < 100 && State.levelStage + 1 > Save.data.unlockedLevel) {
-    Save.data.unlockedLevel = State.levelStage + 1;
-  }
-  State.runCoins += 25 + stars * 10;
-  if (State.levelStage % 10 === 0) State.runGems += 1;
-  endRunScreen(true, stars);
-}
-
-function damageEnemy(e, amount, knockX, opts = {}) {
-  const p = State.player;
-  let effectiveDmg = amount;
-
-  if ((e.shieldHp || 0) > 0) {
-    const facingPlayer = p && ((p.x < e.x && e.aimDir < 0) || (p.x > e.x && e.aimDir > 0));
-    const frontMult = opts.armorPierce ? 1.45 : (facingPlayer && !opts.fromBehind ? 0.35 : 1.15);
-    const shieldAbsorb = Math.min(e.shieldHp, effectiveDmg * frontMult);
-    e.shieldHp -= shieldAbsorb;
-    effectiveDmg = Math.max(4, effectiveDmg * (opts.armorPierce ? 0.9 : 0.45));
-    if (e.shieldHp <= 0) {
-      e.shieldHp = 0;
-      e.state = 'staggered';
-      e.stateTimer = 0;
-      e.staggerTimer = 1.1;
-      e.openPunishTimer = 1.3;
-      addPopup(e.x, e.y - e.r - 36, 'انكسر الدرع!', '#60a5fa');
-      Sound.heavyHit();
-    } else if (!opts.armorPierce && facingPlayer && !opts.fromBehind) {
-      Sound.armorBlock();
-      addPopup(e.x, e.y - e.r - 32, 'درع أمامي! التفّ أو اخترق', '#93c5fd');
-    }
-  }
-
-  e.hp -= effectiveDmg;
-  e.hitFlash = 0.13;
-  e.vx = lerp(e.vx, knockX, 0.72);
-
-  if (opts.heavy && Save.data.settings.hitFlash !== false) {
-    State.hitstop = Math.max(State.hitstop, 0.032);
-    State.shake = Math.max(State.shake, 8);
-  }
-
-  if (e.state === 'windup' && (opts.isParryCounter || opts.crit || opts.heavy)) {
-    e.state = 'staggered';
-    e.stateTimer = 0;
-    e.staggerTimer = 1.25;
-    e.openPunishTimer = 1.45;
-    addPopup(e.x, e.y - e.r - 44, 'تمت المقاطعة!', '#fde047');
-  }
-
-  if (e.kind === 'boss' && !e.enraged && e.hp > 0 && e.hp <= e.maxHp * 0.5) {
-    e.enraged = true;
-    e.spd *= 1.24;
-    addShockwave(e.x, e.y, 120, '#ff4d6d');
-    spawnParticles(e.x, e.y, '#ff4d6d', 24, 320);
-    addPopup(e.x, e.y - e.r - 34, 'المرحلة الثانية: غضب الزعيم!', '#ff4d6d');
-    showMentorTip('الزعيم دخل المرحلة الثانية! أنماط هجومه تغيّرت فاحذر وتجنّب التسرع.', 3.8);
-  }
-
-  const label = opts.crit ? `⚡${Math.round(effectiveDmg)}!` : `${Math.round(effectiveDmg)}`;
-  addPopup(e.x, e.y - e.r - 22, label, opts.crit ? '#4ade80' : '#fde047');
-  spawnParticles(e.x, e.y, opts.crit ? '#4ade80' : e.color, opts.crit ? 11 : 7, 195);
-
-  if (e.hp <= 0) {
-    const wasStaggered = e.state === 'staggered' || (e.openPunishTimer || 0) > 0;
-    const idx = State.enemies.indexOf(e);
-    if (idx !== -1) State.enemies.splice(idx, 1);
-    if (wasStaggered) markChallengeProgress('stagger_kill', 1);
-    State.kills++;
-    State.stageKills++;
-    State.combo = Math.min(12, State.combo + 1);
-    markChallengeProgress('combo', State.combo);
-    State.comboTimer = 3.2;
-    const pts = (e.kind === 'boss' ? 500 : 95) * State.combo;
-    State.score += pts;
-    State.runCoins += e.kind === 'boss' ? 40 : 8;
-    if (e.kind === 'boss' || Math.random() < 0.08) State.runGems++;
-    State.xp += e.kind === 'boss' ? 45 : 14;
-    addShockwave(e.x, e.y, e.kind === 'boss' ? 110 : 52, e.color);
-    Sound.explode();
-    spawnParticles(e.x, e.y, e.color, e.kind === 'boss' ? 32 : 14, 290);
-
-    if (Math.random() < 0.35) {
-      State.pickups.push({
-        x: e.x, y: e.y - 10,
-        vy: -190,
-        kind: Math.random() < 0.55 ? 'coin' : 'heal',
-        life: 10
-      });
-    }
-
-    if (State.xp >= State.xpNeed) {
-      State.xp -= State.xpNeed;
-      State.level++;
-      State.xpNeed = Math.round(State.xpNeed * 1.35);
-      openLevelup();
-      return;
-    }
-
-    checkStageWinCondition();
-  }
-}
-
-function damagePlayer(dmg) {
-  const p = State.player;
-  if (!p || p.invuln > 0 || State.shieldTimer > 0 || State.stageCleared) return;
-
-  if (p.parryWindow > 0 && checkTimedParryHits()) {
-    return;
-  }
-
-  if (State.mentor && State.mentor.guardPulse <= 0 && Math.random() < 0.24) {
-    State.mentor.guardPulse = 0.45;
-    addShockwave(State.mentor.x, State.mentor.y, 56, '#4ade80');
-    addPopup(State.mentor.x, State.mentor.y - 28, 'حماية المرشد!', '#4ade80');
-    showMentorTip('تصدّيتُ لهجمة قريبة! استخدم (صد) أو (اندفاع) في الوقت المناسب.', 3.2);
-    return;
-  }
-
-  p.hp = Math.max(0, p.hp - dmg);
-  p.invuln = 0.48;
-  State.damageFlash = Save.data.settings.hitFlash !== false ? 0.24 : 0.08;
-  State.combo = 1;
-  updateChallengeHud();
-  State.shake = 12;
-  State.hitstop = 0.035;
-  addShockwave(p.x, p.y, 48, '#ff4d6d');
-  Sound.hit();
-  spawnParticles(p.x, p.y, '#ff4d6d', 13, 230);
-  if (p.hp < p.maxHp * 0.35) {
-    showMentorTip('صحتك منخفضة! اجمع كرات الشفاء أو فعّل درع الطاقة.', 3.4);
-  }
-  if (navigator.vibrate && Save.data.settings.vibe > 0) {
-    try { navigator.vibrate(Math.round(Save.data.settings.vibe * 0.35)); } catch (_) {}
-  }
-  if (p.hp <= 0) endRunScreen(false, 0);
-}
-
-function stepMentor(dt, enemyDt) {
-  const m = State.mentor;
-  const p = State.player;
-  if (!m || !p) return;
-
-  m.guardPulse = Math.max(0, m.guardPulse - dt);
-  m.atkCd = Math.max(0, m.atkCd - enemyDt);
-
-  const desiredX = clamp(p.x - p.facing * 56, 50, State.worldW - 50);
-  m.vx = lerp(m.vx, (desiredX - m.x) * 6.5, Math.min(1, dt * 10));
-  m.facing = p.facing;
-
-  for (const pr of State.projectiles) {
-    if (pr.fromEnemy && m.guardPulse <= 0 && Math.hypot(pr.x - m.x, pr.y - m.y) < 42) {
-      pr.fromEnemy = false;
-      pr.color = '#4ade80';
-      pr.vx = -pr.vx * 1.25;
-      pr.vy = -pr.vy * 1.25;
-      pr.dmg = p.baseDmg * 0.75;
-      m.guardPulse = 0.35;
-      addShockwave(m.x, m.y, 42, '#4ade80');
-      Sound.play(920, 0.07, 'sine', 0.1, 1320);
-    }
-  }
-
-  if (m.atkCd <= 0 && State.enemies.length > 0) {
-    const target = State.enemies.find(e => Math.hypot(e.x - m.x, e.y - m.y) < 320);
-    if (target) {
-      m.atkCd = 1.45;
-      const ang = Math.atan2(target.y - m.y, target.x - m.x);
-      State.projectiles.push({
-        x: m.x + m.facing * 18,
-        y: m.y - 4,
-        vx: Math.cos(ang) * 580,
-        vy: Math.sin(ang) * 580,
-        r: 5.5,
-        dmg: p.baseDmg * 0.5,
-        fromEnemy: false,
-        color: '#4ade80',
-        trail: [],
-        life: 0.85
-      });
-    }
-  }
-
-  const mPrevY = m.y;
-  m.vy += 1650 * dt;
-  m.x = clamp(m.x + m.vx * dt, m.r + 16, State.worldW - m.r - 16);
-  m.y += m.vy * dt;
-  for (const pl of State.platforms) {
-    const withinX = m.x + m.r * 0.5 > pl.x && m.x - m.r * 0.5 < pl.x + pl.w;
-    if (withinX && m.vy >= 0 && mPrevY + m.r <= pl.y + 10 && m.y + m.r >= pl.y) {
-      m.y = pl.y - m.r;
-      m.vy = 0;
-    }
-  }
-}
-
-function stepSimulation(dt) {
-  const p = State.player;
-  if (!p || State.stageCleared) return;
-
-  State.time += dt;
-  State.damageFlash = Math.max(0, State.damageFlash - dt);
-  if (State.mentorTimer > 0) {
-    State.mentorTimer -= dt;
-    if (State.mentorTimer <= 0) $('mentorBanner').classList.add('hidden');
-  }
-  if (State.comboTimer > 0) {
-    State.comboTimer -= dt;
-    if (State.comboTimer <= 0) {
-      State.combo = 1;
-      updateChallengeHud();
-    }
-  }
-
-  for (const pl of State.platforms) {
-    if (pl.moving) {
-      const nextX = pl.baseX + Math.sin(State.time * 1.4 + pl.phase) * pl.ampX;
-      pl.dx = nextX - pl.x;
-      pl.x = nextX;
-    } else {
-      pl.dx = 0;
-    }
-  }
-
-  for (const b of State.coverBarriers) {
-    if (b.brokenTimer > 0) {
-      b.brokenTimer -= dt;
-      if (b.brokenTimer <= 0) {
-        b.hp = b.maxHp;
-        addShockwave(b.x + b.w / 2, b.y + b.h / 2, 46, '#38f8ff');
-      }
-    }
-  }
-
-  for (const cell of State.volatileCells) {
-    if (!cell.active && cell.respawnTimer > 0) {
-      cell.respawnTimer -= dt;
-      if (cell.respawnTimer <= 0) cell.active = true;
-    }
-  }
-
-  for (const k of Object.keys(State.cd)) {
-    if (State.cd[k] > 0) State.cd[k] = Math.max(0, State.cd[k] - dt);
-  }
-  if (State.shieldTimer > 0) State.shieldTimer = Math.max(0, State.shieldTimer - dt);
-  if (State.slowTimer > 0) State.slowTimer = Math.max(0, State.slowTimer - dt);
-
-  p.energy = Math.min(100, p.energy + dt * 4.5);
-  p.slashCd = Math.max(0, p.slashCd - dt);
-  p.shootCd = Math.max(0, p.shootCd - dt);
-  p.dashCd = Math.max(0, p.dashCd - dt);
-  p.parryCd = Math.max(0, p.parryCd - dt);
-  p.invuln = Math.max(0, p.invuln - dt);
-  p.landSquash = Math.max(0, p.landSquash - dt * 5);
-
-  if (p.parryWindow > 0) {
-    p.parryWindow = Math.max(0, p.parryWindow - dt);
-    checkTimedParryHits();
-  }
-  if (p.parryArc) {
-    p.parryArc.life -= dt;
-    p.parryArc.x = p.x;
-    p.parryArc.y = p.y;
-    if (p.parryArc.life <= 0) p.parryArc = null;
-  }
-
-  if (p.slashArc) {
-    p.slashArc.life -= dt;
-    p.slashArc.x = p.x;
-    p.slashArc.y = p.y;
-    if (p.slashArc.life <= 0) p.slashArc = null;
-  }
-
-  let moveX = State.input.joyX;
-  if (State.input.left) moveX -= 1;
-  if (State.input.right) moveX += 1;
-  moveX = clamp(moveX, -1, 1);
-
-  if (p.dashTimer > 0) {
-    p.dashTimer = Math.max(0, p.dashTimer - dt);
-  } else {
-    if (Math.abs(moveX) > 0.1) {
-      p.facing = moveX > 0 ? 1 : -1;
-      p.vx = lerp(p.vx, moveX * p.spd, Math.min(1, dt * 16));
-    } else {
-      p.vx = lerp(p.vx, 0, Math.min(1, dt * 14));
-    }
-    p.vy += 1750 * dt;
-  }
-
-  p.coyoteTimer = p.onGround ? 0.1 : Math.max(0, p.coyoteTimer - dt);
-  p.jumpBuffer = (State.input.jump || p.jumpBuffer > 0) ? Math.max(p.jumpBuffer, State.input.jump ? 0.14 : 0) - dt : 0;
-  if (p.jumpBuffer > 0 && (p.onGround || p.coyoteTimer > 0 || p.jumpsLeft > 0)) {
-    p.vy = -660;
-    p.onGround = false;
-    p.coyoteTimer = 0;
-    p.jumpsLeft = Math.max(0, p.jumpsLeft - 1);
-    p.jumpBuffer = 0;
-    addShockwave(p.x, p.y + 18, 28, p.color);
-    Sound.play(380, 0.08, 'sine', 0.1, 620);
-  }
-
-  const wasOnGround = p.onGround;
-  p.x = clamp(p.x + p.vx * dt, p.r + 16, State.worldW - p.r - 16);
-  const prevY = p.y;
-  p.y += p.vy * dt;
-  p.onGround = false;
-
-  for (const pl of State.platforms) {
-    const withinX = p.x + p.r * 0.6 > pl.x && p.x - p.r * 0.6 < pl.x + pl.w;
-    if (withinX && p.vy >= 0 && prevY + p.r <= pl.y + 10 && p.y + p.r >= pl.y) {
-      if (!wasOnGround && p.vy > 220) p.landSquash = 1;
-      p.y = pl.y - p.r;
-      p.vy = 0;
-      p.onGround = true;
-      p.jumpsLeft = 2;
-      if (pl.dx) p.x = clamp(p.x + pl.dx, p.r + 16, State.worldW - p.r - 16);
-    }
-  }
-
-  const enemyDt = State.slowTimer > 0 ? dt * 0.42 : dt;
-  stepMentor(dt, enemyDt);
-
-  State.hazardTimer -= enemyDt;
-  if (State.hazardTimer <= 0 && State.levelStage >= 2) {
-    spawnHazardZone();
-    State.hazardTimer = 5.4;
-  }
-
-  State.hazards = State.hazards.filter(hz => {
-    if (hz.warnTimer > 0) {
-      hz.warnTimer -= enemyDt;
-      return true;
-    }
-    hz.activeTimer -= enemyDt;
-    if (!hz.hitDone && p.onGround && Math.abs(p.x - hz.x) <= hz.w * 0.5 && Math.abs(p.y + p.r - hz.y) <= 22) {
-      hz.hitDone = true;
-      damagePlayer(hz.dmg);
-    }
-    return hz.activeTimer > 0;
-  });
-
-  if (State.levelStage % 10 === 0 && !State.bossSpawned) {
-    spawnEnemy(true);
-  } else {
-    State.spawnTimer -= enemyDt;
-    const remaining = Math.max(0, State.stageTarget - State.stageKills);
-    if (State.spawnTimer <= 0 && State.enemies.length < Math.min(remaining, 4 + Math.min(4, Math.floor(State.levelStage / 15)))) {
-      const waveIdx = Math.floor(State.stageKills / 2);
-      const roleOrder = waveIdx % 2 === 0 ? ['tank', 'shooter', 'rusher', 'support'] : ['support', 'rusher', 'tank', 'shooter'];
-      spawnEnemy(false, roleOrder[State.enemies.length % roleOrder.length]);
-      State.spawnTimer = Math.max(0.55, 1.25 - (State.levelStage % 10) * 0.05);
-    }
-  }
-
-  for (const e of [...State.enemies]) {
-    e.hitFlash = Math.max(0, e.hitFlash - dt);
-    e.openPunishTimer = Math.max(0, (e.openPunishTimer || 0) - enemyDt);
-
-    if (e.kind === 'support') {
-      e.supportPulseCd = (e.supportPulseCd || 2.6) - enemyDt;
-      if (e.supportPulseCd <= 0) {
-        e.supportPulseCd = 3.0;
-        addShockwave(e.x, e.y, 115, '#4ade80');
-        for (const ally of State.enemies) {
-          if (ally !== e && Math.hypot(ally.x - e.x, ally.y - e.y) <= 230) {
-            ally.hp = Math.min(ally.maxHp, ally.hp + ally.maxHp * 0.12);
-            if (ally.maxShieldHp > 0) ally.shieldHp = Math.min(ally.maxShieldHp, (ally.shieldHp || 0) + 18);
-            ally.openPunishTimer = 0;
-          }
-        }
-      }
-    }
-
-    if ((e.burnTimer || 0) > 0) {
-      e.burnTimer -= enemyDt;
-      e.burnTick = (e.burnTick || 0) + enemyDt;
-      if (e.burnTick >= 0.45) {
-        e.burnTick = 0;
-        damageEnemy(e, Math.max(4, e.burnDmg || 6), 0);
-        if (!State.enemies.includes(e)) continue;
-      }
-    }
-
-    const rateMult = e.kind === 'boss' && e.enraged ? 1.28 : 1;
-    const dx = p.x - e.x;
-    const dy = p.y - e.y;
-    const distX = Math.abs(dx);
-
-    if (e.state === 'staggered') {
-      e.staggerTimer = Math.max(0, (e.staggerTimer || 0) - enemyDt);
-      e.vx = lerp(e.vx, 0, Math.min(1, enemyDt * 7));
-      if (e.staggerTimer <= 0) {
-        e.state = 'recover';
-        e.stateTimer = 0.2;
-      }
-    } else if (e.state === 'chase') {
-      e.stateTimer += enemyDt * rateMult;
-      const dir = dx >= 0 ? 1 : -1;
-      e.aimDir = dir;
-      const spdMult = (e.kind === 'shooter' || e.kind === 'support') && distX < 190 ? -0.65 : 1;
-      e.vx = lerp(e.vx, dir * e.spd * spdMult, Math.min(1, enemyDt * 8));
-
-      if ((e.kind === 'shooter' || e.kind === 'support') && dy < -65 && distX < 340 && e.stateTimer > 1.2 && e.onGround) {
-        e.vy = -620;
-        e.onGround = false;
-        e.stateTimer = 0;
-      }
-
-      if (e.kind === 'boss' && e.stateTimer > (e.enraged ? 1.05 : 1.35)) {
-        e.bossPattern = (e.bossPattern + 1) % (e.enraged ? 4 : 3);
-        e.state = 'windup';
-        e.stateTimer = 0;
-        e.windupDur = e.enraged ? 0.44 : 0.56;
-        e.aimAngle = Math.atan2(dy, dx);
-        e.aimDir = dx >= 0 ? 1 : -1;
-      } else if ((e.kind === 'shooter' && distX < 470 && e.stateTimer > 1.45) ||
-                 ((e.kind === 'rusher' || e.kind === 'tank') && distX < 255 && e.stateTimer > 1.35)) {
-        e.state = 'windup';
-        e.stateTimer = 0;
-        e.windupDur = e.kind === 'shooter' ? 0.52 : (e.kind === 'tank' ? 0.58 : 0.46);
-        e.aimAngle = Math.atan2(dy, dx);
-        e.aimDir = dx >= 0 ? 1 : -1;
-      }
-    } else if (e.state === 'windup') {
-      e.stateTimer += enemyDt * rateMult;
-      e.vx = lerp(e.vx, 0, Math.min(1, enemyDt * 14));
-      if (e.stateTimer < e.windupDur * 0.72) {
-        e.aimAngle = Math.atan2(p.y - e.y, p.x - e.x);
-        e.aimDir = (p.x - e.x) >= 0 ? 1 : -1;
-      }
-      if (e.stateTimer >= e.windupDur) {
-        e.state = 'attack';
-        e.stateTimer = 0;
-        const dir = e.aimDir || (dx >= 0 ? 1 : -1);
-        if (e.kind === 'shooter') {
-          State.projectiles.push({
-            x: e.x + Math.cos(e.aimAngle) * (e.r + 8),
-            y: e.y + Math.sin(e.aimAngle) * (e.r + 8),
-            vx: Math.cos(e.aimAngle) * 335,
-            vy: Math.sin(e.aimAngle) * 335,
-            r: 6.5,
-            dmg: e.dmg,
-            fromEnemy: true,
-            color: '#f472b6',
-            trail: [],
-            life: 2.6
-          });
-        } else if (e.kind === 'boss') {
-          if (e.bossPattern === 0) {
-            e.vx = dir * (e.spd * (e.enraged ? 2.95 : 2.55));
-          } else if (e.bossPattern === 1) {
-            e.vy = -610;
-            e.vx = dir * (e.spd * 1.45);
-            addShockwave(e.x, e.y + e.r, 85, e.color);
-          } else if (e.bossPattern === 2) {
-            const spreads = e.enraged ? [-0.3, -0.1, 0.1, 0.3] : [-0.2, 0, 0.2];
-            for (const spread of spreads) {
-              const ang = e.aimAngle + spread;
-              State.projectiles.push({
-                x: e.x + Math.cos(ang) * (e.r + 8),
-                y: e.y + Math.sin(ang) * (e.r + 8),
-                vx: Math.cos(ang) * (e.enraged ? 355 : 305),
-                vy: Math.sin(ang) * (e.enraged ? 355 : 305),
-                r: 7,
-                dmg: e.dmg * 0.85,
-                fromEnemy: true,
-                color: e.color,
-                trail: [],
-                life: 2.8
-              });
-            }
-          } else {
-            State.hazards.push({
-              x: clamp(p.x, 120, State.worldW - 120),
-              y: State.worldH - 80,
-              w: 130,
-              h: 14,
-              warnTimer: 0.8,
-              activeTimer: 0.9,
-              dmg: e.dmg * 0.9,
-              hitDone: false
-            });
-          }
-        } else {
-          e.vx = dir * (e.spd * (e.kind === 'tank' ? 1.85 : 2.35));
-        }
-      }
-    } else if (e.state === 'attack') {
-      e.stateTimer += enemyDt * rateMult;
-      if (e.stateTimer >= 0.32) {
-        e.state = 'recover';
-        e.stateTimer = 0;
-        e.openPunishTimer = 0.85;
-      }
-    } else if (e.state === 'recover') {
-      e.stateTimer += enemyDt * rateMult;
-      e.vx = lerp(e.vx, 0, Math.min(1, enemyDt * 9));
-      if (e.stateTimer >= (e.kind === 'boss' ? (e.enraged ? 0.42 : 0.58) : 0.48)) {
-        e.state = 'chase';
-        e.stateTimer = 0;
-      }
-    }
-
-    const ePrevY = e.y;
-    e.vy += 1650 * enemyDt;
-    e.x = clamp(e.x + e.vx * enemyDt, e.r + 16, State.worldW - e.r - 16);
-    e.y += e.vy * enemyDt;
-    e.onGround = false;
-
-    for (const pl of State.platforms) {
-      const withinX = e.x + e.r * 0.5 > pl.x && e.x - e.r * 0.5 < pl.x + pl.w;
-      if (withinX && e.vy >= 0 && ePrevY + e.r <= pl.y + 10 && e.y + e.r >= pl.y) {
-        e.y = pl.y - e.r;
-        e.vy = 0;
-        e.onGround = true;
-      }
-    }
-
-    if (Math.hypot(e.x - p.x, e.y - p.y) < e.r + p.r) {
-      damagePlayer(e.dmg);
-    }
-  }
-
-  State.projectiles = State.projectiles.filter(pr => {
-    const m = pr.fromEnemy && State.slowTimer > 0 ? 0.42 : 1;
-    if (!pr.trail) pr.trail = [];
-    pr.trail.push({ x: pr.x, y: pr.y });
-    if (pr.trail.length > 6) pr.trail.shift();
-    pr.x += pr.vx * dt * m;
-    pr.y += pr.vy * dt * m;
-    pr.life -= dt;
-    if (pr.life <= 0) return false;
-
-    for (const b of State.coverBarriers) {
-      if (b.brokenTimer <= 0 && pr.x + pr.r > b.x && pr.x - pr.r < b.x + b.w && pr.y + pr.r > b.y && pr.y - pr.r < b.y + b.h) {
-        if (pr.fromEnemy) {
-          b.hp -= pr.dmg * 1.4;
-          spawnParticles(pr.x, pr.y, '#38f8ff', 6, 150);
-          if (b.hp <= 0) {
-            b.hp = 0;
-            b.brokenTimer = 5.5;
-            addPopup(b.x, b.y - 12, 'انهار الحاجز!', '#94a3b8');
-          }
-          return false;
-        }
-      }
-    }
-
-    if (pr.fromEnemy) {
-      if (Math.hypot(pr.x - p.x, pr.y - p.y) < pr.r + p.r) {
-        damagePlayer(pr.dmg);
-        return false;
-      }
-    } else {
-      for (const e of [...State.enemies]) {
-        if (Math.hypot(pr.x - e.x, pr.y - e.y) < pr.r + e.r) {
-          const pushX = (pr.vx >= 0 ? 1 : -1) * (pr.knock || 140);
-          const isCrit = (e.openPunishTimer || 0) > 0 || pr.weaponId === 'blaster' && e.state === 'staggered';
-          const isArmorPierce = pr.weaponId === 'laser' || pr.weaponId === 'meteor';
-          damageEnemy(e, pr.dmg * (isCrit ? 1.45 : 1), pushX, { crit: isCrit, heavy: pr.weaponId === 'meteor' || pr.weaponId === 'shotgun', armorPierce: isArmorPierce });
-
-          if (pr.weaponId === 'meteor') {
-            addShockwave(pr.x, pr.y, 76, '#fb923c');
-            spawnParticles(pr.x, pr.y, '#fb923c', 12, 230);
-            for (const other of [...State.enemies]) {
-              if (other !== e && Math.hypot(other.x - pr.x, other.y - pr.y) <= 82) {
-                damageEnemy(other, pr.dmg * 0.55, (other.x >= pr.x ? 1 : -1) * 150, { armorPierce: true });
-              }
-            }
-          } else if (pr.weaponId === 'volt') {
-            const chainTarget = State.enemies.find(other => other !== e && Math.hypot(other.x - e.x, other.y - e.y) <= 170);
-            if (chainTarget) {
-              addChainBolt(e.x, e.y, chainTarget.x, chainTarget.y);
-              damageEnemy(chainTarget, pr.dmg * 0.65, 0);
-            }
-          }
-
-          if (pr.weaponId === 'laser') {
-            return true;
-          }
-          return false;
-        }
-      }
-    }
-    return true;
-  });
-
-  State.particles = State.particles.filter(pt => {
-    pt.x += pt.vx * dt;
-    pt.y += pt.vy * dt;
-    pt.vy += 320 * dt;
-    pt.life -= dt;
-    return pt.life > 0;
-  });
-
-  State.shockwaves = State.shockwaves.filter(sw => {
-    sw.r = lerp(sw.r, sw.maxR, Math.min(1, dt * 14));
-    sw.life -= dt;
-    return sw.life > 0;
-  });
-
-  State.beams = State.beams.filter(bm => {
-    bm.life -= dt;
-    return bm.life > 0;
-  });
-
-  State.bolts = State.bolts.filter(bl => {
-    bl.life -= dt;
-    return bl.life > 0;
-  });
-
-  State.pickups = State.pickups.filter(pk => {
-    pk.vy += 900 * dt;
-    pk.y = Math.min(State.worldH - 92, pk.y + pk.vy * dt);
-    pk.life -= dt;
-    if (Math.hypot(pk.x - p.x, pk.y - p.y) < p.r + 18) {
-      if (pk.kind === 'coin') { State.runCoins += 10; addPopup(p.x, p.y - 30, '+10 🪙', '#fde047'); }
-      else { p.hp = Math.min(p.maxHp, p.hp + 25); addPopup(p.x, p.y - 30, '+25 ❤', '#4ade80'); }
-      Sound.pickup();
-      return false;
-    }
-    return pk.life > 0;
-  });
-
-  State.popups = State.popups.filter(pop => {
-    pop.y -= 38 * dt;
-    pop.life -= dt;
-    return pop.life > 0;
-  });
-
-  const viewW = State.width / State.zoom;
-  const viewH = State.height / State.zoom;
-  const lookAhead = p.facing * 42;
-  const targetCamX = clamp(p.x + lookAhead - viewW * 0.45, 0, Math.max(0, State.worldW - viewW));
-  const targetCamY = clamp(p.y - viewH * 0.65, 0, Math.max(0, State.worldH - viewH));
-  State.camX = lerp(State.camX, targetCamX, Math.min(1, dt * 9));
-  State.camY = lerp(State.camY, targetCamY, Math.min(1, dt * 8.5));
-  State.shake = Math.max(0, State.shake - dt * 35);
-
-  const isl = getIslandByLevel(State.levelStage);
-  $('hpVal').textContent = Math.ceil(p.hp);
-  $('maxHpVal').textContent = p.maxHp;
-  $('energyVal').textContent = Math.round(p.energy);
-  $('hpBar').style.width = `${(p.hp / p.maxHp) * 100}%`;
-  $('energyBar').style.width = `${clamp(p.energy, 0, 100)}%`;
-  $('xpBar').style.width = `${(State.xp / State.xpNeed) * 100}%`;
-  $('stageHudTitle').textContent = `المستوى ${State.levelStage}/100`;
-  $('stageHudSub').textContent = State.levelStage % 10 === 0
-    ? `زعيم: ${isl.bossName}`
-    : `${isl.name} • ${Math.min(State.stageKills, State.stageTarget)}/${State.stageTarget}`;
-  $('lvVal').textContent = State.level;
-  $('comboVal').textContent = `x${State.combo}`;
-  $('scoreVal').textContent = State.score;
-  $('coinVal').textContent = Save.data.coins + State.runCoins;
-  $('gemVal').textContent = Save.data.gems + State.runGems;
-  updateChallengeHud();
-
-  for (const ab of ABILITY_META) {
-    const btn = $('ab' + ab.id[0].toUpperCase() + ab.id.slice(1));
-    if (!btn) continue;
-    const cdEl = btn.querySelector('.cd');
-    cdEl.style.transform = `scaleY(${clamp(State.cd[ab.id] / ab.cd, 0, 1)})`;
-    btn.classList.toggle('low-en', p.energy < ab.cost);
-  }
-}
-
-function drawJoint(x, y, r, fill, stroke = null) {
-  ctx.fillStyle = fill;
-  ctx.beginPath();
-  ctx.arc(x, y, r, 0, Math.PI * 2);
-  ctx.fill();
-  if (stroke) {
-    ctx.strokeStyle = stroke;
-    ctx.lineWidth = 1.4;
-    ctx.stroke();
-  }
-}
-
-function drawEquippedWeaponInHand(wId, color) {
-  if (wId === 'shotgun') {
-    ctx.fillStyle = '#1e293b';
-    ctx.strokeStyle = '#fb923c';
-    ctx.lineWidth = 1.8;
-    ctx.fillRect(14, -4.5, 19, 9);
-    ctx.strokeRect(14, -4.5, 19, 9);
-    ctx.fillStyle = '#fde047';
-    ctx.fillRect(32, -3.5, 7, 2.3);
-    ctx.fillRect(32, 1.2, 7, 2.3);
-  } else if (wId === 'laser') {
-    ctx.fillStyle = '#18181b';
-    ctx.strokeStyle = '#fb7185';
-    ctx.lineWidth = 1.8;
-    ctx.fillRect(14, -4, 17, 8);
-    ctx.strokeRect(14, -4, 17, 8);
-    ctx.fillStyle = '#ffe4e6';
-    ctx.fillRect(31, -2.2, 9, 4.4);
-  } else if (wId === 'meteor') {
-    ctx.fillStyle = '#7c2d12';
-    ctx.strokeStyle = '#fb923c';
-    ctx.lineWidth = 1.8;
-    ctx.beginPath();
-    ctx.arc(24, 0, 7, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = '#fde047';
-    ctx.beginPath();
-    ctx.arc(25, -1, 3.2, 0, Math.PI * 2);
-    ctx.fill();
-  } else if (wId === 'volt') {
-    ctx.fillStyle = '#1e1b4b';
-    ctx.strokeStyle = '#fde047';
-    ctx.lineWidth = 1.8;
-    ctx.fillRect(14, -4, 16, 8);
-    ctx.strokeRect(14, -4, 16, 8);
-    ctx.fillStyle = '#fef08a';
-    ctx.beginPath();
-    ctx.moveTo(30, -5.5);
-    ctx.lineTo(39, 0);
-    ctx.lineTo(31, 1.2);
-    ctx.lineTo(40, 6.5);
-    ctx.closePath();
-    ctx.fill();
-  } else {
-    ctx.fillStyle = '#1e293b';
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 1.8;
-    ctx.fillRect(15, -4, 16, 8);
-    ctx.strokeRect(15, -4, 16, 8);
-    ctx.fillStyle = '#e0f2fe';
-    ctx.fillRect(29, -2, 7, 4);
-  }
-}
-
-function drawMentor(m) {
-  const step = Math.sin(State.time * 14 + m.x * 0.02) * 8;
-  ctx.save();
-  ctx.translate(m.x, m.y + 4);
-  ctx.scale(m.facing, 1);
-
-  const capeGrad = ctx.createLinearGradient(-8, -10, -25, 7);
-  capeGrad.addColorStop(0, '#4ade80');
-  capeGrad.addColorStop(1, 'rgba(22,163,74,0.18)');
-  ctx.fillStyle = capeGrad;
-  ctx.beginPath();
-  ctx.moveTo(-8, -10);
-  ctx.lineTo(-25 - Math.sin(State.time * 12) * 3, -3);
-  ctx.lineTo(-14, 7);
-  ctx.closePath();
-  ctx.fill();
-
-  ctx.strokeStyle = '#4ade80';
-  ctx.lineWidth = 5;
-  ctx.lineCap = 'round';
-  ctx.beginPath();
-  ctx.moveTo(-3, 7);
-  ctx.lineTo(-6 - step * 0.5, 20);
-  ctx.moveTo(3, 7);
-  ctx.lineTo(6 + step * 0.5, 20);
-  ctx.stroke();
-
-  const chestGrad = ctx.createLinearGradient(-10, -11, 10, 8);
-  chestGrad.addColorStop(0, '#166534');
-  chestGrad.addColorStop(1, '#052e16');
-  ctx.fillStyle = chestGrad;
-  ctx.strokeStyle = '#86efac';
-  ctx.lineWidth = 2.3;
-  ctx.beginPath();
-  ctx.moveTo(-10, -11);
-  ctx.lineTo(10, -11);
-  ctx.lineTo(8, 8);
-  ctx.lineTo(-8, 8);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-
-  ctx.fillStyle = '#4ade80';
-  ctx.beginPath();
-  ctx.moveTo(1, -6);
-  ctx.lineTo(6, -1);
-  ctx.lineTo(1, 4);
-  ctx.lineTo(-4, -1);
-  ctx.closePath();
-  ctx.fill();
-
-  ctx.fillStyle = '#dcfce7';
-  ctx.strokeStyle = '#4ade80';
-  ctx.lineWidth = 1.9;
-  ctx.beginPath();
-  ctx.arc(0, -17, 7.2, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-  ctx.fillStyle = '#052e16';
-  ctx.fillRect(1, -19, 7, 3.5);
-  ctx.fillStyle = '#4ade80';
-  ctx.fillRect(3, -18, 4, 1.5);
-
-  ctx.save();
-  ctx.strokeStyle = '#86efac';
-  ctx.fillStyle = m.guardPulse > 0 ? 'rgba(134,239,172,0.45)' : 'rgba(74,222,128,0.18)';
-  ctx.lineWidth = 2.8;
-  ctx.beginPath();
-  ctx.arc(13, -3, 14.5, -0.95, 0.95);
-  ctx.fill();
-  ctx.stroke();
-  ctx.restore();
-
-  ctx.restore();
-}
-
-function drawVanguard(p) {
-  const moving = Math.abs(p.vx) > 22;
-  const runCycle = State.time * 18;
-  const hipSwing = moving ? Math.sin(runCycle) * 14 : Math.sin(State.time * 3.5) * 1.5;
-  const kneeSwing = moving ? Math.max(-6, Math.cos(runCycle) * 12) : 2;
-  const liftAir = !p.onGround ? clamp(p.vy * -0.014, -10, 8) : 0;
-  const lean = clamp(p.vx * 0.0006, -0.24, 0.24);
-  const recoil = p.shootCd > 0 ? -3.5 : 0;
-  const sqX = 1 + p.landSquash * 0.14;
-  const sqY = 1 - p.landSquash * 0.12;
-
-  ctx.save();
-  ctx.translate(p.x, p.y + 4);
-  if (p.invuln > 0 && Math.floor(State.time * 24) % 2 === 0) ctx.globalAlpha = 0.55;
-
-  const shGrad = ctx.createRadialGradient(0, 22, 2, 0, 22, 25);
-  shGrad.addColorStop(0, 'rgba(0,0,0,0.55)');
-  shGrad.addColorStop(1, 'rgba(0,0,0,0)');
-  ctx.fillStyle = shGrad;
-  ctx.beginPath();
-  ctx.ellipse(0, 22, 25, 6.5, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.rotate(lean);
-  ctx.scale(p.facing * sqX, sqY);
-
-  const trailLen = p.dashTimer > 0 ? 48 : (moving ? 30 : 16) + Math.sin(State.time * 22) * 4;
-  ctx.strokeStyle = p.dashTimer > 0 ? '#fde047' : p.accent;
-  ctx.lineWidth = p.id === 'warden' ? 6 : 4.8;
-  ctx.lineCap = 'round';
-  ctx.beginPath();
-  ctx.moveTo(-11, -10);
-  ctx.quadraticCurveTo(-23, -17 - Math.sin(State.time * 14) * 5, -14 - trailLen, -6 + Math.cos(State.time * 16) * 6);
-  ctx.stroke();
-
-  ctx.fillStyle = p.accent;
-  ctx.globalAlpha = (p.invuln > 0 && Math.floor(State.time * 24) % 2 === 0) ? 0.35 : 0.78;
-  ctx.beginPath();
-  ctx.moveTo(-8, -9);
-  ctx.lineTo(-24, -22);
-  ctx.lineTo(-14, -3);
-  ctx.closePath();
-  ctx.fill();
-  ctx.globalAlpha = (p.invuln > 0 && Math.floor(State.time * 24) % 2 === 0) ? 0.55 : 1;
-
-  const bHipX = -4, bHipY = 7;
-  const bKneeX = bHipX - hipSwing * 0.65, bKneeY = bHipY + 8 + liftAir * 0.4;
-  const bFootX = bKneeX - hipSwing * 0.55 - kneeSwing * 0.25, bFootY = 21 + liftAir;
-  ctx.strokeStyle = '#475569';
-  ctx.lineWidth = 6.5;
-  ctx.lineJoin = 'round';
-  ctx.beginPath();
-  ctx.moveTo(bHipX, bHipY);
-  ctx.lineTo(bKneeX, bKneeY);
-  ctx.lineTo(bFootX, bFootY);
-  ctx.stroke();
-  drawJoint(bKneeX, bKneeY, 2.6, '#94a3b8');
-  ctx.fillStyle = '#64748b';
-  ctx.fillRect(bFootX - 3, bFootY - 2, 11, 5);
-
-  const bShX = -4, bShY = -8;
-  const bElbX = bShX + hipSwing * 0.45, bElbY = bShY + 7;
-  const bHandX = bElbX + hipSwing * 0.35, bHandY = bElbY + 6;
-  ctx.strokeStyle = '#334155';
-  ctx.lineWidth = 5;
-  ctx.beginPath();
-  ctx.moveTo(bShX, bShY);
-  ctx.lineTo(bElbX, bElbY);
-  ctx.lineTo(bHandX, bHandY);
-  ctx.stroke();
-  drawJoint(bElbX, bElbY, 2.3, '#64748b');
-
-  const torsoGrad = ctx.createLinearGradient(-12, -11, 12, 8);
-  torsoGrad.addColorStop(0, '#1e293b');
-  torsoGrad.addColorStop(1, '#090f1e');
-  ctx.fillStyle = torsoGrad;
-  ctx.strokeStyle = p.color;
-  ctx.lineWidth = p.id === 'warden' ? 3.2 : 2.6;
-  ctx.beginPath();
-  ctx.moveTo(-12, -11);
-  ctx.lineTo(12, -11);
-  ctx.lineTo(9, 8);
-  ctx.lineTo(-9, 8);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-
-  ctx.fillStyle = p.color;
-  ctx.beginPath();
-  ctx.moveTo(2, -7);
-  ctx.lineTo(9, -1.5);
-  ctx.lineTo(2, 4);
-  ctx.lineTo(-3.5, -1.5);
-  ctx.closePath();
-  ctx.fill();
-  drawJoint(2, -1.5, 2.2, '#ffffff');
-
-  const fHipX = 4, fHipY = 7;
-  const fKneeX = fHipX + hipSwing * 0.65, fKneeY = fHipY + 8 + liftAir * 0.4;
-  const fFootX = fKneeX + hipSwing * 0.55, fFootY = 21 + liftAir;
-  ctx.strokeStyle = '#cbd5e1';
-  ctx.lineWidth = 7;
-  ctx.beginPath();
-  ctx.moveTo(fHipX, fHipY);
-  ctx.lineTo(fKneeX, fKneeY);
-  ctx.lineTo(fFootX, fFootY);
-  ctx.stroke();
-  drawJoint(fKneeX, fKneeY, 3.2, p.color, '#ffffff');
-  ctx.fillStyle = p.color;
-  ctx.fillRect(fFootX - 3, fFootY - 2, 12, 5);
-
-  const helmGrad = ctx.createLinearGradient(-10, -29, 12, -12);
-  helmGrad.addColorStop(0, '#ffffff');
-  helmGrad.addColorStop(1, '#94a3b8');
-  ctx.fillStyle = helmGrad;
-  ctx.strokeStyle = p.color;
-  ctx.lineWidth = 2.3;
-  ctx.beginPath();
-  ctx.moveTo(-11, -13);
-  ctx.quadraticCurveTo(0, -32, 13, -20);
-  ctx.lineTo(11, -12);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-
-  ctx.fillStyle = '#071226';
-  ctx.beginPath();
-  ctx.moveTo(1, -22.5);
-  ctx.lineTo(13.5, -20);
-  ctx.lineTo(11, -13.5);
-  ctx.lineTo(2, -13.5);
-  ctx.closePath();
-  ctx.fill();
-  ctx.fillStyle = p.color;
-  ctx.fillRect(4, -19.5, 7.5, 3);
-
-  ctx.save();
-  ctx.translate(3 + recoil, -6);
-  drawJoint(0, 0, 3.6, p.color, '#ffffff');
-  ctx.strokeStyle = '#e2e8f0';
-  ctx.lineWidth = 5;
-  ctx.beginPath();
-  ctx.moveTo(0, 0);
-  ctx.lineTo(11, 2);
-  ctx.lineTo(16, 0);
-  ctx.stroke();
-  drawJoint(11, 2, 2.4, '#94a3b8');
-  drawEquippedWeaponInHand(Save.data.weapon, p.color);
-  ctx.restore();
-  ctx.restore();
-
-  if (p.parryArc) {
-    const aRatio = clamp(p.parryArc.life / Math.max(0.01, p.parryArc.maxLife), 0, 1);
-    ctx.save();
-    ctx.translate(p.x, p.y);
-    ctx.scale(p.parryArc.dir, 1);
-    ctx.strokeStyle = '#4ade80';
-    ctx.fillStyle = `rgba(74,222,128,${0.25 * aRatio})`;
-    ctx.lineWidth = 3.5;
-    ctx.beginPath();
-    ctx.arc(10, 0, 32, -1.05, 1.05);
-    ctx.fill();
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  if (State.shieldTimer > 0) {
-    ctx.save();
-    ctx.strokeStyle = 'rgba(56,248,255,0.9)';
-    ctx.fillStyle = 'rgba(56,248,255,0.1)';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, p.r + 14 + Math.sin(State.time * 12) * 1.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.restore();
-  }
-}
-
-function drawBossSignature(e, s, bodyCol) {
-  const id = e.islandId || 1;
-  ctx.save();
-  ctx.strokeStyle = e.enraged ? '#ff4d6d' : bodyCol;
-  ctx.lineWidth = e.enraged ? 3 : 2.4;
-  if (id === 1) {
-    ctx.beginPath();
-    ctx.arc(0, 0, e.r + 9, -0.8, 0.8);
-    ctx.stroke();
-  } else if (id === 2 || id === 8) {
-    ctx.fillStyle = e.enraged ? '#ff4d6d' : bodyCol;
-    for (let i = -1; i <= 1; i++) {
-      ctx.beginPath();
-      ctx.moveTo(i * 11 * s, -22 * s);
-      ctx.lineTo(i * 14 * s, -34 * s);
-      ctx.lineTo((i * 11 + 6) * s, -22 * s);
-      ctx.closePath();
-      ctx.fill();
-    }
-  } else if (id === 3 || id === 7) {
-    ctx.strokeStyle = '#e0f2fe';
-    ctx.beginPath();
-    ctx.moveTo(0, -e.r - 12);
-    ctx.lineTo(e.r + 10, 0);
-    ctx.lineTo(0, e.r + 10);
-    ctx.lineTo(-e.r - 10, 0);
-    ctx.closePath();
-    ctx.stroke();
-  } else {
-    ctx.beginPath();
-    ctx.moveTo(-12 * s, -22 * s);
-    ctx.lineTo(-22 * s, -34 * s);
-    ctx.moveTo(12 * s, -22 * s);
-    ctx.lineTo(22 * s, -34 * s);
-    ctx.stroke();
-  }
-  ctx.restore();
-}
-
-function drawEnemyTelegraph(e) {
-  if (e.state !== 'windup') return;
-  const prog = clamp(e.stateTimer / Math.max(0.1, e.windupDur || 0.45), 0, 1);
-  ctx.save();
-  ctx.translate(e.x, e.y);
-
-  if (e.kind === 'shooter' || (e.kind === 'boss' && e.bossPattern === 2)) {
-    const reach = 230;
-    ctx.strokeStyle = `rgba(250,204,21,${0.32 + prog * 0.55})`;
-    ctx.lineWidth = 2 + prog * 2;
-    ctx.setLineDash([7, 5]);
-    ctx.beginPath();
-    ctx.moveTo(Math.cos(e.aimAngle) * (e.r + 6), Math.sin(e.aimAngle) * (e.r + 6));
-    ctx.lineTo(Math.cos(e.aimAngle) * reach, Math.sin(e.aimAngle) * reach);
-    ctx.stroke();
-    ctx.setLineDash([]);
-  } else {
-    const reach = e.kind === 'boss' ? 145 : 108;
-    const dir = e.aimDir || 1;
-    ctx.fillStyle = `rgba(251,113,133,${0.12 + prog * 0.24})`;
-    ctx.strokeStyle = `rgba(250,204,21,${0.4 + prog * 0.55})`;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.roundRect(dir > 0 ? e.r * 0.4 : -reach - e.r * 0.4, -e.r * 0.75, reach, e.r * 1.5, 6);
-    ctx.fill();
-    ctx.stroke();
-  }
-  ctx.restore();
-}
-
-function drawEnemy(e) {
-  drawEnemyTelegraph(e);
-
-  const dir = State.player && State.player.x < e.x ? -1 : 1;
-  const step = Math.sin(State.time * (e.enraged ? 21 : 15) + e.x * 0.02) * 10;
-  const bodyCol = e.hitFlash > 0 ? '#ffffff' : (e.state === 'staggered' ? '#4ade80' : (e.enraged ? '#ff4d6d' : e.color));
-  const s = e.kind === 'boss' ? 1.38 : 1;
-
-  ctx.save();
-  ctx.translate(e.x, e.y + 4);
-
-  const eShGrad = ctx.createRadialGradient(0, e.r + 3, 2, 0, e.r + 3, e.r * 1.08);
-  eShGrad.addColorStop(0, 'rgba(0,0,0,0.52)');
-  eShGrad.addColorStop(1, 'rgba(0,0,0,0)');
-  ctx.fillStyle = eShGrad;
-  ctx.beginPath();
-  ctx.ellipse(0, e.r + 3, e.r * 0.98, 5.5, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  if ((e.shieldHp || 0) > 0) {
-    ctx.strokeStyle = '#60a5fa';
-    ctx.lineWidth = 3.2;
-    ctx.beginPath();
-    ctx.arc(0, 0, e.r + 7, -0.95, 0.95);
-    ctx.stroke();
-  }
-
-  if (e.enraged) {
-    ctx.strokeStyle = 'rgba(255,77,109,0.75)';
-    ctx.lineWidth = 2.4;
-    ctx.beginPath();
-    ctx.arc(0, 0, e.r + 13 + Math.sin(State.time * 18) * 2.5, 0, Math.PI * 2);
-    ctx.stroke();
-  }
-
-  if (e.state === 'windup') {
-    const ratio = clamp(e.stateTimer / Math.max(0.1, e.windupDur || 0.45), 0, 1);
-    ctx.strokeStyle = '#fde047';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.arc(0, 0, e.r + 16 - ratio * 6, 0, Math.PI * 2);
-    ctx.stroke();
-
-    ctx.fillStyle = '#fde047';
-    ctx.beginPath();
-    ctx.moveTo(0, -e.r - 36);
-    ctx.lineTo(-6, -e.r - 25);
-    ctx.lineTo(6, -e.r - 25);
-    ctx.closePath();
-    ctx.fill();
-  } else if (e.state === 'staggered') {
-    ctx.strokeStyle = '#4ade80';
-    ctx.lineWidth = 2.4;
-    ctx.beginPath();
-    ctx.arc(0, -e.r - 12, 6, 0, Math.PI * 2);
-    ctx.stroke();
-  } else if (e.state === 'recover') {
-    ctx.strokeStyle = 'rgba(148,163,184,0.65)';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(0, -e.r - 10, 4.5, 0, Math.PI * 2);
-    ctx.stroke();
-  }
-
-  ctx.scale(dir, 1);
-
-  if (e.kind === 'boss') {
-    drawBossSignature(e, s, bodyCol);
-  }
-
-  if (e.kind === 'shooter') {
-    ctx.strokeStyle = '#94a3b8';
-    ctx.lineWidth = 5 * s;
-    ctx.beginPath();
-    ctx.moveTo(-4 * s, 7 * s);
-    ctx.lineTo(-6 * s - step * 0.4, (e.r + 2) * s);
-    ctx.moveTo(4 * s, 7 * s);
-    ctx.lineTo(6 * s + step * 0.4, (e.r + 2) * s);
-    ctx.stroke();
-
-    ctx.fillStyle = bodyCol;
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.moveTo(-11 * s, -10 * s);
-    ctx.lineTo(10 * s, -10 * s);
-    ctx.lineTo(8 * s, 8 * s);
-    ctx.lineTo(-9 * s, 8 * s);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.fillStyle = '#f8fafc';
-    ctx.beginPath();
-    ctx.arc(0, -16 * s, 7.5 * s, 0, Math.PI * 2);
-    ctx.fill();
-    drawJoint(0, -16 * s, 2.5 * s, bodyCol);
-
-    ctx.strokeStyle = '#e2e8f0';
-    ctx.lineWidth = 5 * s;
-    ctx.beginPath();
-    ctx.moveTo(2 * s, -4 * s);
-    ctx.lineTo(16 * s, -3 * s);
-    ctx.stroke();
-    drawJoint(2 * s, -4 * s, 2.8 * s, bodyCol);
-  } else {
-    ctx.strokeStyle = '#64748b';
-    ctx.lineWidth = 5.5 * s;
-    ctx.beginPath();
-    ctx.moveTo(-4 * s, 7 * s);
-    ctx.lineTo(-6 * s - step * 0.6, 15 * s);
-    ctx.lineTo(-8 * s - step, (e.r + 2) * s);
-    ctx.stroke();
-
-    ctx.fillStyle = bodyCol;
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = e.kind === 'boss' ? 2.4 : 1.5;
-    ctx.beginPath();
-    ctx.moveTo(-12 * s, -11 * s);
-    ctx.lineTo(12 * s, -11 * s);
-    ctx.lineTo(9 * s, 8 * s);
-    ctx.lineTo(-9 * s, 8 * s);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.strokeStyle = '#e2e8f0';
-    ctx.lineWidth = 6 * s;
-    ctx.beginPath();
-    ctx.moveTo(4 * s, 7 * s);
-    ctx.lineTo(6 * s + step * 0.6, 15 * s);
-    ctx.lineTo(8 * s + step, (e.r + 2) * s);
-    ctx.stroke();
-
-    ctx.fillStyle = '#f8fafc';
-    ctx.beginPath();
-    ctx.arc(1 * s, -17 * s, 8.2 * s, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = '#090d1e';
-    ctx.fillRect(3 * s, -19.5 * s, 7.5 * s, 4.5 * s);
-    ctx.fillStyle = e.state === 'windup' ? '#fde047' : bodyCol;
-    ctx.fillRect(5 * s, -18.2 * s, 4.5 * s, 2.2 * s);
-  }
-
-  const bw = e.r * 1.9;
-  ctx.fillStyle = 'rgba(0,0,0,0.7)';
-  ctx.fillRect(-bw / 2, -e.r - 22, bw, 4.8);
-  ctx.fillStyle = e.state === 'staggered' ? '#4ade80' : (e.enraged ? '#ff4d6d' : (e.kind === 'boss' ? '#facc15' : '#ff4d6d'));
-  ctx.fillRect(-bw / 2, -e.r - 22, bw * clamp(e.hp / e.maxHp, 0, 1), 4.8);
-
-  if ((e.shieldHp || 0) > 0 && e.maxShieldHp > 0) {
-    ctx.fillStyle = '#60a5fa';
-    ctx.fillRect(-bw / 2, -e.r - 27, bw * clamp(e.shieldHp / e.maxShieldHp, 0, 1), 3.2);
-  }
-  ctx.restore();
-}
-
-function drawArenaProps(isl) {
-  for (const hz of State.hazards) {
-    const isWarn = hz.warnTimer > 0;
-    ctx.save();
-    ctx.fillStyle = isWarn ? 'rgba(250,204,21,0.2)' : 'rgba(244,63,94,0.45)';
-    ctx.strokeStyle = isWarn ? '#fde047' : '#ff4d6d';
-    ctx.lineWidth = 2;
-    ctx.fillRect(hz.x - hz.w / 2, hz.y - hz.h, hz.w, hz.h);
-    ctx.strokeRect(hz.x - hz.w / 2, hz.y - hz.h, hz.w, hz.h);
-    ctx.restore();
-  }
-
-  for (const b of State.coverBarriers) {
-    ctx.save();
-    if (b.brokenTimer > 0) {
-      ctx.strokeStyle = 'rgba(148,163,184,0.35)';
-      ctx.setLineDash([4, 4]);
-      ctx.strokeRect(b.x, b.y, b.w, b.h);
-      ctx.setLineDash([]);
-    } else {
-      ctx.fillStyle = 'rgba(56,248,255,0.22)';
-      ctx.strokeStyle = '#38f8ff';
-      ctx.lineWidth = 2;
-      ctx.fillRect(b.x, b.y, b.w, b.h);
-      ctx.strokeRect(b.x, b.y, b.w, b.h);
-    }
-    ctx.restore();
-  }
-
-  for (const cell of State.volatileCells) {
-    if (!cell.active) continue;
-    ctx.save();
-    ctx.translate(cell.x, cell.y);
-    ctx.fillStyle = 'rgba(56,248,255,0.28)';
-    ctx.strokeStyle = '#fde047';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(0, 0, cell.r + Math.sin(State.time * 8) * 2, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.arc(0, 0, 5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-  }
-}
-
-function renderFrame() {
-  const isl = getIslandByLevel(State.running ? State.levelStage : Save.data.unlockedLevel);
-  const bg = ctx.createLinearGradient(0, 0, 0, State.height);
-  bg.addColorStop(0, isl.bgTop);
-  bg.addColorStop(0.55, isl.bgMid);
-  bg.addColorStop(1, isl.bgTop);
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, State.width, State.height);
-
-  const neb1 = ctx.createRadialGradient(State.width * 0.25, State.height * 0.28, 12, State.width * 0.25, State.height * 0.28, State.width * 0.48);
-  neb1.addColorStop(0, `${isl.accent}28`);
-  neb1.addColorStop(1, 'rgba(0,0,0,0)');
-  ctx.fillStyle = neb1;
-  ctx.fillRect(0, 0, State.width, State.height);
-
-  const driftX = State.running ? State.camX : State.time * 24;
-  const driftY = State.running ? State.camY : Math.sin(State.time * 0.7) * 14;
-  for (const layer of State.stars) {
-    for (const s of layer) {
-      const sx = (((s.x * State.width * 1.6 - driftX * s.sp) % State.width) + State.width) % State.width;
-      const sy = (((s.y * State.height * 1.4 - driftY * s.sp) % State.height) + State.height) % State.height;
-      const twinkle = s.a * (0.75 + 0.25 * Math.sin(State.time * 4 + s.x * 40));
-      ctx.fillStyle = `rgba(215,242,255,${twinkle})`;
-      ctx.beginPath();
-      ctx.arc(sx, sy, s.r, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }
-
-  ctx.save();
-  const shX = State.shake > 0 ? rand(-State.shake, State.shake) : 0;
-  const shY = State.shake > 0 ? rand(-State.shake, State.shake) : 0;
-  ctx.scale(State.zoom, State.zoom);
-  ctx.translate(-State.camX + shX, -State.camY + shY);
-
-  for (let gx = 180; gx < State.worldW; gx += 360) {
-    ctx.fillStyle = 'rgba(24, 40, 82, 0.42)';
-    ctx.fillRect(gx, State.worldH - 260, 28, 180);
-    ctx.fillRect(gx - 12, State.worldH - 268, 52, 10);
-    ctx.fillStyle = `${isl.accent}28`;
-    ctx.fillRect(gx + 11, State.worldH - 245, 6, 150);
-  }
-
-  for (const pl of State.platforms) {
-    ctx.fillStyle = isl.platBody;
-    ctx.fillRect(pl.x, pl.y, pl.w, pl.h);
-    ctx.fillStyle = 'rgba(255,255,255,0.06)';
-    ctx.fillRect(pl.x, pl.y + pl.h - 4, pl.w, 4);
-    ctx.fillStyle = pl.moving ? '#fde047' : isl.platTop;
-    ctx.fillRect(pl.x, pl.y, pl.w, 4);
-    if (!pl.main) {
-      ctx.fillStyle = isl.platBody;
-      ctx.fillRect(pl.x + 28, pl.y + pl.h, 14, 16);
-      ctx.fillRect(pl.x + pl.w - 42, pl.y + pl.h, 14, 16);
-    }
-  }
-
-  drawArenaProps(isl);
-
-  for (const pk of State.pickups) {
-    ctx.save();
-    ctx.translate(pk.x, pk.y);
-    ctx.fillStyle = pk.kind === 'coin' ? '#fde047' : '#4ade80';
-    ctx.beginPath();
-    ctx.moveTo(0, -9);
-    ctx.lineTo(9, 0);
-    ctx.lineTo(0, 9);
-    ctx.lineTo(-9, 0);
-    ctx.closePath();
-    ctx.fill();
-    ctx.restore();
-  }
-
-  if (State.mentor) drawMentor(State.mentor);
-  for (const e of State.enemies) drawEnemy(e);
-
-  if (State.player) {
-    drawVanguard(State.player);
-    const arc = State.player.slashArc;
-    if (arc) {
-      ctx.save();
-      ctx.globalAlpha = clamp(arc.life / 0.12, 0, 1) * 0.6;
-      ctx.strokeStyle = '#38f8ff';
-      ctx.lineWidth = 3.5;
-      const base = arc.dir > 0 ? -0.6 : Math.PI - 0.6;
-      ctx.beginPath();
-      ctx.arc(arc.x, arc.y, arc.r, base, base + 1.2);
-      ctx.stroke();
-      ctx.restore();
-    }
-  }
-
-  ctx.save();
-  ctx.globalCompositeOperation = 'lighter';
-
-  for (const bm of State.beams) {
-    const alpha = clamp(bm.life / bm.maxLife, 0, 1);
-    ctx.globalAlpha = alpha * 0.55;
-    ctx.strokeStyle = '#fb7185';
-    ctx.lineWidth = 20 * alpha;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(bm.x1, bm.y1);
-    ctx.lineTo(bm.x2, bm.y2);
-    ctx.stroke();
-
-    ctx.globalAlpha = alpha;
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 4 * alpha;
-    ctx.beginPath();
-    ctx.moveTo(bm.x1, bm.y1);
-    ctx.lineTo(bm.x2, bm.y2);
-    ctx.stroke();
-  }
-
-  for (const bl of State.bolts) {
-    const alpha = clamp(bl.life / bl.maxLife, 0, 1);
-    ctx.globalAlpha = alpha;
-    ctx.strokeStyle = '#fef08a';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(bl.x1, bl.y1);
-    ctx.lineTo(lerp(bl.x1, bl.x2, 0.5) + rand(-12, 12), lerp(bl.y1, bl.y2, 0.5) + rand(-12, 12));
-    ctx.lineTo(bl.x2, bl.y2);
-    ctx.stroke();
-  }
-
-  for (const sw of State.shockwaves) {
-    const alpha = clamp(sw.life / sw.maxLife, 0, 1);
-    ctx.globalAlpha = alpha * 0.45;
-    ctx.strokeStyle = sw.color;
-    ctx.lineWidth = 5 * alpha;
-    ctx.beginPath();
-    ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
-    ctx.stroke();
-  }
-
-  for (const pr of State.projectiles) {
-    if (pr.trail && pr.trail.length > 1) {
-      for (let i = 0; i < pr.trail.length; i++) {
-        const tPt = pr.trail[i];
-        const ratio = (i + 1) / pr.trail.length;
-        ctx.globalAlpha = ratio * 0.35;
-        ctx.fillStyle = pr.color;
-        ctx.beginPath();
-        ctx.arc(tPt.x, tPt.y, pr.r * ratio * 0.9, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-    ctx.globalAlpha = 0.92;
-    ctx.fillStyle = pr.color;
-    ctx.beginPath();
-    ctx.arc(pr.x, pr.y, pr.r, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.globalAlpha = 1;
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.arc(pr.x, pr.y, pr.r * 0.42, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  for (const pt of State.particles) {
-    ctx.globalAlpha = clamp(pt.life / pt.maxLife, 0, 1) * 0.85;
-    ctx.fillStyle = pt.color;
-    ctx.fillRect(pt.x - pt.size / 2, pt.y - pt.size / 2, pt.size, pt.size);
-  }
-
-  ctx.restore();
-
-  ctx.font = 'bold 14px sans-serif';
-  ctx.textAlign = 'center';
-  for (const pop of State.popups) {
-    ctx.globalAlpha = clamp(pop.life / 0.75, 0, 1);
-    ctx.fillStyle = pop.color;
-    ctx.fillText(pop.text, pop.x, pop.y);
-  }
-  ctx.globalAlpha = 1;
-
-  ctx.restore();
-
-  if (State.damageFlash > 0) {
-    ctx.fillStyle = `rgba(244,63,94,${clamp(State.damageFlash * 1.4, 0, 0.35)})`;
-    ctx.fillRect(0, 0, State.width, State.height);
-  }
-
-  if (State.running && State.player && State.player.hp > 0 && State.player.hp < State.player.maxHp * 0.3) {
-    const pulse = 0.14 + 0.08 * Math.sin(State.time * 7);
-    const vig = ctx.createRadialGradient(
-      State.width * 0.5, State.height * 0.5, Math.min(State.width, State.height) * 0.25,
-      State.width * 0.5, State.height * 0.5, Math.max(State.width, State.height) * 0.72
-    );
-    vig.addColorStop(0, 'rgba(244,63,94,0)');
-    vig.addColorStop(1, `rgba(244,63,94,${pulse})`);
-    ctx.fillStyle = vig;
-    ctx.fillRect(0, 0, State.width, State.height);
-  }
-}
-
-// ===== MAIN LOOP =====
-let lastTime = performance.now();
-
-function tick(now) {
-  const rawDt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
-  lastTime = now;
-
-  if (!State.running) {
-    State.time += rawDt;
-  } else if (!State.paused && !State.stageCleared) {
-    if (State.hitstop > 0) {
-      State.hitstop = Math.max(0, State.hitstop - rawDt);
-    } else {
-      stepSimulation(rawDt);
-    }
-  }
-
-  renderFrame();
-  requestAnimationFrame(tick);
-}
-requestAnimationFrame(tick);
-
-// ===== STORY & WORLDS SCREENS =====
 function showOverlay(id) {
   document.querySelectorAll('.overlay').forEach(s => s.classList.add('hidden'));
-  if (id) $(id).classList.remove('hidden');
-}
-
-function openStoryForIsland(islId, afterFn) {
-  const isl = ISLANDS.find(i => i.id === islId) || ISLANDS[0];
-  pendingStoryAction = afterFn || (() => { refreshMenu(); showOverlay('screenMenu'); });
-  $('storyBadge').textContent = isl.id === 1 ? 'المستوى 1 • مشهد البداية مع المرشد' : `الجزيرة ${isl.id}/10 • مستويات ${(isl.id - 1) * 10 + 1}–${isl.id * 10}`;
-  $('storyTitle').textContent = `جزيرة ${isl.name}`;
-  $('storyArtBox').innerHTML = buildStorySceneSvg(isl);
-  $('storyMentorLine').textContent = `المرشد: "${isl.mentorLine}"`;
-  $('storyNarrative').textContent = isl.story;
-  showOverlay('screenStory');
-}
-
-function renderWorlds() {
-  const strip = $('islandsStrip');
-  strip.innerHTML = '';
-  for (const isl of ISLANDS) {
-    const pill = document.createElement('button');
-    pill.type = 'button';
-    pill.className = 'isl-pill' + (isl.id === selectedWorldsIsland ? ' active' : '');
-    pill.textContent = `${isl.id}. ${isl.name} (★${getIslandStars(isl.id)})`;
-    pill.onclick = () => {
-      selectedWorldsIsland = isl.id;
-      renderWorlds();
-    };
-    strip.appendChild(pill);
-  }
-
-  const curIsl = ISLANDS.find(i => i.id === selectedWorldsIsland) || ISLANDS[0];
-  const earned = getIslandStars(curIsl.id);
-  const bossUnlocked = earned >= curIsl.gateStars;
-  $('islandGateInfo').innerHTML = `
-    <span>بوابة الزعيم (المستوى ${curIsl.id * 10} — ${curIsl.bossName}): <strong>${earned} / ${curIsl.gateStars} ★</strong></span>
-    <span>${bossUnlocked ? '✅ بوابة الزعيم مفتوحة' : `🔒 اجمع ${curIsl.gateStars} نجوم في الجزيرة`}</span>
-  `;
-
-  const grid = $('levelsGrid');
-  grid.innerHTML = '';
-  const startLv = (curIsl.id - 1) * 10 + 1;
-  for (let i = 0; i < 10; i++) {
-    const lv = startLv + i;
-    const unlocked = isLevelUnlocked(lv);
-    const stars = Save.data.levelStars[lv] || 0;
-    const isBoss = (i === 9);
-    const tile = document.createElement('button');
-    tile.type = 'button';
-    tile.className = 'lv-tile' + (isBoss ? ' boss-tile' : '') + (!unlocked ? ' locked' : '');
-    const starText = isBoss ? (unlocked ? '👑 زعيم' : `🔒 ${curIsl.gateStars}★`) : ('★'.repeat(stars) + '☆'.repeat(3 - stars));
-    tile.innerHTML = `<span class="num">${lv}</span><span class="stars">${starText}</span><span class="tag-mini">${isBoss ? curIsl.bossName : `م${i + 1}`}</span>`;
-    tile.onclick = () => {
-      if (!unlocked) {
-        toast(isBoss ? `تحتاج ${curIsl.gateStars} نجوم لفتح الزعيم` : 'أنهِ المستوى السابق أولاً');
-        return;
-      }
-      beginStage(lv);
-    };
-    grid.appendChild(tile);
-  }
+  if (id && $(id)) $(id).classList.remove('hidden');
 }
 
 function refreshMenu() {
@@ -2677,43 +275,507 @@ function refreshMenu() {
   $('menuNextLv').textContent = Save.data.unlockedLevel;
 }
 
-function evaluateAchievements() {
-  for (const a of ACHIEVEMENTS) {
-    if (!Save.data.achievements[a.id] && a.fn(Save.data)) {
-      Save.data.achievements[a.id] = true;
-      Save.data.coins += 120;
-      toast(`إنجاز: ${a.name} (+120 🪙)`);
-    }
-  }
-  Save.save();
-}
-
 function applyTouchPadLayout() {
   const s = Save.data.settings;
   $('actionPad').classList.toggle('swapped', !!s.padSwapped);
-  const tc = $('touchControls');
-  tc.style.transform = `scale(${(s.padScale || 100) / 100})`;
-  tc.style.opacity = `${(s.padAlpha || 92) / 100}`;
+  $('touchControls').style.transform = `scale(${(s.padScale || 100) / 100})`;
+  $('touchControls').style.opacity = `${(s.padAlpha || 92) / 100}`;
 }
+
+function hydrateAbilities() {
+  for (const ab of ABILITY_META) {
+    const btn = $('ab' + ab.id[0].toUpperCase() + ab.id.slice(1));
+    if (btn) {
+      const ic = btn.querySelector('.ab-icon');
+      if (ic) ic.textContent = ab.sym;
+    }
+  }
+}
+
+function addPopup(x, y, text, color = '#38f8ff') {
+  State.popups.push({ x, y, text, color, life: 0.75 });
+}
+function addShockwave(x, y, maxR, color) {
+  State.shockwaves.push({ x, y, r: 8, maxR, color, life: 0.25, maxLife: 0.25 });
+}
+function spawnParticles(x, y, color, count = 10, speed = 200) {
+  for (let i = 0; i < count; i++) {
+    const a = rand(0, Math.PI * 2);
+    const sp = rand(40, speed);
+    State.particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, size: rand(3, 6), color, life: 0.45, maxLife: 0.45 });
+  }
+}
+
+function createPlayer() {
+  const ch = CHARS.find(c => c.id === Save.data.char) || CHARS[0];
+  const u = Save.data.upgrades;
+  const maxHp = ch.hp + u.hp * 20;
+  return {
+    id: ch.id, x: State.worldW * 0.4, y: State.worldH - 130, vx: 0, vy: 0, r: 22, facing: 1,
+    onGround: false, jumpsLeft: 2, maxHp, hp: maxHp, energy: 100,
+    baseDmg: ch.dmg + u.dmg * 6, dmgMult: 1, fireRateMult: 1, extraShots: 0,
+    spd: ch.spd + u.spd * 25, slashCd: 0, shootCd: 0, dashCd: 0, dashTimer: 0,
+    parryCd: 0, parryWindow: 0, invuln: 0, slashRadius: 76, color: ch.color, accent: ch.accent
+  };
+}
+
+function buildArena() {
+  const gY = State.worldH - 80;
+  State.platforms = [
+    { x: 0, y: gY, w: State.worldW, h: 80, main: true },
+    { x: 250, y: gY - 120, w: 250, h: 18, main: false },
+    { x: 640, y: gY - 210, w: 280, h: 18, main: false, moving: true, baseX: 640, ampX: 65, phase: 0 },
+    { x: 1060, y: gY - 130, w: 250, h: 18, main: false }
+  ];
+}
+
+function spawnEnemy(forceBoss = false) {
+  const p = State.player;
+  if (!p || State.stageCleared) return;
+  const isl = getIslandByLevel(State.levelStage);
+  const side = Math.random() < 0.5 ? -1 : 1;
+  const isBoss = forceBoss || (State.levelStage % 10 === 0 && !State.bossSpawned);
+  const kind = isBoss ? 'boss' : (Math.random() < 0.35 ? 'shooter' : (Math.random() < 0.65 ? 'rusher' : 'tank'));
+  if (isBoss) State.bossSpawned = true;
+  const scale = 1 + (State.levelStage - 1) * 0.08;
+  const hp = (isBoss ? 280 : kind === 'tank' ? 75 : 44) * scale;
+  State.enemies.push({
+    kind, x: clamp(p.x + side * rand(180, 320), 90, State.worldW - 90), y: State.worldH - 130,
+    vx: 0, vy: 0, r: isBoss ? 36 : kind === 'tank' ? 23 : 20,
+    hp, maxHp: hp, spd: isBoss ? 165 : kind === 'tank' ? 115 : 225, dmg: isBoss ? 20 : 12,
+    color: isBoss ? isl.bossColor : kind === 'shooter' ? '#e879f9' : kind === 'tank' ? '#60a5fa' : isl.accent,
+    state: 'chase', stateTimer: 0, staggerTimer: 0, openPunishTimer: 0, hitFlash: 0, onGround: false
+  });
+}
+
+function damageEnemy(e, amount, knockX, crit = false) {
+  e.hp -= amount;
+  e.hitFlash = 0.12;
+  e.vx = lerp(e.vx, knockX, 0.7);
+  addPopup(e.x, e.y - e.r - 20, `${crit ? '⚡' : ''}${Math.round(amount)}`, crit ? '#4ade80' : '#fde047');
+  spawnParticles(e.x, e.y, e.color, 7, 180);
+  if (e.hp <= 0) {
+    const idx = State.enemies.indexOf(e);
+    if (idx !== -1) State.enemies.splice(idx, 1);
+    State.kills++;
+    State.stageKills++;
+    State.combo = Math.min(12, State.combo + 1);
+    State.comboTimer = 3.2;
+    State.score += (e.kind === 'boss' ? 500 : 95) * State.combo;
+    State.runCoins += e.kind === 'boss' ? 40 : 8;
+    if (e.kind === 'boss' || Math.random() < 0.08) State.runGems++;
+    addShockwave(e.x, e.y, e.kind === 'boss' ? 105 : 50, e.color);
+    Sound.play(110, 0.22, 'sawtooth', 0.18, 40);
+    if ((State.levelStage % 10 === 0 && State.bossSpawned && !State.enemies.some(x => x.kind === 'boss')) ||
+        (State.levelStage % 10 !== 0 && State.stageKills >= State.stageTarget)) {
+      finishStage(true);
+    }
+  }
+}
+
+function damagePlayer(dmg) {
+  const p = State.player;
+  if (!p || p.invuln > 0 || State.shieldTimer > 0 || State.stageCleared) return;
+  p.hp = Math.max(0, p.hp - dmg);
+  p.invuln = 0.45;
+  State.damageFlash = 0.22;
+  State.combo = 1;
+  State.shake = 10;
+  Sound.play(170, 0.14, 'square', 0.16, 65);
+  if (p.hp <= 0) finishStage(false);
+}
+
+function triggerAttack() {
+  const p = State.player;
+  if (!p || !State.running || State.paused || State.stageCleared) return;
+  if (p.slashCd <= 0) {
+    p.slashCd = 0.25;
+    Sound.play(460, 0.08, 'triangle', 0.12, 180);
+    for (const e of [...State.enemies]) {
+      const dx = e.x - p.x;
+      if (Math.hypot(dx, e.y - p.y) <= p.slashRadius + e.r && dx * p.facing >= -16) {
+        damageEnemy(e, p.baseDmg * p.dmgMult, p.facing * 240, (e.openPunishTimer || 0) > 0);
+        p.energy = Math.min(100, p.energy + 10);
+      }
+    }
+  }
+  const w = WEAPONS.find(x => x.id === Save.data.weapon) || WEAPONS[0];
+  if (p.shootCd <= 0) {
+    p.shootCd = Math.max(0.08, w.rate * p.fireRateMult);
+    Sound.play(780, 0.08, 'sawtooth', 0.11, 260);
+    const total = w.count + p.extraShots;
+    const baseAng = p.facing > 0 ? 0 : Math.PI;
+    for (let i = 0; i < total; i++) {
+      const off = total === 1 ? 0 : (i - (total - 1) / 2) * 0.14;
+      const ang = baseAng + off;
+      State.projectiles.push({
+        x: p.x + p.facing * 28, y: p.y - 4,
+        vx: Math.cos(ang) * w.speed, vy: Math.sin(ang) * w.speed,
+        r: 7, dmg: p.baseDmg * 0.85 * p.dmgMult, fromEnemy: false, color: p.color, life: 1.3
+      });
+    }
+  }
+}
+
+function triggerJump() {
+  const p = State.player;
+  if (!p || !State.running || State.paused || State.stageCleared) return;
+  if (p.onGround || p.jumpsLeft > 0) {
+    p.vy = -650;
+    p.onGround = false;
+    p.jumpsLeft = Math.max(0, p.jumpsLeft - 1);
+    Sound.play(380, 0.08, 'sine', 0.1, 600);
+  }
+}
+
+function triggerParry() {
+  const p = State.player;
+  if (!p || !State.running || State.paused || State.stageCleared || p.parryCd > 0) return;
+  p.parryCd = 0.5;
+  p.parryWindow = 0.28;
+  addShockwave(p.x + p.facing * 16, p.y, 48, '#4ade80');
+  Sound.play(980, 0.12, 'sine', 0.16, 1480);
+  for (const e of [...State.enemies]) {
+    if (Math.hypot(e.x - p.x, e.y - p.y) <= 95 + e.r) {
+      e.state = 'staggered';
+      e.staggerTimer = 1.3;
+      e.openPunishTimer = 1.5;
+      Save.data.totalParries++;
+      State.score += 120 * State.combo;
+      p.energy = Math.min(100, p.energy + 25);
+      damageEnemy(e, p.baseDmg * 1.4, (e.x >= p.x ? 1 : -1) * 240, true);
+    }
+  }
+}
+
+function triggerDash() {
+  const p = State.player;
+  if (!p || !State.running || State.paused || State.stageCleared || p.dashCd > 0) return;
+  p.dashCd = 0.7;
+  p.dashTimer = 0.16;
+  p.invuln = Math.max(p.invuln, 0.2);
+  p.vx = p.facing * p.spd * 2.6;
+  addShockwave(p.x, p.y, 44, p.color);
+  Sound.play(520, 0.09, 'sine', 0.12, 860);
+}
+
+function useAbility(id) {
+  const p = State.player;
+  if (!p || !State.running || State.paused || State.stageCleared) return;
+  const meta = ABILITY_META.find(a => a.id === id);
+  if (!meta) return;
+  if (State.cd[id] > 0) { toast(`${meta.name} قيد الانتظار`); return; }
+  if (p.energy < meta.cost) { toast(`تحتاج ${meta.cost}⚡ طاقة`); return; }
+  p.energy -= meta.cost;
+  if (id === 'bomb') {
+    State.cd.bomb = 8;
+    State.shake = 16;
+    addShockwave(p.x, p.y, 180, '#fbbf24');
+    Sound.play(115, 0.25, 'sawtooth', 0.2, 35);
+    for (const e of [...State.enemies]) {
+      if (Math.hypot(e.x - p.x, e.y - p.y) <= 260) damageEnemy(e, p.baseDmg * 2, (e.x >= p.x ? 1 : -1) * 280, true);
+    }
+  } else if (id === 'shield') {
+    State.cd.shield = 12;
+    State.shieldTimer = 4.5;
+    toast('درع الطاقة نشط');
+  } else if (id === 'slow') {
+    State.cd.slow = 10;
+    State.slowTimer = 3.0;
+    toast('إبطاء الزمن نشط');
+  } else if (id === 'bolt') {
+    State.cd.bolt = 6;
+    Sound.play(1500, 0.12, 'square', 0.12, 420);
+    for (const e of State.enemies.slice(0, 5)) damageEnemy(e, p.baseDmg * 1.6, 0, true);
+  }
+}
+
+function stepSim(dt) {
+  const p = State.player;
+  if (!p || State.stageCleared) return;
+  State.time += dt;
+  State.damageFlash = Math.max(0, State.damageFlash - dt);
+  if (State.mentorTimer > 0) {
+    State.mentorTimer -= dt;
+    if (State.mentorTimer <= 0) $('mentorBanner').classList.add('hidden');
+  }
+  if (State.comboTimer > 0) {
+    State.comboTimer -= dt;
+    if (State.comboTimer <= 0) State.combo = 1;
+  }
+
+  for (const pl of State.platforms) {
+    if (pl.moving) {
+      const nx = pl.baseX + Math.sin(State.time * 1.4 + pl.phase) * pl.ampX;
+      pl.dx = nx - pl.x;
+      pl.x = nx;
+    } else pl.dx = 0;
+  }
+
+  for (const k of Object.keys(State.cd)) if (State.cd[k] > 0) State.cd[k] = Math.max(0, State.cd[k] - dt);
+  if (State.shieldTimer > 0) State.shieldTimer = Math.max(0, State.shieldTimer - dt);
+  if (State.slowTimer > 0) State.slowTimer = Math.max(0, State.slowTimer - dt);
+
+  p.energy = Math.min(100, p.energy + dt * 5);
+  p.slashCd = Math.max(0, p.slashCd - dt);
+  p.shootCd = Math.max(0, p.shootCd - dt);
+  p.dashCd = Math.max(0, p.dashCd - dt);
+  p.parryCd = Math.max(0, p.parryCd - dt);
+  p.parryWindow = Math.max(0, p.parryWindow - dt);
+  p.invuln = Math.max(0, p.invuln - dt);
+
+  let moveX = State.input.joyX;
+  if (State.input.left) moveX -= 1;
+  if (State.input.right) moveX += 1;
+  moveX = clamp(moveX, -1, 1);
+
+  if (p.dashTimer > 0) p.dashTimer = Math.max(0, p.dashTimer - dt);
+  else {
+    if (Math.abs(moveX) > 0.1) {
+      p.facing = moveX > 0 ? 1 : -1;
+      p.vx = lerp(p.vx, moveX * p.spd, Math.min(1, dt * 16));
+    } else p.vx = lerp(p.vx, 0, Math.min(1, dt * 14));
+    p.vy += 1750 * dt;
+  }
+
+  const prevY = p.y;
+  p.x = clamp(p.x + p.vx * dt, p.r + 16, State.worldW - p.r - 16);
+  p.y += p.vy * dt;
+  p.onGround = false;
+  for (const pl of State.platforms) {
+    const wx = p.x + p.r * 0.6 > pl.x && p.x - p.r * 0.6 < pl.x + pl.w;
+    if (wx && p.vy >= 0 && prevY + p.r <= pl.y + 10 && p.y + p.r >= pl.y) {
+      p.y = pl.y - p.r;
+      p.vy = 0;
+      p.onGround = true;
+      p.jumpsLeft = 2;
+      if (pl.dx) p.x = clamp(p.x + pl.dx, p.r + 16, State.worldW - p.r - 16);
+    }
+  }
+
+  const eDt = State.slowTimer > 0 ? dt * 0.42 : dt;
+  if (State.levelStage % 10 === 0 && !State.bossSpawned) spawnEnemy(true);
+  else {
+    State.spawnTimer -= eDt;
+    if (State.spawnTimer <= 0 && State.enemies.length < 5) {
+      spawnEnemy(false);
+      State.spawnTimer = 1.0;
+    }
+  }
+
+  for (const e of [...State.enemies]) {
+    e.hitFlash = Math.max(0, e.hitFlash - dt);
+    e.openPunishTimer = Math.max(0, (e.openPunishTimer || 0) - eDt);
+    const dx = p.x - e.x;
+    if (e.state === 'staggered') {
+      e.staggerTimer -= eDt;
+      e.vx = lerp(e.vx, 0, Math.min(1, eDt * 7));
+      if (e.staggerTimer <= 0) e.state = 'chase';
+    } else {
+      e.stateTimer += eDt;
+      const dir = dx >= 0 ? 1 : -1;
+      e.vx = lerp(e.vx, dir * e.spd, Math.min(1, eDt * 8));
+      if (e.kind === 'shooter' && Math.abs(dx) < 460 && e.stateTimer > 1.5) {
+        e.stateTimer = 0;
+        const ang = Math.atan2(p.y - e.y, p.x - e.x);
+        State.projectiles.push({
+          x: e.x + Math.cos(ang) * (e.r + 8), y: e.y + Math.sin(ang) * (e.r + 8),
+          vx: Math.cos(ang) * 320, vy: Math.sin(ang) * 320,
+          r: 6.5, dmg: e.dmg, fromEnemy: true, color: '#f472b6', life: 2.5
+        });
+      }
+    }
+    const ePrevY = e.y;
+    e.vy += 1650 * eDt;
+    e.x = clamp(e.x + e.vx * eDt, e.r + 16, State.worldW - e.r - 16);
+    e.y += e.vy * eDt;
+    for (const pl of State.platforms) {
+      const wx = e.x + e.r * 0.5 > pl.x && e.x - e.r * 0.5 < pl.x + pl.w;
+      if (wx && e.vy >= 0 && ePrevY + e.r <= pl.y + 10 && e.y + e.r >= pl.y) {
+        e.y = pl.y - e.r;
+        e.vy = 0;
+        e.onGround = true;
+      }
+    }
+    if (Math.hypot(e.x - p.x, e.y - p.y) < e.r + p.r) damagePlayer(e.dmg);
+  }
+
+  State.projectiles = State.projectiles.filter(pr => {
+    const m = pr.fromEnemy && State.slowTimer > 0 ? 0.42 : 1;
+    pr.x += pr.vx * dt * m;
+    pr.y += pr.vy * dt * m;
+    pr.life -= dt;
+    if (pr.life <= 0) return false;
+    if (pr.fromEnemy) {
+      if (Math.hypot(pr.x - p.x, pr.y - p.y) < pr.r + p.r) {
+        damagePlayer(pr.dmg);
+        return false;
+      }
+    } else {
+      for (const e of [...State.enemies]) {
+        if (Math.hypot(pr.x - e.x, pr.y - e.y) < pr.r + e.r) {
+          damageEnemy(e, pr.dmg, (pr.vx >= 0 ? 1 : -1) * 140);
+          return false;
+        }
+      }
+    }
+    return true;
+  });
+
+  State.particles = State.particles.filter(pt => {
+    pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vy += 300 * dt; pt.life -= dt;
+    return pt.life > 0;
+  });
+  State.shockwaves = State.shockwaves.filter(sw => {
+    sw.r = lerp(sw.r, sw.maxR, Math.min(1, dt * 14)); sw.life -= dt;
+    return sw.life > 0;
+  });
+  State.popups = State.popups.filter(pop => {
+    pop.y -= 36 * dt; pop.life -= dt;
+    return pop.life > 0;
+  });
+
+  const viewW = State.width / State.zoom;
+  const viewH = State.height / State.zoom;
+  State.camX = lerp(State.camX, clamp(p.x - viewW * 0.45, 0, Math.max(0, State.worldW - viewW)), Math.min(1, dt * 9));
+  State.camY = lerp(State.camY, clamp(p.y - viewH * 0.65, 0, Math.max(0, State.worldH - viewH)), Math.min(1, dt * 8.5));
+  State.shake = Math.max(0, State.shake - dt * 35);
+
+  const isl = getIslandByLevel(State.levelStage);
+  $('hpVal').textContent = Math.ceil(p.hp);
+  $('maxHpVal').textContent = p.maxHp;
+  $('energyVal').textContent = Math.round(p.energy);
+  $('hpBar').style.width = `${(p.hp / p.maxHp) * 100}%`;
+  $('energyBar').style.width = `${clamp(p.energy, 0, 100)}%`;
+  $('stageHudTitle').textContent = `المستوى ${State.levelStage}/100`;
+  $('stageHudSub').textContent = State.levelStage % 10 === 0 ? `زعيم: ${isl.bossName}` : `${isl.name} • ${Math.min(State.stageKills, State.stageTarget)}/${State.stageTarget}`;
+  $('comboVal').textContent = `x${State.combo}`;
+  $('scoreVal').textContent = State.score;
+  $('coinVal').textContent = Save.data.coins + State.runCoins;
+  $('gemVal').textContent = Save.data.gems + State.runGems;
+
+  for (const ab of ABILITY_META) {
+    const btn = $('ab' + ab.id[0].toUpperCase() + ab.id.slice(1));
+    if (btn) {
+      const cdEl = btn.querySelector('.cd');
+      if (cdEl) cdEl.style.transform = `scaleY(${clamp(State.cd[ab.id] / ab.cd, 0, 1)})`;
+      btn.classList.toggle('low-en', p.energy < ab.cost);
+    }
+  }
+}
+
+function renderFrame() {
+  const isl = getIslandByLevel(State.running ? State.levelStage : Save.data.unlockedLevel);
+  const bg = ctx.createLinearGradient(0, 0, 0, State.height);
+  bg.addColorStop(0, isl.bgTop);
+  bg.addColorStop(1, isl.bgMid);
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, State.width, State.height);
+
+  for (const s of State.stars) {
+    ctx.fillStyle = `rgba(215,242,255,${s.a})`;
+    ctx.beginPath();
+    ctx.arc(s.x * State.width, s.y * State.height, s.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.save();
+  const shX = State.shake > 0 ? rand(-State.shake, State.shake) : 0;
+  const shY = State.shake > 0 ? rand(-State.shake, State.shake) : 0;
+  ctx.scale(State.zoom, State.zoom);
+  ctx.translate(-State.camX + shX, -State.camY + shY);
+
+  for (const pl of State.platforms) {
+    ctx.fillStyle = isl.platBody;
+    ctx.fillRect(pl.x, pl.y, pl.w, pl.h);
+    ctx.fillStyle = pl.moving ? '#fde047' : isl.platTop;
+    ctx.fillRect(pl.x, pl.y, pl.w, 4);
+  }
+
+  for (const e of State.enemies) {
+    ctx.save();
+    ctx.translate(e.x, e.y);
+    ctx.fillStyle = e.hitFlash > 0 ? '#ffffff' : e.color;
+    ctx.beginPath();
+    ctx.arc(0, 0, e.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(0,0,0,0.65)';
+    ctx.fillRect(-e.r, -e.r - 14, e.r * 2, 5);
+    ctx.fillStyle = '#ff4d6d';
+    ctx.fillRect(-e.r, -e.r - 14, e.r * 2 * clamp(e.hp / e.maxHp, 0, 1), 5);
+    ctx.restore();
+  }
+
+  if (State.player) {
+    const p = State.player;
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    ctx.arc(0, 0, p.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(p.facing * 8, -5, 10, 4);
+    ctx.restore();
+  }
+
+  for (const pr of State.projectiles) {
+    ctx.fillStyle = pr.color;
+    ctx.beginPath();
+    ctx.arc(pr.x, pr.y, pr.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  for (const sw of State.shockwaves) {
+    ctx.strokeStyle = sw.color;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  for (const pt of State.particles) {
+    ctx.fillStyle = pt.color;
+    ctx.fillRect(pt.x, pt.y, pt.size, pt.size);
+  }
+
+  ctx.font = 'bold 13px sans-serif';
+  ctx.textAlign = 'center';
+  for (const pop of State.popups) {
+    ctx.fillStyle = pop.color;
+    ctx.fillText(pop.text, pop.x, pop.y);
+  }
+
+  ctx.restore();
+  if (State.damageFlash > 0) {
+    ctx.fillStyle = `rgba(244,63,94,${clamp(State.damageFlash, 0, 0.35)})`;
+    ctx.fillRect(0, 0, State.width, State.height);
+  }
+}
+
+let lastTime = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+  lastTime = now;
+  if (!State.running) State.time += dt;
+  else if (!State.paused && !State.stageCleared) stepSim(dt);
+  renderFrame();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
 
 function beginStage(lv) {
   Sound.ensure();
-  hydrateAbilityIcons();
+  hydrateAbilities();
   applyTouchPadLayout();
   State.levelStage = clamp(lv, 1, 100);
   State.stageCleared = false;
-  const isl = getIslandByLevel(State.levelStage);
-  buildArenaObjects();
-  setupStageChallenge();
+  buildArena();
   State.player = createPlayer();
-  State.mentor = createMentor();
   State.enemies = [];
   State.projectiles = [];
   State.particles = [];
   State.shockwaves = [];
-  State.beams = [];
-  State.bolts = [];
-  State.pickups = [];
   State.popups = [];
   State.stageKills = 0;
   State.stageTarget = 5 + ((State.levelStage - 1) % 10);
@@ -2722,24 +784,12 @@ function beginStage(lv) {
   State.runCoins = 0;
   State.runGems = 0;
   State.kills = 0;
-  State.xp = 0;
-  State.xpNeed = 60;
-  State.level = 1;
   State.combo = 1;
   State.comboTimer = 0;
-  State.spawnTimer = 0.25;
-  State.hazardTimer = 2.4;
-  State.slowTimer = 0;
-  State.shieldTimer = 0;
-  State.damageFlash = 0;
+  State.spawnTimer = 0.2;
   State.cd = { bomb: 0, shield: 0, slow: 0, bolt: 0 };
   State.running = true;
   State.paused = false;
-
-  if (State.levelStage % 10 !== 0) {
-    spawnEnemy(false, 'tank');
-    spawnEnemy(false, 'shooter');
-  }
 
   Save.data.totalGames++;
   Save.save();
@@ -2749,153 +799,138 @@ function beginStage(lv) {
   $('pauseBtn').classList.remove('hidden');
   $('abilitiesBar').classList.remove('hidden');
   $('touchControls').classList.remove('hidden');
-  showMentorTip(isl.mentorTip, 4.2);
+  $('mentorBanner').classList.remove('hidden');
+  $('mentorText').textContent = getIslandByLevel(State.levelStage).mentorTip;
+  State.mentorTimer = 4.0;
   Sound.startMusic();
 }
 
-function startRunFromLv(lv) {
-  const isl = getIslandByLevel(lv);
-  const isFirstOfIsland = ((lv - 1) % 10 === 0);
-  if (isFirstOfIsland) {
-    openStoryForIsland(isl.id, () => beginStage(lv));
-  } else {
-    beginStage(lv);
-  }
-}
-
-function endRunScreen(won, stars = 0) {
+function finishStage(won) {
+  if (State.stageCleared) return;
+  State.stageCleared = true;
   State.running = false;
   State.paused = false;
   Sound.stopMusic();
-  $('mentorBanner').classList.add('hidden');
-  if (won) Sound.levelup(); else Sound.gameover();
-  hideToast();
+
+  const stars = won ? 3 : 0;
+  if (won) {
+    const prev = Save.data.levelStars[State.levelStage] || 0;
+    if (stars > prev) Save.data.levelStars[State.levelStage] = stars;
+    if (State.levelStage < 100 && State.levelStage + 1 > Save.data.unlockedLevel) Save.data.unlockedLevel = State.levelStage + 1;
+    State.runCoins += 35;
+  }
 
   Save.data.coins += State.runCoins;
   Save.data.gems += State.runGems;
   Save.data.bestScore = Math.max(Save.data.bestScore, State.score);
-  Save.data.bestWave = Math.max(Save.data.bestWave, State.levelStage);
   Save.data.totalKills += State.kills;
-  evaluateAchievements();
+  for (const a of ACHIEVEMENTS) {
+    if (!Save.data.achievements[a.id] && a.fn(Save.data)) Save.data.achievements[a.id] = true;
+  }
   Save.save();
 
   $('hud').classList.add('hidden');
   $('pauseBtn').classList.add('hidden');
   $('abilitiesBar').classList.add('hidden');
   $('touchControls').classList.add('hidden');
+  $('mentorBanner').classList.add('hidden');
 
-  const h = $('ovHeading');
-  h.textContent = won ? `اكتمل المستوى ${State.levelStage}` : 'سقطت الطليعة';
-  h.className = won ? 'win-title' : 'danger-title';
-  $('ovStarsRow').textContent = won ? ('★'.repeat(stars) + '☆'.repeat(3 - stars)) : '☆☆☆';
-  $('ovChallengeNote').textContent = State.challenge && State.challenge.done
-    ? 'التحدي الاختياري: مكتمل (+20 🪙)'
-    : 'التحدي الاختياري: غير مكتمل';
+  $('ovHeading').textContent = won ? `اكتمل المستوى ${State.levelStage}` : 'سقطت الطليعة';
+  $('ovHeading').className = won ? 'win-title' : 'danger-title';
+  $('ovStarsRow').textContent = won ? '★★★' : '☆☆☆';
+  $('ovChallengeNote').textContent = won ? 'تم إنهاء المرحلة بنجاح' : 'حاول مجدداً بالصد والاندفاع';
   $('ovLevel').textContent = `${State.levelStage}/100`;
   $('ovScore').textContent = State.score;
   $('ovKills').textContent = State.kills;
   $('ovGain').textContent = `🪙 +${State.runCoins} • 💎 +${State.runGems}`;
-
-  const nextLv = Math.min(100, State.levelStage + 1);
-  $('btnNextLevel').classList.toggle('hidden', !won || !isLevelUnlocked(nextLv));
+  $('btnNextLevel').classList.toggle('hidden', !won || !isLevelUnlocked(Math.min(100, State.levelStage + 1)));
   showOverlay('screenOver');
 }
 
-function openLevelup() {
-  State.paused = true;
-  Sound.levelup();
-  const grid = $('levelupGrid');
-  grid.innerHTML = '';
-  const charPicks = [...CHAR_DRAFT_CARDS].sort(() => Math.random() - 0.5).slice(0, 2);
-  const weapPick = [...getWeaponDraftCards()].sort(() => Math.random() - 0.5).slice(0, 1);
-  const picks = [...charPicks, ...weapPick].sort(() => Math.random() - 0.5);
-  for (const c of picks) {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = `card ${c.kind === 'weap' ? 'card-weap' : 'card-char'}`;
-    btn.innerHTML = `<span class="card-tag">${c.tag}</span><div class="art-box">${artSvg(c.art)}</div><div class="nm">${c.name}</div><div class="ds">${c.desc}</div>`;
-    btn.onclick = () => {
-      if (State.player) c.apply(State.player);
-      State.paused = false;
-      showOverlay(null);
-      toast(c.name);
-      checkStageWinCondition();
-    };
-    grid.appendChild(btn);
+function renderWorlds() {
+  const strip = $('islandsStrip');
+  strip.innerHTML = '';
+  for (const isl of ISLANDS) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'isl-pill' + (isl.id === selectedWorldsIsland ? ' active' : '');
+    b.textContent = `${isl.id}. ${isl.name} (★${getIslandStars(isl.id)})`;
+    b.onclick = () => { selectedWorldsIsland = isl.id; renderWorlds(); };
+    strip.appendChild(b);
   }
-  showOverlay('screenLevelup');
+  const cur = ISLANDS.find(i => i.id === selectedWorldsIsland) || ISLANDS[0];
+  const earned = getIslandStars(cur.id);
+  $('islandGateInfo').innerHTML = `<span>بوابة الزعيم (المستوى ${cur.id * 10} — ${cur.bossName}): <strong>${earned}/${cur.gateStars} ★</strong></span>`;
+  const grid = $('levelsGrid');
+  grid.innerHTML = '';
+  const startLv = (cur.id - 1) * 10 + 1;
+  for (let i = 0; i < 10; i++) {
+    const lv = startLv + i;
+    const unlocked = isLevelUnlocked(lv);
+    const stars = Save.data.levelStars[lv] || 0;
+    const tile = document.createElement('button');
+    tile.type = 'button';
+    tile.className = 'lv-tile' + (i === 9 ? ' boss-tile' : '') + (!unlocked ? ' locked' : '');
+    tile.innerHTML = `<span class="num">${lv}</span><span class="stars">${unlocked ? ('★'.repeat(stars) + '☆'.repeat(3 - stars)) : '🔒'}</span><span class="tag-mini">${i === 9 ? cur.bossName : `م${i + 1}`}</span>`;
+    tile.onclick = () => {
+      if (!unlocked) { toast('هذا المستوى مغلق حالياً'); return; }
+      beginStage(lv);
+    };
+    grid.appendChild(tile);
+  }
 }
 
-let currentShopTab = 'upgrades';
 function renderShop() {
   $('shopCoins').textContent = Save.data.coins;
   $('shopGems').textContent = Save.data.gems;
   const grid = $('shopGrid');
   grid.innerHTML = '';
-
   if (currentShopTab === 'upgrades') {
     for (const u of UPGRADES_META) {
       const lvl = Save.data.upgrades[u.id] || 0;
       const maxed = lvl >= u.max;
       const cost = u.price * (lvl + 1);
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'card' + (maxed ? ' owned' : '');
-      btn.innerHTML = `<div class="art-box">${artSvg(u.art)}</div><div class="nm">${u.name} (${lvl}/${u.max})</div><div class="ds">${u.desc}</div><div class="pr">${maxed ? 'مكتمل' : `🪙 ${cost}`}</div>`;
-      btn.onclick = () => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'card' + (maxed ? ' owned' : '');
+      b.innerHTML = `<div class="art-box">${u.sym}</div><div class="nm">${u.name} (${lvl}/${u.max})</div><div class="ds">${u.desc}</div><div class="pr">${maxed ? 'مكتمل' : `🪙 ${cost}`}</div>`;
+      b.onclick = () => {
         if (maxed) return;
         if (Save.data.coins < cost) { toast('عملات غير كافية'); return; }
         Save.data.coins -= cost;
         Save.data.upgrades[u.id] = lvl + 1;
         Save.save();
-        Sound.pickup();
         renderShop();
       };
-      grid.appendChild(btn);
+      grid.appendChild(b);
     }
   } else if (currentShopTab === 'weapons') {
     for (const w of WEAPONS) {
       const owned = Save.data.ownedWeapons.includes(w.id);
       const eq = Save.data.weapon === w.id;
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'card' + (owned ? ' owned' : '') + (eq ? ' equipped' : '');
-      btn.innerHTML = `<div class="art-box">${artSvg(w.art)}</div><div class="nm">${w.name}</div><div class="ds">${w.desc}</div><div class="pr">${eq ? 'مجهّز' : owned ? 'تجهيز' : `🪙 ${w.price} • 💎 ${w.gems}`}</div>`;
-      btn.onclick = () => {
-        if (owned) {
-          Save.data.weapon = w.id;
-          Save.save();
-          renderShop();
-          return;
-        }
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'card' + (owned ? ' owned' : '') + (eq ? ' equipped' : '');
+      b.innerHTML = `<div class="art-box">🔫</div><div class="nm">${w.name}</div><div class="ds">${w.desc}</div><div class="pr">${eq ? 'مجهّز' : owned ? 'تجهيز' : `🪙 ${w.price} • 💎 ${w.gems}`}</div>`;
+      b.onclick = () => {
+        if (owned) { Save.data.weapon = w.id; Save.save(); renderShop(); return; }
         if (Save.data.coins < w.price || Save.data.gems < w.gems) { toast('رصيد غير كافٍ'); return; }
         Save.data.coins -= w.price;
         Save.data.gems -= w.gems;
         Save.data.ownedWeapons.push(w.id);
         Save.data.weapon = w.id;
         Save.save();
-        Sound.pickup();
         renderShop();
       };
-      grid.appendChild(btn);
+      grid.appendChild(b);
     }
   } else {
     for (const ab of ABILITY_META) {
-      const has = Save.data.unlockedAbilities.includes(ab.id);
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'card' + (has ? ' owned' : '');
-      btn.innerHTML = `<div class="art-box">${artSvg(ab.art)}</div><div class="nm">${ab.name}</div><div class="ds">${ab.desc}</div><div class="pr">${has ? `مفتوحة (${ab.cost}⚡)` : `🪙 ${ab.price}`}</div>`;
-      btn.onclick = () => {
-        if (has) return;
-        if (Save.data.coins < ab.price) { toast('عملات غير كافية'); return; }
-        Save.data.coins -= ab.price;
-        Save.data.unlockedAbilities.push(ab.id);
-        Save.save();
-        Sound.pickup();
-        renderShop();
-      };
-      grid.appendChild(btn);
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'card owned';
+      b.innerHTML = `<div class="art-box">${ab.sym}</div><div class="nm">${ab.name}</div><div class="ds">${ab.desc}</div><div class="pr">مفتوحة (${ab.cost}⚡)</div>`;
+      grid.appendChild(b);
     }
   }
 }
@@ -2905,17 +940,12 @@ function renderChars() {
   grid.innerHTML = '';
   for (const c of CHARS) {
     const sel = Save.data.char === c.id;
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'card' + (sel ? ' equipped' : '');
-    btn.innerHTML = `<div class="art-box">${artSvg(c.art)}</div><div class="nm">${c.name}</div><div class="ds">${c.desc}</div><div class="pr">${sel ? 'مختارة' : 'اختيار'}</div>`;
-    btn.onclick = () => {
-      Save.data.char = c.id;
-      Save.save();
-      toast(`تم اختيار ${c.name}`);
-      renderChars();
-    };
-    grid.appendChild(btn);
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'card' + (sel ? ' equipped' : '');
+    b.innerHTML = `<div class="art-box">🛡</div><div class="nm">${c.name}</div><div class="ds">${c.desc}</div><div class="pr">${sel ? 'مختارة' : 'اختيار'}</div>`;
+    b.onclick = () => { Save.data.char = c.id; Save.save(); toast(`تم اختيار ${c.name}`); renderChars(); };
+    grid.appendChild(b);
   }
 }
 
@@ -2924,20 +954,18 @@ function renderAchiev() {
   grid.innerHTML = '';
   for (const a of ACHIEVEMENTS) {
     const done = !!Save.data.achievements[a.id];
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'card' + (done ? ' owned' : '');
-    btn.innerHTML = `<div><div class="nm">${a.name}</div><div class="ds">${a.desc}</div></div><div class="pr">${done ? '✅ مفتوح' : '🔒 مغلق'}</div>`;
-    grid.appendChild(btn);
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'card' + (done ? ' owned' : '');
+    b.innerHTML = `<div><div class="nm">${a.name}</div><div class="ds">${a.desc}</div></div><div class="pr">${done ? '✅ مفتوح' : '🔒 مغلق'}</div>`;
+    grid.appendChild(b);
   }
 }
 
 function renderStats() {
   const d = Save.data;
-  const totalStars = Object.values(d.levelStars || {}).reduce((a, b) => a + b, 0);
   const rows = [
     ['أعلى مستوى مفتوح', `${d.unlockedLevel}/100`],
-    ['إجمالي النجوم', `${totalStars}/300`],
     ['أعلى نتيجة', d.bestScore],
     ['إجمالي القتلات', d.totalKills],
     ['إجمالي الصد المتقن', d.totalParries],
@@ -2948,99 +976,103 @@ function renderStats() {
   $('statsBox').innerHTML = rows.map(([k, v]) => `<div class="stat-item"><span>${k}</span><strong>${v}</strong></div>`).join('');
 }
 
-// ===== RELIABLE ACTION BUTTON WIRING =====
-function bindActionButton(id, fn) {
-  const el = $(id);
-  if (!el) return;
-  let lastFire = 0;
-  const run = ev => {
-    if (ev && ev.cancelable) ev.preventDefault();
-    const now = performance.now();
-    if (now - lastFire < 45) return;
-    lastFire = now;
-    fn(ev);
-  };
-  el.addEventListener('pointerdown', run, { passive: false });
-  el.addEventListener('click', run);
-}
-
-bindActionButton('btnStartPlay', () => startRunFromLv(Save.data.unlockedLevel));
-bindActionButton('btnOpenWorlds', () => {
-  selectedWorldsIsland = getIslandByLevel(Save.data.unlockedLevel).id;
-  renderWorlds();
-  showOverlay('screenWorlds');
-});
-bindActionButton('btnReplayStory', () => openStoryForIsland(selectedWorldsIsland, () => {
-  renderWorlds();
-  showOverlay('screenWorlds');
-}));
-bindActionButton('btnStoryProceed', () => {
-  const fn = pendingStoryAction;
-  pendingStoryAction = null;
-  if (fn) fn();
-});
-bindActionButton('btnStorySkip', () => {
-  const fn = pendingStoryAction;
-  pendingStoryAction = null;
-  if (fn) fn();
-});
-
-bindActionButton('btnOpenShop', () => { renderShop(); showOverlay('screenShop'); });
-bindActionButton('btnOpenChars', () => { renderChars(); showOverlay('screenChars'); });
-bindActionButton('btnOpenAchiev', () => { evaluateAchievements(); renderAchiev(); showOverlay('screenAchiev'); });
-bindActionButton('btnOpenStats', () => { renderStats(); showOverlay('screenStats'); });
-bindActionButton('btnOpenSettings', () => {
-  $('rngMusic').value = Save.data.settings.music;
-  $('rngSfx').value = Save.data.settings.sfx;
-  $('rngVibe').value = Save.data.settings.vibe;
-  $('rngPadScale').value = Save.data.settings.padScale || 100;
-  $('rngPadAlpha').value = Save.data.settings.padAlpha || 92;
-  $('chkHitFlash').checked = Save.data.settings.hitFlash !== false;
-  showOverlay('screenSettings');
-});
-
-document.querySelectorAll('.back-btn[data-back]').forEach(b => {
-  b.addEventListener('click', () => { refreshMenu(); showOverlay(b.dataset.back); });
-});
-
-document.querySelectorAll('.tab[data-shop]').forEach(t => {
-  t.addEventListener('click', () => {
-    document.querySelectorAll('.tab[data-shop]').forEach(x => x.classList.remove('active'));
-    t.classList.add('active');
-    currentShopTab = t.dataset.shop;
+window.NV = {
+  openScreen(id) {
+    if (id === 'screenMenu') refreshMenu();
+    if (id === 'screenWorlds') { selectedWorldsIsland = getIslandByLevel(Save.data.unlockedLevel).id; renderWorlds(); }
+    if (id === 'screenShop') renderShop();
+    if (id === 'screenChars') renderChars();
+    if (id === 'screenAchiev') renderAchiev();
+    if (id === 'screenStats') renderStats();
+    if (id === 'screenSettings') {
+      $('rngMusic').value = Save.data.settings.music;
+      $('rngSfx').value = Save.data.settings.sfx;
+      $('rngVibe').value = Save.data.settings.vibe;
+      $('rngPadScale').value = Save.data.settings.padScale;
+      $('rngPadAlpha').value = Save.data.settings.padAlpha;
+      $('chkHitFlash').checked = Save.data.settings.hitFlash;
+    }
+    showOverlay(id);
+  },
+  playCurrent() { beginStage(Save.data.unlockedLevel); },
+  replayStory() {
+    const isl = ISLANDS.find(i => i.id === selectedWorldsIsland) || ISLANDS[0];
+    pendingStoryAction = () => { renderWorlds(); showOverlay('screenWorlds'); };
+    $('storyBadge').textContent = `الجزيرة ${isl.id}/10`;
+    $('storyTitle').textContent = `جزيرة ${isl.name}`;
+    $('storyMentorLine').textContent = `المرشد: "${isl.mentorLine}"`;
+    $('storyNarrative').textContent = isl.story;
+    showOverlay('screenStory');
+  },
+  storyProceed() {
+    const fn = pendingStoryAction;
+    pendingStoryAction = null;
+    if (fn) fn(); else showOverlay('screenMenu');
+  },
+  setShopTab(tab) {
+    currentShopTab = tab;
+    document.querySelectorAll('.tab[data-shop]').forEach(x => x.classList.toggle('active', x.dataset.shop === tab));
     renderShop();
-  });
-});
-
-bindActionButton('pauseBtn', () => {
-  if (!State.running || State.stageCleared) return;
-  State.paused = !State.paused;
-  showOverlay(State.paused ? 'screenPause' : null);
-});
-bindActionButton('btnResume', () => { State.paused = false; showOverlay(null); });
-bindActionButton('btnRestartPause', () => { showOverlay(null); beginStage(State.levelStage); });
-bindActionButton('btnExitToMenu', () => {
-  State.running = false;
-  State.paused = false;
-  State.stageCleared = false;
-  Sound.stopMusic();
-  $('mentorBanner').classList.add('hidden');
-  $('hud').classList.add('hidden');
-  $('pauseBtn').classList.add('hidden');
-  $('abilitiesBar').classList.add('hidden');
-  $('touchControls').classList.add('hidden');
-  refreshMenu();
-  showOverlay('screenMenu');
-});
-
-bindActionButton('btnNextLevel', () => startRunFromLv(Math.min(100, State.levelStage + 1)));
-bindActionButton('btnRetryGame', () => beginStage(State.levelStage));
-bindActionButton('btnOverWorlds', () => {
-  selectedWorldsIsland = getIslandByLevel(State.levelStage).id;
-  renderWorlds();
-  showOverlay('screenWorlds');
-});
-bindActionButton('btnOverMenu', () => { refreshMenu(); showOverlay('screenMenu'); });
+  },
+  togglePause() {
+    if (!State.running || State.stageCleared) return;
+    State.paused = !State.paused;
+    showOverlay(State.paused ? 'screenPause' : null);
+  },
+  resume() { State.paused = false; showOverlay(null); },
+  restartStage() { showOverlay(null); beginStage(State.levelStage); },
+  nextLevel() { beginStage(Math.min(100, State.levelStage + 1)); },
+  exitToMenu() {
+    State.running = false; State.paused = false; State.stageCleared = false;
+    Sound.stopMusic();
+    $('hud').classList.add('hidden');
+    $('pauseBtn').classList.add('hidden');
+    $('abilitiesBar').classList.add('hidden');
+    $('touchControls').classList.add('hidden');
+    $('mentorBanner').classList.add('hidden');
+    refreshMenu();
+    showOverlay('screenMenu');
+  },
+  swapPad() {
+    Save.data.settings.padSwapped = !Save.data.settings.padSwapped;
+    Save.save();
+    applyTouchPadLayout();
+  },
+  attack: triggerAttack,
+  jump: triggerJump,
+  parry: triggerParry,
+  dash: triggerDash,
+  useAbility,
+  exportSave() {
+    const blob = new Blob([JSON.stringify(Save.data, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'nebula_vanguard_save.json';
+    a.click();
+  },
+  importSave() {
+    const inp = document.createElement('input');
+    inp.type = 'file';
+    inp.accept = '.json';
+    inp.onchange = ev => {
+      const f = ev.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          Save.data = sanitizeSave(JSON.parse(r.result));
+          Save.save();
+          applyTouchPadLayout();
+          refreshMenu();
+          toast('تم استيراد الحفظ');
+        } catch (_) { toast('ملف غير صالح'); }
+      };
+      r.readAsText(f);
+    };
+    inp.click();
+  },
+  resetSave() { Save.reset(); }
+};
 
 $('rngMusic').oninput = e => { Save.data.settings.music = +e.target.value; Save.save(); };
 $('rngSfx').oninput = e => { Save.data.settings.sfx = +e.target.value; Save.save(); };
@@ -3049,76 +1081,27 @@ $('rngPadScale').oninput = e => { Save.data.settings.padScale = +e.target.value;
 $('rngPadAlpha').oninput = e => { Save.data.settings.padAlpha = +e.target.value; Save.save(); applyTouchPadLayout(); };
 $('chkHitFlash').onchange = e => { Save.data.settings.hitFlash = !!e.target.checked; Save.save(); };
 
-bindActionButton('btnExportSave', () => {
-  const blob = new Blob([JSON.stringify(Save.data, null, 2)], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'nebula_vanguard_save.json';
-  a.click();
-});
-bindActionButton('btnImportSave', () => {
-  const inp = document.createElement('input');
-  inp.type = 'file';
-  inp.accept = '.json';
-  inp.onchange = ev => {
-    const f = ev.target.files[0];
-    if (!f) return;
-    const r = new FileReader();
-    r.onload = () => {
-      try {
-        Save.data = sanitizeSavePayload(JSON.parse(r.result));
-        Save.save();
-        applyTouchPadLayout();
-        refreshMenu();
-        toast('تم استيراد وتدقيق الحفظ بنجاح');
-      } catch (_) { toast('ملف الحفظ تالف أو غير صالح'); }
-    };
-    r.readAsText(f);
-  };
-  inp.click();
-});
-bindActionButton('btnResetSave', () => { if (confirm('تصفير كل التقدم؟')) Save.reset(); });
-
-bindActionButton('btnSwapPad', () => {
-  Save.data.settings.padSwapped = !Save.data.settings.padSwapped;
-  Save.save();
-  applyTouchPadLayout();
-  toast(Save.data.settings.padSwapped ? 'تم عكس ترتيب الأزرار' : 'الترتيب الافتراضي للأزرار');
-});
-bindActionButton('btnAtk', triggerAttack);
-bindActionButton('btnJump', triggerJump);
-bindActionButton('btnParry', triggerParry);
-bindActionButton('btnDash', triggerDash);
-
-for (const ab of ABILITY_META) {
-  bindActionButton('ab' + ab.id[0].toUpperCase() + ab.id.slice(1), () => useAbility(ab.id));
-}
-
 const stickZone = $('stickZone');
 const stickKnob = $('stickKnob');
-let stickPointerId = null;
-
+let stickPid = null;
 stickZone.addEventListener('pointerdown', e => {
-  e.preventDefault();
-  stickPointerId = e.pointerId;
+  stickPid = e.pointerId;
   try { stickZone.setPointerCapture(e.pointerId); } catch (_) {}
-  updateStick(e.clientX, e.clientY);
+  moveStick(e.clientX, e.clientY);
 });
 stickZone.addEventListener('pointermove', e => {
-  if (e.pointerId !== stickPointerId) return;
-  updateStick(e.clientX, e.clientY);
+  if (e.pointerId === stickPid) moveStick(e.clientX, e.clientY);
 });
-function releaseStick(e) {
-  if (e.pointerId !== stickPointerId) return;
-  stickPointerId = null;
+function endStick(e) {
+  if (e.pointerId !== stickPid) return;
+  stickPid = null;
   State.input.joyX = 0;
   State.input.joyY = 0;
   stickKnob.style.transform = 'translate(-50%,-50%)';
 }
-stickZone.addEventListener('pointerup', releaseStick);
-stickZone.addEventListener('pointercancel', releaseStick);
-
-function updateStick(cx, cy) {
+stickZone.addEventListener('pointerup', endStick);
+stickZone.addEventListener('pointercancel', endStick);
+function moveStick(cx, cy) {
   const r = stickZone.getBoundingClientRect();
   const maxR = r.width * 0.36;
   let dx = cx - (r.left + r.width / 2);
@@ -3134,7 +1117,7 @@ window.addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
   if (k === 'arrowleft' || k === 'a') State.input.left = true;
   if (k === 'arrowright' || k === 'd') State.input.right = true;
-  if (k === 'arrowup' || k === 'w' || k === ' ') { State.input.jump = true; e.preventDefault(); }
+  if (k === 'arrowup' || k === 'w' || k === ' ') State.input.jump = true;
   if (k === 'f' || k === 'j') triggerAttack();
   if (k === 'e' || k === 'k') triggerParry();
   if (k === 'shift' || k === 'l') triggerDash();
@@ -3142,7 +1125,6 @@ window.addEventListener('keydown', e => {
   if (k === '2') useAbility('shield');
   if (k === '3') useAbility('slow');
   if (k === '4') useAbility('bolt');
-  if (k === 'escape' || k === 'p') $('pauseBtn').click();
 });
 window.addEventListener('keyup', e => {
   const k = e.key.toLowerCase();
@@ -3151,7 +1133,7 @@ window.addEventListener('keyup', e => {
   if (k === 'arrowup' || k === 'w' || k === ' ') State.input.jump = false;
 });
 
-hydrateAbilityIcons();
+hydrateAbilities();
 applyTouchPadLayout();
 refreshMenu();
 })();
