@@ -66,36 +66,36 @@ function artSvg(kind) {
   const map = {
     blaster: `<svg viewBox="0 0 68 46">
       <defs><linearGradient id="gBl" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#67e8f9"/><stop offset="100%" stop-color="#0284c7"/></linearGradient></defs>
-      <path d="M10 18 L36 16 L54 20 L54 26 L36 28 L12 28 Z" fill="#1e293b" stroke="url(#gBl)" stroke-width="1.8"/>
-      <rect x="20" y="19" width="18" height="6" rx="2" fill="url(#gBl)"/>
-      <path d="M15 28 L11 39 L20 39 L23 28 Z" fill="#0f172a" stroke="#38bdf8" stroke-width="1.3"/>
-      <circle cx="48" cy="23" r="4" fill="#e0f2fe"/><circle cx="48" cy="23" r="2" fill="#38f8ff"/>
+      <path d="M9 17 L35 15 L55 19.5 L55 26.5 L35 29 L11 29 Z" fill="#1e293b" stroke="url(#gBl)" stroke-width="1.9"/>
+      <rect x="19" y="18.5" width="19" height="7" rx="2" fill="url(#gBl)"/>
+      <path d="M14 29 L10 40 L20 40 L23 29 Z" fill="#0f172a" stroke="#38bdf8" stroke-width="1.4"/>
+      <circle cx="49" cy="23" r="4.5" fill="#e0f2fe"/><circle cx="49" cy="23" r="2.2" fill="#38f8ff"/>
     </svg>`,
     shotgun: `<svg viewBox="0 0 68 46">
       <defs><linearGradient id="gSh" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#ea580c"/></linearGradient></defs>
-      <path d="M8 16 L36 15 L36 29 L10 29 Z" fill="#1e293b" stroke="url(#gSh)" stroke-width="1.8"/>
-      <rect x="36" y="14" width="20" height="4" rx="1.5" fill="#fde047"/>
-      <rect x="36" y="20" width="22" height="4.5" rx="1.5" fill="#fb923c"/>
-      <rect x="36" y="26.5" width="20" height="4" rx="1.5" fill="#f97316"/>
-      <path d="M14 29 L9 39 L19 39 L23 29 Z" fill="#0f172a" stroke="#fbbf24" stroke-width="1.3"/>
+      <path d="M8 15.5 L36 14.5 L36 29.5 L10 29.5 Z" fill="#1e293b" stroke="url(#gSh)" stroke-width="1.9"/>
+      <rect x="36" y="13.5" width="21" height="4.2" rx="1.5" fill="#fde047"/>
+      <rect x="36" y="19.8" width="23" height="4.8" rx="1.5" fill="#fb923c"/>
+      <rect x="36" y="26.5" width="21" height="4.2" rx="1.5" fill="#f97316"/>
+      <path d="M14 29.5 L9 40 L19 40 L23 29.5 Z" fill="#0f172a" stroke="#fbbf24" stroke-width="1.4"/>
     </svg>`,
     laser: `<svg viewBox="0 0 68 46">
-      <path d="M8 17 L32 16 L42 19 L42 27 L32 29 L9 29 Z" fill="#18181b" stroke="#fb7185" stroke-width="1.8"/>
-      <rect x="16" y="20" width="16" height="5" rx="2" fill="#e11d48"/>
-      <line x1="42" y1="22.5" x2="63" y2="22.5" stroke="#fb7185" stroke-width="5" stroke-linecap="round" opacity="0.55"/>
-      <line x1="42" y1="22.5" x2="63" y2="22.5" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+      <path d="M8 16.5 L32 15.5 L43 18.8 L43 27.2 L32 29.5 L9 29.5 Z" fill="#18181b" stroke="#fb7185" stroke-width="1.9"/>
+      <rect x="15" y="19.5" width="18" height="6" rx="2" fill="#e11d48"/>
+      <line x1="43" y1="22.5" x2="64" y2="22.5" stroke="#fb7185" stroke-width="5.5" stroke-linecap="round" opacity="0.55"/>
+      <line x1="43" y1="22.5" x2="64" y2="22.5" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
     </svg>`,
     meteor: `<svg viewBox="0 0 68 46">
       <defs><radialGradient id="gMe" cx="65%" cy="45%" r="55%"><stop offset="0%" stop-color="#fef08a"/><stop offset="50%" stop-color="#fb923c"/><stop offset="100%" stop-color="#dc2626"/></radialGradient></defs>
-      <path d="M8 23 Q28 8 48 15 Q38 30 14 33 Z" fill="url(#gMe)" opacity="0.88"/>
-      <circle cx="48" cy="19" r="8.5" fill="url(#gMe)" stroke="#fff7ed" stroke-width="1.6"/>
-      <circle cx="50" cy="17" r="3" fill="#ffffff"/>
-      <path d="M10 15 L25 16 M12 31 L27 28" stroke="#fde047" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M7 23 Q28 7 49 14.5 Q38 30.5 13 33.5 Z" fill="url(#gMe)" opacity="0.88"/>
+      <circle cx="49" cy="19" r="9" fill="url(#gMe)" stroke="#fff7ed" stroke-width="1.7"/>
+      <circle cx="51" cy="17" r="3.2" fill="#ffffff"/>
+      <path d="M9 14.5 L25 15.5 M11 31.5 L27 28.5" stroke="#fde047" stroke-width="1.9" stroke-linecap="round"/>
     </svg>`,
     volt: `<svg viewBox="0 0 68 46">
       <defs><linearGradient id="gVo" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="100%" stop-color="#eab308"/></linearGradient></defs>
-      <rect x="8" y="17" width="25" height="11" rx="3" fill="#1e1b4b" stroke="url(#gVo)" stroke-width="1.8"/>
-      <polygon points="36,9 47,19 39,21 52,35 33,24 41,21" fill="url(#gVo)" stroke="#ffffff" stroke-width="1.1"/>
+      <rect x="8" y="16.5" width="26" height="12" rx="3" fill="#1e1b4b" stroke="url(#gVo)" stroke-width="1.9"/>
+      <polygon points="36,8.5 48,19 39,21 53,36 33,24 41,21" fill="url(#gVo)" stroke="#ffffff" stroke-width="1.2"/>
     </svg>`,
     bomb: `<svg viewBox="0 0 68 46">
       <defs><radialGradient id="gBo" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#fef08a"/><stop offset="55%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#78350f"/></radialGradient></defs>
@@ -891,7 +891,7 @@ function triggerAttack() {
 
   if (p.shootCd <= 0) {
     p.shootCd = Math.max(0.08, w.rate * p.fireRateMult);
-    const startX = p.x + p.facing * 32;
+    const startX = p.x + p.facing * 34;
     const startY = p.y - 4;
 
     if (isLaser) {
@@ -1140,7 +1140,6 @@ function damageEnemy(e, amount, knockX, opts = {}) {
   e.hitFlash = 0.13;
   let finalDmg = amount;
 
-  // Tank frontal shield vs flanking / armor-break
   if (e.kind === 'tank' && (e.armor || 0) > 0) {
     const attackFromFront = p ? ((p.x - e.x) * e.facing > 0) : true;
     const isBreakTool = !!(opts.armorBreak || opts.isParryCounter || (p && Save.data.weapon === 'laser'));
@@ -1623,7 +1622,6 @@ function stepSimulation(dt) {
               });
             }
           } else {
-            // Phase 2 new pattern: telegraphed ground wave + dual shots
             State.hazards.push({
               id: 'boss_hz_' + Math.random(),
               x: clamp(p.x - 75, 100, State.worldW - 250),
@@ -1841,6 +1839,7 @@ function stepSimulation(dt) {
   }
 }
 
+// ===== ARTICULATED BODY & WEAPON RENDERING =====
 function drawJoint(x, y, r, fill, stroke = null) {
   ctx.fillStyle = fill;
   ctx.beginPath();
@@ -1854,57 +1853,118 @@ function drawJoint(x, y, r, fill, stroke = null) {
 }
 
 function drawEquippedWeaponInHand(wId, color) {
+  const firing = State.player && State.player.shootCd > 0;
   if (wId === 'shotgun') {
     ctx.fillStyle = '#1e293b';
     ctx.strokeStyle = '#fb923c';
-    ctx.lineWidth = 1.8;
-    ctx.fillRect(14, -4.5, 19, 9);
-    ctx.strokeRect(14, -4.5, 19, 9);
-    ctx.fillStyle = '#fde047';
-    ctx.fillRect(32, -3.5, 7, 2.3);
-    ctx.fillRect(32, 1.2, 7, 2.3);
-  } else if (wId === 'laser') {
-    ctx.fillStyle = '#18181b';
-    ctx.strokeStyle = '#fb7185';
-    ctx.lineWidth = 1.8;
-    ctx.fillRect(14, -4, 17, 8);
-    ctx.strokeRect(14, -4, 17, 8);
-    ctx.fillStyle = '#ffe4e6';
-    ctx.fillRect(31, -2.2, 9, 4.4);
-  } else if (wId === 'meteor') {
-    ctx.fillStyle = '#7c2d12';
-    ctx.strokeStyle = '#fb923c';
-    ctx.lineWidth = 1.8;
+    ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.arc(24, 0, 7, 0, Math.PI * 2);
+    ctx.moveTo(11, -5.5);
+    ctx.lineTo(35, -5.5);
+    ctx.lineTo(37, 5.5);
+    ctx.lineTo(13, 5.5);
+    ctx.closePath();
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = '#fde047';
+    ctx.fillRect(34, -4.4, 8, 2.5);
+    ctx.fillStyle = '#fb923c';
+    ctx.fillRect(35, -1.2, 9, 2.6);
+    ctx.fillStyle = '#ea580c';
+    ctx.fillRect(34, 2.2, 8, 2.5);
+    ctx.fillStyle = '#78350f';
+    ctx.fillRect(19, 3.8, 10, 3.2);
+  } else if (wId === 'laser') {
+    ctx.fillStyle = '#18181b';
+    ctx.strokeStyle = '#fb7185';
+    ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.arc(25, -1, 3.2, 0, Math.PI * 2);
+    ctx.moveTo(11, -5);
+    ctx.lineTo(32, -5);
+    ctx.lineTo(42, -2);
+    ctx.lineTo(42, 2);
+    ctx.lineTo(32, 5);
+    ctx.lineTo(11, 5);
+    ctx.closePath();
     ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#f43f5e';
+    ctx.fillRect(16, -2.5, 14, 5);
+    ctx.fillStyle = '#ffe4e6';
+    ctx.fillRect(32, -2.2, 10, 4.4);
+  } else if (wId === 'meteor') {
+    ctx.fillStyle = '#431407';
+    ctx.strokeStyle = '#fb923c';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(11, -4.5);
+    ctx.lineTo(22, -4.5);
+    ctx.lineTo(22, 4.5);
+    ctx.lineTo(11, 4.5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    const orbGrad = ctx.createRadialGradient(27, -2, 1.5, 27, 0, 8.5);
+    orbGrad.addColorStop(0, '#fef08a');
+    orbGrad.addColorStop(0.55, '#fb923c');
+    orbGrad.addColorStop(1, '#dc2626');
+    ctx.fillStyle = orbGrad;
+    ctx.strokeStyle = '#fff7ed';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(27, 0, 8.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
   } else if (wId === 'volt') {
     ctx.fillStyle = '#1e1b4b';
     ctx.strokeStyle = '#fde047';
-    ctx.lineWidth = 1.8;
-    ctx.fillRect(14, -4, 16, 8);
-    ctx.strokeRect(14, -4, 16, 8);
+    ctx.lineWidth = 2;
+    ctx.fillRect(11, -5, 20, 10);
+    ctx.strokeRect(11, -5, 20, 10);
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillRect(15, -2.4, 11, 4.8);
     ctx.fillStyle = '#fef08a';
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 1.1;
     ctx.beginPath();
-    ctx.moveTo(30, -5.5);
-    ctx.lineTo(39, 0);
-    ctx.lineTo(31, 1.2);
-    ctx.lineTo(40, 6.5);
+    ctx.moveTo(31, -6.5);
+    ctx.lineTo(42, -0.5);
+    ctx.lineTo(33, 1.2);
+    ctx.lineTo(43, 7.5);
+    ctx.lineTo(30, 2.2);
+    ctx.lineTo(37, 0.2);
     ctx.closePath();
     ctx.fill();
+    ctx.stroke();
   } else {
     ctx.fillStyle = '#1e293b';
     ctx.strokeStyle = color;
-    ctx.lineWidth = 1.8;
-    ctx.fillRect(15, -4, 16, 8);
-    ctx.strokeRect(15, -4, 16, 8);
-    ctx.fillStyle = '#e0f2fe';
-    ctx.fillRect(29, -2, 7, 4);
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(11, -5);
+    ctx.lineTo(33, -4);
+    ctx.lineTo(39, -1.8);
+    ctx.lineTo(39, 1.8);
+    ctx.lineTo(33, 4);
+    ctx.lineTo(11, 5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = color;
+    ctx.fillRect(16, -2.3, 15, 4.6);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(32, -1.6, 7, 3.2);
+  }
+
+  if (firing) {
+    ctx.fillStyle = '#fef08a';
+    ctx.beginPath();
+    ctx.moveTo(39, 0);
+    ctx.lineTo(49, -6);
+    ctx.lineTo(46, 0);
+    ctx.lineTo(49, 6);
+    ctx.closePath();
+    ctx.fill();
   }
 }
 
@@ -1914,69 +1974,83 @@ function drawMentor(m) {
   ctx.translate(m.x, m.y + 4);
   ctx.scale(m.facing, 1);
 
-  const capeGrad = ctx.createLinearGradient(-8, -10, -25, 7);
+  const capeGrad = ctx.createLinearGradient(-8, -10, -27, 8);
   capeGrad.addColorStop(0, '#4ade80');
-  capeGrad.addColorStop(1, 'rgba(22,163,74,0.18)');
+  capeGrad.addColorStop(1, 'rgba(22,163,74,0.16)');
   ctx.fillStyle = capeGrad;
   ctx.beginPath();
   ctx.moveTo(-8, -10);
-  ctx.lineTo(-25 - Math.sin(State.time * 12) * 3, -3);
-  ctx.lineTo(-14, 7);
+  ctx.lineTo(-27 - Math.sin(State.time * 12) * 3, -3);
+  ctx.lineTo(-14, 8);
   ctx.closePath();
   ctx.fill();
 
-  ctx.strokeStyle = '#4ade80';
-  ctx.lineWidth = 5;
+  ctx.strokeStyle = '#166534';
+  ctx.lineWidth = 5.4;
   ctx.lineCap = 'round';
   ctx.beginPath();
   ctx.moveTo(-3, 7);
   ctx.lineTo(-6 - step * 0.5, 20);
+  ctx.stroke();
+
+  ctx.strokeStyle = '#86efac';
+  ctx.lineWidth = 5.6;
+  ctx.beginPath();
   ctx.moveTo(3, 7);
   ctx.lineTo(6 + step * 0.5, 20);
   ctx.stroke();
+  drawJoint(6 + step * 0.5, 20, 2.6, '#dcfce7');
 
-  const chestGrad = ctx.createLinearGradient(-10, -11, 10, 8);
+  const chestGrad = ctx.createLinearGradient(-11, -12, 11, 8);
   chestGrad.addColorStop(0, '#166534');
   chestGrad.addColorStop(1, '#052e16');
   ctx.fillStyle = chestGrad;
   ctx.strokeStyle = '#86efac';
-  ctx.lineWidth = 2.3;
+  ctx.lineWidth = 2.4;
   ctx.beginPath();
-  ctx.moveTo(-10, -11);
-  ctx.lineTo(10, -11);
-  ctx.lineTo(8, 8);
-  ctx.lineTo(-8, 8);
+  ctx.moveTo(-11, -12);
+  ctx.lineTo(11, -12);
+  ctx.lineTo(8.5, 8);
+  ctx.lineTo(-8.5, 8);
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
 
   ctx.fillStyle = '#4ade80';
   ctx.beginPath();
-  ctx.moveTo(1, -6);
-  ctx.lineTo(6, -1);
-  ctx.lineTo(1, 4);
-  ctx.lineTo(-4, -1);
+  ctx.moveTo(1, -6.5);
+  ctx.lineTo(6.5, -1.5);
+  ctx.lineTo(1, 3.5);
+  ctx.lineTo(-4.5, -1.5);
   ctx.closePath();
   ctx.fill();
 
   ctx.fillStyle = '#dcfce7';
   ctx.strokeStyle = '#4ade80';
-  ctx.lineWidth = 1.9;
+  ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.arc(0, -17, 7.2, 0, Math.PI * 2);
+  ctx.arc(0, -17.5, 7.6, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
   ctx.fillStyle = '#052e16';
-  ctx.fillRect(1, -19, 7, 3.5);
+  ctx.fillRect(1, -19.5, 7.5, 3.8);
   ctx.fillStyle = '#4ade80';
-  ctx.fillRect(3, -18, 4, 1.5);
+  ctx.fillRect(3, -18.3, 4.5, 1.6);
+
+  ctx.strokeStyle = '#86efac';
+  ctx.lineWidth = 4.2;
+  ctx.beginPath();
+  ctx.moveTo(2, -7);
+  ctx.lineTo(11, -2);
+  ctx.stroke();
+  drawJoint(11, -2, 2.5, '#dcfce7');
 
   ctx.save();
   ctx.strokeStyle = '#86efac';
-  ctx.fillStyle = m.guardPulse > 0 ? 'rgba(134,239,172,0.45)' : 'rgba(74,222,128,0.18)';
-  ctx.lineWidth = 2.8;
+  ctx.fillStyle = m.guardPulse > 0 ? 'rgba(134,239,172,0.5)' : 'rgba(74,222,128,0.2)';
+  ctx.lineWidth = 3;
   ctx.beginPath();
-  ctx.arc(13, -3, 14.5, -0.95, 0.95);
+  ctx.arc(14, -3, 15.5, -1.0, 1.0);
   ctx.fill();
   ctx.stroke();
   ctx.restore();
@@ -1991,7 +2065,7 @@ function drawVanguard(p) {
   const kneeSwing = moving ? Math.max(-6, Math.cos(runCycle) * 12) : 2;
   const liftAir = !p.onGround ? clamp(p.vy * -0.014, -10, 8) : 0;
   const lean = clamp(p.vx * 0.0006, -0.24, 0.24);
-  const recoil = p.shootCd > 0 ? -3.5 : 0;
+  const recoil = p.shootCd > 0 ? -4 : 0;
   const sqX = 1 + p.landSquash * 0.14;
   const sqY = 1 - p.landSquash * 0.12;
 
@@ -1999,138 +2073,163 @@ function drawVanguard(p) {
   ctx.translate(p.x, p.y + 4);
   if (p.invuln > 0 && Math.floor(State.time * 24) % 2 === 0) ctx.globalAlpha = 0.55;
 
-  const shGrad = ctx.createRadialGradient(0, 22, 2, 0, 22, 25);
-  shGrad.addColorStop(0, 'rgba(0,0,0,0.55)');
+  const shGrad = ctx.createRadialGradient(0, 22, 2, 0, 22, 26);
+  shGrad.addColorStop(0, 'rgba(0,0,0,0.58)');
   shGrad.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = shGrad;
   ctx.beginPath();
-  ctx.ellipse(0, 22, 25, 6.5, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, 22, 26, 6.8, 0, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.rotate(lean);
   ctx.scale(p.facing * sqX, sqY);
 
-  const trailLen = p.dashTimer > 0 ? 48 : (moving ? 30 : 16) + Math.sin(State.time * 22) * 4;
+  const trailLen = p.dashTimer > 0 ? 52 : (moving ? 32 : 17) + Math.sin(State.time * 22) * 4;
   ctx.strokeStyle = p.dashTimer > 0 ? '#fde047' : p.accent;
-  ctx.lineWidth = p.id === 'warden' ? 6 : 4.8;
+  ctx.lineWidth = p.id === 'warden' ? 6.5 : 5;
   ctx.lineCap = 'round';
   ctx.beginPath();
   ctx.moveTo(-11, -10);
-  ctx.quadraticCurveTo(-23, -17 - Math.sin(State.time * 14) * 5, -14 - trailLen, -6 + Math.cos(State.time * 16) * 6);
+  ctx.quadraticCurveTo(-24, -18 - Math.sin(State.time * 14) * 5, -14 - trailLen, -6 + Math.cos(State.time * 16) * 6);
   ctx.stroke();
 
   ctx.fillStyle = p.accent;
-  ctx.globalAlpha = (p.invuln > 0 && Math.floor(State.time * 24) % 2 === 0) ? 0.35 : 0.78;
+  ctx.globalAlpha = (p.invuln > 0 && Math.floor(State.time * 24) % 2 === 0) ? 0.35 : 0.8;
   ctx.beginPath();
   ctx.moveTo(-8, -9);
-  ctx.lineTo(-24, -22);
+  ctx.lineTo(-25, -23);
   ctx.lineTo(-14, -3);
   ctx.closePath();
   ctx.fill();
   ctx.globalAlpha = (p.invuln > 0 && Math.floor(State.time * 24) % 2 === 0) ? 0.55 : 1;
 
+  // Back leg
   const bHipX = -4, bHipY = 7;
   const bKneeX = bHipX - hipSwing * 0.65, bKneeY = bHipY + 8 + liftAir * 0.4;
   const bFootX = bKneeX - hipSwing * 0.55 - kneeSwing * 0.25, bFootY = 21 + liftAir;
   ctx.strokeStyle = '#475569';
-  ctx.lineWidth = 6.5;
+  ctx.lineWidth = 6.8;
   ctx.lineJoin = 'round';
   ctx.beginPath();
   ctx.moveTo(bHipX, bHipY);
   ctx.lineTo(bKneeX, bKneeY);
   ctx.lineTo(bFootX, bFootY);
   ctx.stroke();
-  drawJoint(bKneeX, bKneeY, 2.6, '#94a3b8');
+  drawJoint(bKneeX, bKneeY, 2.8, '#94a3b8');
   ctx.fillStyle = '#64748b';
   ctx.fillRect(bFootX - 3, bFootY - 2, 11, 5);
 
+  // Back arm
   const bShX = -4, bShY = -8;
   const bElbX = bShX + hipSwing * 0.45, bElbY = bShY + 7;
   const bHandX = bElbX + hipSwing * 0.35, bHandY = bElbY + 6;
   ctx.strokeStyle = '#334155';
-  ctx.lineWidth = 5;
+  ctx.lineWidth = 5.2;
   ctx.beginPath();
   ctx.moveTo(bShX, bShY);
   ctx.lineTo(bElbX, bElbY);
   ctx.lineTo(bHandX, bHandY);
   ctx.stroke();
-  drawJoint(bElbX, bElbY, 2.3, '#64748b');
+  drawJoint(bElbX, bElbY, 2.4, '#64748b');
 
-  const torsoGrad = ctx.createLinearGradient(-12, -11, 12, 8);
+  // Armored torso + shoulder pauldron
+  const torsoGrad = ctx.createLinearGradient(-13, -12, 13, 8);
   torsoGrad.addColorStop(0, '#1e293b');
   torsoGrad.addColorStop(1, '#090f1e');
   ctx.fillStyle = torsoGrad;
   ctx.strokeStyle = p.color;
   ctx.lineWidth = p.id === 'warden' ? 3.2 : 2.6;
   ctx.beginPath();
-  ctx.moveTo(-12, -11);
-  ctx.lineTo(12, -11);
-  ctx.lineTo(9, 8);
-  ctx.lineTo(-9, 8);
+  ctx.moveTo(-13, -12);
+  ctx.lineTo(13, -12);
+  ctx.lineTo(9.5, 8);
+  ctx.lineTo(-9.5, 8);
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
 
+  // Shoulder plate
+  ctx.fillStyle = p.id === 'warden' ? '#14532d' : '#0f172a';
+  ctx.strokeStyle = p.accent;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(2, -10, p.id === 'warden' ? 8.5 : 6.8, Math.PI * 0.9, Math.PI * 2.05);
+  ctx.fill();
+  ctx.stroke();
+
+  // Chest core diamond
   ctx.fillStyle = p.color;
   ctx.beginPath();
-  ctx.moveTo(2, -7);
-  ctx.lineTo(9, -1.5);
-  ctx.lineTo(2, 4);
+  ctx.moveTo(2.5, -7);
+  ctx.lineTo(9.5, -1.5);
+  ctx.lineTo(2.5, 4);
   ctx.lineTo(-3.5, -1.5);
   ctx.closePath();
   ctx.fill();
-  drawJoint(2, -1.5, 2.2, '#ffffff');
+  drawJoint(2.5, -1.5, 2.4, '#ffffff');
 
+  // Front leg
   const fHipX = 4, fHipY = 7;
   const fKneeX = fHipX + hipSwing * 0.65, fKneeY = fHipY + 8 + liftAir * 0.4;
   const fFootX = fKneeX + hipSwing * 0.55, fFootY = 21 + liftAir;
   ctx.strokeStyle = '#cbd5e1';
-  ctx.lineWidth = 7;
+  ctx.lineWidth = 7.2;
   ctx.beginPath();
   ctx.moveTo(fHipX, fHipY);
   ctx.lineTo(fKneeX, fKneeY);
   ctx.lineTo(fFootX, fFootY);
   ctx.stroke();
-  drawJoint(fKneeX, fKneeY, 3.2, p.color, '#ffffff');
+  drawJoint(fKneeX, fKneeY, 3.4, p.color, '#ffffff');
   ctx.fillStyle = p.color;
   ctx.fillRect(fFootX - 3, fFootY - 2, 12, 5);
 
-  const helmGrad = ctx.createLinearGradient(-10, -29, 12, -12);
+  // Helmet + crest + glowing visor
+  const helmGrad = ctx.createLinearGradient(-11, -31, 13, -12);
   helmGrad.addColorStop(0, '#ffffff');
   helmGrad.addColorStop(1, '#94a3b8');
   ctx.fillStyle = helmGrad;
   ctx.strokeStyle = p.color;
-  ctx.lineWidth = 2.3;
+  ctx.lineWidth = 2.4;
   ctx.beginPath();
-  ctx.moveTo(-11, -13);
-  ctx.quadraticCurveTo(0, -32, 13, -20);
+  ctx.moveTo(-11.5, -13);
+  ctx.quadraticCurveTo(0, -33, 13.5, -20);
   ctx.lineTo(11, -12);
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
 
+  // Helmet top fin / plume
+  ctx.fillStyle = p.color;
+  ctx.beginPath();
+  ctx.moveTo(-6, -26);
+  ctx.lineTo(-15, -33);
+  ctx.lineTo(-2, -29);
+  ctx.closePath();
+  ctx.fill();
+
   ctx.fillStyle = '#071226';
   ctx.beginPath();
-  ctx.moveTo(1, -22.5);
-  ctx.lineTo(13.5, -20);
-  ctx.lineTo(11, -13.5);
+  ctx.moveTo(1, -22.8);
+  ctx.lineTo(14, -20);
+  ctx.lineTo(11.2, -13.5);
   ctx.lineTo(2, -13.5);
   ctx.closePath();
   ctx.fill();
   ctx.fillStyle = p.color;
-  ctx.fillRect(4, -19.5, 7.5, 3);
+  ctx.fillRect(4, -19.8, 8, 3.2);
 
+  // Front arm & detailed weapon
   ctx.save();
   ctx.translate(3 + recoil, -6);
-  drawJoint(0, 0, 3.6, p.color, '#ffffff');
+  drawJoint(0, 0, 3.8, p.color, '#ffffff');
   ctx.strokeStyle = '#e2e8f0';
-  ctx.lineWidth = 5;
+  ctx.lineWidth = 5.2;
   ctx.beginPath();
   ctx.moveTo(0, 0);
   ctx.lineTo(11, 2);
   ctx.lineTo(16, 0);
   ctx.stroke();
-  drawJoint(11, 2, 2.4, '#94a3b8');
+  drawJoint(11, 2, 2.5, '#94a3b8');
   drawEquippedWeaponInHand(Save.data.weapon, p.color);
   ctx.restore();
   ctx.restore();
@@ -2167,7 +2266,7 @@ function drawBossSignature(e, s, bodyCol) {
   const id = e.islandId || 1;
   ctx.save();
   ctx.strokeStyle = e.enraged ? '#ff4d6d' : bodyCol;
-  ctx.lineWidth = e.enraged ? 3 : 2.4;
+  ctx.lineWidth = e.enraged ? 3.2 : 2.5;
   if (id === 1) {
     ctx.beginPath();
     ctx.arc(0, 0, e.r + 9, -0.8, 0.8);
@@ -2199,7 +2298,59 @@ function drawBossSignature(e, s, bodyCol) {
     ctx.lineTo(22 * s, -34 * s);
     ctx.stroke();
   }
+
+  // Boss energy core
+  ctx.fillStyle = e.enraged ? '#ff4d6d' : '#fde047';
+  ctx.beginPath();
+  ctx.moveTo(0, -6 * s);
+  ctx.lineTo(8 * s, 2 * s);
+  ctx.lineTo(0, 10 * s);
+  ctx.lineTo(-8 * s, 2 * s);
+  ctx.closePath();
+  ctx.fill();
   ctx.restore();
+}
+
+function drawEnemyRoleDetails(e, s, bodyCol) {
+  if (e.kind === 'tank' && (e.armor || 0) > 0) {
+    ctx.strokeStyle = '#7dd3fc';
+    ctx.fillStyle = 'rgba(56,189,248,0.26)';
+    ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    ctx.arc(6 * s, -2 * s, e.r * 0.88, -1.0, 1.0);
+    ctx.fill();
+    ctx.stroke();
+  } else if (e.kind === 'shooter') {
+    // Sniper barrel & scope sight
+    ctx.fillStyle = '#1e1b4b';
+    ctx.strokeStyle = '#f472b6';
+    ctx.lineWidth = 2;
+    ctx.fillRect(6, -5, 19, 5);
+    ctx.strokeRect(6, -5, 19, 5);
+    ctx.fillStyle = '#fde047';
+    ctx.fillRect(10, -8, 8, 3);
+  } else if (e.kind === 'rusher') {
+    // Forward spike / thruster fin
+    ctx.fillStyle = '#fb923c';
+    ctx.beginPath();
+    ctx.moveTo(10, -8);
+    ctx.lineTo(22, -2);
+    ctx.lineTo(10, 4);
+    ctx.closePath();
+    ctx.fill();
+  } else if (e.kind === 'support') {
+    // Support beacon ring & antenna
+    ctx.strokeStyle = '#86efac';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, -24);
+    ctx.lineTo(0, -33);
+    ctx.stroke();
+    ctx.fillStyle = '#4ade80';
+    ctx.beginPath();
+    ctx.arc(0, -34, 3.6, 0, Math.PI * 2);
+    ctx.fill();
+  }
 }
 
 function drawEnemyTelegraph(e) {
@@ -2302,6 +2453,7 @@ function drawEnemy(e) {
     drawBossSignature(e, s, bodyCol);
   }
 
+  // Back leg with joint
   ctx.strokeStyle = '#64748b';
   ctx.lineWidth = 5.5 * s;
   ctx.beginPath();
@@ -2309,7 +2461,9 @@ function drawEnemy(e) {
   ctx.lineTo(-6 * s - step * 0.6, 15 * s);
   ctx.lineTo(-8 * s - step, (e.r + 2) * s);
   ctx.stroke();
+  drawJoint(-6 * s - step * 0.6, 15 * s, 2.2 * s, '#94a3b8');
 
+  // Torso
   ctx.fillStyle = bodyCol;
   ctx.strokeStyle = '#ffffff';
   ctx.lineWidth = e.kind === 'boss' ? 2.4 : 1.5;
@@ -2322,17 +2476,9 @@ function drawEnemy(e) {
   ctx.fill();
   ctx.stroke();
 
-  // Front shield for tank role
-  if (e.kind === 'tank' && (e.armor || 0) > 0) {
-    ctx.strokeStyle = '#7dd3fc';
-    ctx.fillStyle = 'rgba(56,189,248,0.25)';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.arc(6 * s, -2 * s, e.r * 0.85, -0.95, 0.95);
-    ctx.fill();
-    ctx.stroke();
-  }
+  drawEnemyRoleDetails(e, s, bodyCol);
 
+  // Front leg with joint
   ctx.strokeStyle = '#e2e8f0';
   ctx.lineWidth = 6 * s;
   ctx.beginPath();
@@ -2340,7 +2486,9 @@ function drawEnemy(e) {
   ctx.lineTo(6 * s + step * 0.6, 15 * s);
   ctx.lineTo(8 * s + step, (e.r + 2) * s);
   ctx.stroke();
+  drawJoint(6 * s + step * 0.6, 15 * s, 2.5 * s, bodyCol, '#ffffff');
 
+  // Head & visor
   ctx.fillStyle = '#f8fafc';
   ctx.beginPath();
   ctx.arc(1 * s, -17 * s, 8.2 * s, 0, Math.PI * 2);
